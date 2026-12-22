@@ -1,0 +1,12 @@
+[project]
+name = "tokenizer-gap-kn-wordfreq"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "numpy==2.2.6",
+    "pandas==2.3.3",
+    "scipy==1.16.3",
+    "tokenizers==0.23.1",
+    "huggingface_hub==1.1.4",
+    "pyarrow==25.0.0",
+]
