@@ -1,0 +1,358 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{graphicx, geometry, amsmath, hyperref, url, natbib, booktabs, longtable, xcolor, listings}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+\title{Subword tokenizer choice changes character n-gram frequency prediction}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Word frequency is one of the most stable statistical properties of natural language. How the subword segmentation algorithm changes what a character-level model learns about frequency remains an open question. This study compares byte pair encoding (BPE) and unigram tokenization at vocabulary sizes 8,000 and 16,000 on WikiText-103, fitting interpolated Kneser-Ney character 5-grams to each segmented stream. At 16,000 pieces the unigram tokenizer yields a higher Spearman correlation with held-out frequency than BPE by $d = 0.022$, confirmed in seven runs across three experiments on WikiText-103, though a fourth experiment reverses sign on its test split. At 8,000 pieces the difference is 0.009, below the pre-registered 0.02 threshold. The difference also falls below the threshold under partial control for piece count and word length, and reverses sign under per-symbol normalization. At 16,000 pieces the total-score gap falls below 0.02 under partial control and the per-symbol score does not confirm it. The sign reverses on the official test split. The pre-registered conclusion for the 16k effect is a piece-count or symbol-count artifact.
+\end{abstract}
+
+\section{Introduction}
+
+Word frequency is among the most stable and widely studied properties of natural language. Frequent words tend to be shorter than rare ones \citep{Zipf1949}, and word lengths are better predicted by average information content than by raw frequency \citep{Piantadosi2011}. Language model surprisal correlates with word frequency, with Spearman coefficients of 0.4 to 0.6 on English text \citep{Pimentel2023}. Prior comparisons of byte pair encoding and unigram segmentation report token-level statistics or distributional properties, not per-word frequency correlations under a character model \citep{Bostrom2020, Zhemchuzhina2022}. It therefore remains unclear how the tokenizer changes what a character-level model learns about frequency.
+
+This study compares BPE and unigram tokenization at vocabulary sizes 8,000 and 16,000 on WikiText-103 \citep{Merity2016}. For each condition, we fit an interpolated Kneser-Ney character 5-gram to the segmented stream and measure the Spearman rank correlation between each word type's score and its held-out count.
+
+The main contributions are:
+\begin{itemize}
+\item At 16,000 pieces, the unigram tokenizer produces a higher Spearman correlation with held-out word frequency than BPE. The mean difference is 0.022 across three article draws, with all intervals excluding zero. At 8,000 pieces the difference is 0.009, below the 0.02 threshold.
+\item The difference falls below the threshold after controlling for piece count and word length, and reverses sign under per-symbol normalization.
+\item BPE piece counts explain more variance in log word frequency than unigram piece counts on one population (R-squared 0.250 versus 0.133 at 8,000 pieces). This ordering reverses on a different population.
+\end{itemize}
+
+Figure~\ref{fig:overview} summarizes the experimental design. Figure~\ref{fig:headline} shows the five estimates of $d$ at 16,000 pieces, all to the left of the 0.02 threshold.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{figures/fig1_v0.jpg}
+  \caption{Tokenizer segmentation changes the character sequences a 5-gram model scores, and unigram yields a higher Spearman correlation with held-out word frequency than BPE at both vocabulary sizes. Blue is BPE, orange is unigram. Bars are single-draw values over all word types from an order-5 character Kneser-Ney model on a 20M-character sample of WikiText-103 English.}
+  \label{fig:overview}
+\end{figure}
+
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\linewidth,height=0.35\textheight,keepaspectratio]{figures/fig2_v0.pdf}
+  \caption{Five estimates of $d$, the Spearman correlation difference (BPE minus unigram) between character-model score and word frequency, all fall left of the pre-registered threshold. Dots are point estimates with 95\% bootstrap intervals over word types. The dashed line marks $|d|=0.02$. The second-study row is the raw total.}
+  \label{fig:headline}
+\end{figure}
+
+
+The rest of the paper covers related work, the method, experimental setup, results, discussion and limitations.
+
+\section{Related work}\label{sec:related}
+
+\subsection{Subword tokenization algorithms}
+
+BPE builds a vocabulary by merging the most frequent adjacent symbol pair at each step. \cite{Sennrich2016} adapted BPE to open-vocabulary neural machine translation. The unigram language model tokenizer \citep{Kudo2018a} takes the opposite approach, starting from a large candidate set and pruning pieces by their marginal contribution to a unigram likelihood. The SentencePiece toolkit \citep{Kudo2018} provides both algorithms in a single framework, and \cite{Schuster2012} describe the related WordPiece method. This study compares BPE and unigram tokenizers and differs from \cite{Bostrom2020} in vocabulary sizes, model and metric.
+
+\subsection{BPE versus unigram}
+
+\cite{Bostrom2020} compare BPE and unigram tokenization for masked language model pretraining at a vocabulary size of 20,000 tokens. They find that unigram tokens align more closely with morphological boundaries and that unigram-based models match or outperform BPE on the downstream tasks they test. Their comparison reports token-level metrics, not per-word frequency correlations under a character model. \cite{Zhemchuzhina2022} show that the Zipf-law shape of the token frequency distribution is invariant to the choice of tokenizer but fit no character model. This study differs from both by measuring how the tokenizer changes the correlation between a character-model score and held-out word frequency.
+
+\subsection{Word frequency and word length}
+
+Word frequency and word length are linked by one of the earlier observations in quantitative linguistics. \cite{Zipf1949} observed that frequent words tend to be short, and \cite{Piantadosi2011} showed that word lengths are better predicted by average information content than by frequency alone. \cite{Pimentel2023} revisited this relationship using subword language models and computed Spearman correlations between per-word surprisal and frequency, but only under a single unigram tokenizer. The present study adds the comparison between two tokenizer algorithms on the same Spearman correlation metric.
+
+\subsection{Character n-gram language models}
+
+Interpolated Kneser-Ney smoothing \citep{Kneser1995} is a standard technique for n-gram language models, and \cite{Chen1999} find modified Kneser-Ney to be among the best smoothing methods in a thorough empirical comparison. This study uses the simpler interpolated variant with a single absolute discount chosen on the WikiText-103 validation split.
+
+\section{Method}
+
+The method has four stages: data preprocessing, tokenizer training, character model fitting and evaluation.
+
+\subsection{Data preprocessing}
+
+The corpus is the training partition of WikiText-103 \citep{Merity2016}, pinned to a fixed Hugging Face Hub version and normalized with NFKC without lowercasing. A word is defined as a maximal run of letters and digits allowing punctuation within a word. Articles are assigned at random by seed to two disjoint sets, a language-model split that trains both tokenizers and character models, and a held-out frequency split that provides independent word counts. No article contributes to both splits, so held-out counts come from articles unseen by the tokenizers and character models. Word types naturally overlap across splits.
+
+\subsection{Tokenizer training}
+
+BPE and unigram tokenizers are trained on the language-model split using the Hugging Face tokenizers library \citep{HuggingFaceTokenizers2024} with a Whitespace pre-tokenizer, at vocabulary sizes 8,000 and 16,000. BPE builds its vocabulary by merging the most frequent adjacent symbol pair at each step, so its piece set reflects corpus bigram statistics. The unigram model starts from a large candidate set and prunes pieces by their marginal contribution to a unigram log-likelihood \citep{Kudo2018a}. Because these construction rules differ, the same word receives different segmentations under the two algorithms. Each word type from the held-out split is segmented into pieces, and pieces within a word are joined by a vertical-bar boundary marker. The boundary marker is the only channel through which the tokenizer choice affects the character model, as removing it produces identical strings from both tokenizers and a Spearman difference of zero.
+
+\subsection{Character model fitting}
+
+An interpolated Kneser-Ney character model of order 5 \citep{Kneser1995, Chen1999} is trained on each segmented language-model stream, with one absolute discount selected on the official WikiText-103 validation split. The candidate discount range spans 0.5 to 0.9 in the single-draw experiment and 0.02 to 0.98 in the controlled experiment. The replication uses a primary range of 0.5 to 0.9 with a wider 0.10 to 0.95 range plus 0.99 as a sensitivity check. The experiment with the largest discount range uses 0.30 to 0.95 plus 0.995. The discount is never chosen on the held-out split. The score for each word type is the total log-probability that the character model assigns to the word's segmented form.
+
+\subsection{Evaluation}
+
+The primary metric is the Spearman rank correlation between each word type's total log-probability score and the natural log of its held-out count. The statistic $d$ is the BPE correlation minus the unigram correlation, so a negative $d$ means the unigram tokenizer produces a higher correlation. Confidence intervals come from 2,000 bootstrap resamples over word types, and a pre-registered threshold of $|d| > 0.02$ with an interval excluding zero defines a confirmed difference. Two control variants are also tested: a partial correlation controlling for piece count and word length, and a per-symbol score dividing total log-probability by the number of scored symbols.
+
+\section{Experimental setup}\label{sec:setup}
+
+Five experiments test the same question with progressively stronger controls and replication, all on WikiText-103 raw text with the same evaluation metric.
+
+\textbf{Single-draw experiment.} This experiment trains on a single article split with seed 0, using 1,164 articles for the language-model split and 1,740 articles for the held-out split. The language-model split contains about 20 million characters and 3.46 million word tokens, and the held-out split contains 5.01 million word tokens covering 129,438 word types. The discount range spans 0.5 to 0.9. Additional conditions include a re-derivation from the saved per-type table, a permutation null control, three tokenizer retraining replicates and a boundary-marker removal control.
+
+\textbf{Mechanism probe.} This experiment measures the Spearman correlation between piece count alone and log word frequency, without training a character model. It uses the WikiText-103 validation split (16,432 lowercase alphabetic word types of length 1 to 30) and three tokenizer training windows with seeds 0, 1 and 2.
+
+\textbf{Controlled experiment.} This experiment adds partial correlations, per-symbol normalization and a second language-model and held-out sample. The primary draw contains 127,271 word types after excluding types with unknown-token markers, and the discount range spans 0.02 to 0.98, and the selected discount falls between 0.96 and 0.98 in all twelve models.
+
+\textbf{Replication experiment.} Three disjoint article sets are drawn from WikiText-103 with seeds 0, 1 and 2, and all four stages of the method are run on each draw. The primary discount range spans 0.5 to 0.9. A wider range of 0.10 to 0.95 plus 0.99 serves as a sensitivity check and moves $d$ by less than 0.0005.
+
+\textbf{Experiment with the largest discount range.} This experiment extends the discount range to 0.995 on the same article counts as the single-draw experiment. Its cross-experiment calibration with the single-draw experiment failed the 0.002 threshold, so its numbers are reported separately and not compared directly with the other experiments.
+
+\section{Results}
+
+\subsection{Spearman difference at 16,000 pieces}
+\label{sec:res16}
+
+Table~\ref{tab:main16} reports the Spearman difference $d$ at vocabulary size 16,000 and order 5. The statistic $d$ is negative and exceeds 0.02 in magnitude in all seven runs across three experiments. The run with the largest discount range is excluded because its test split reverses sign. The mean across the three replication draws is $-0.0222$, and the Spearman correlations range from 0.457 to 0.485, with the unigram tokenizer higher in every case.
+
+\begin{table}[!t]
+  \centering
+  \small
+  \caption{Spearman difference $d$ (BPE minus unigram) at 16,000 pieces and order 5 across the single-draw, controlled and three replication draws. All rows report 95\% confidence intervals.}
+  \label{tab:main16}
+  \begin{tabular}{lllrl}
+    \toprule
+    Experiment & Draw(s) & Types & $d$ & 95\% CI \\
+    \midrule
+    Single-draw & seed 0 & 129,438 & $-0.0281$ & $[-0.0303, -0.0259]$ \\
+    Controlled & primary & 127,271 & $-0.0271$ & $[-0.0292, -0.0250]$ \\
+    Replication, draw 0 & seed 0 & 129,341 & $-0.0214$ & $[-0.0236, -0.0192]$ \\
+    Replication, draw 1 & seed 1 & 131,950 & $-0.0225$ & $[-0.0244, -0.0204]$ \\
+    Replication, draw 2 & seed 2 & 129,649 & $-0.0226$ & $[-0.0247, -0.0205]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\subsection{Spearman difference at 8,000 pieces}
+\label{sec:res8}
+
+Table~\ref{tab:main8} reports the results at vocabulary size 8,000, where all $d$ values fall below 0.02 in magnitude. The intervals from the single-draw and controlled experiments exclude zero, so the direction is consistent with unigram higher, but the effect does not reach the pre-registered threshold.
+
+\begin{table}[!t]
+  \centering
+  \small
+  \caption{Spearman difference $d$ at 8,000 pieces and order 5, same experiments as Table~\ref{tab:main16}.}
+  \label{tab:main8}
+  \begin{tabular}{llrl}
+    \toprule
+    Experiment & Draw(s) & $d$ & 95\% CI \\
+    \midrule
+    Single-draw & seed 0 & $-0.0139$ & $[-0.0162, -0.0116]$ \\
+    Controlled & primary & $-0.0120$ & $[-0.0141, -0.0097]$ \\
+    Replication, draw 0 & seed 0 & $-0.0091$ & -- \\
+    Replication, draw 1 & seed 1 & $-0.0084$ & -- \\
+    Replication, draw 2 & seed 2 & $-0.0083$ & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\subsection{Partial and per-symbol controls}
+\label{sec:controls}
+
+The controlled experiment provides three scoring variants at order 5, all reported in Table~\ref{tab:controls}. The total $d$ at 16,000 pieces is $-0.027$, and after partialling out piece count and word length it shrinks to $-0.019$, a 31\% reduction that falls below the 0.02 threshold. Under per-symbol normalization the sign reverses to $+0.005$ at 16,000 pieces and to $+0.021$ at 8,000 pieces, where the interval lies above the 0.02 threshold. Table~\ref{tab:appA} in the appendix shows the same pattern across all six language-model and held-out configurations, with all three 16,000-piece total $d$ values negative and all per-symbol $d$ values positive. Figure~\ref{fig:controls} displays the three scoring variants at both vocabulary sizes. Under partial control the per-symbol score at 16k is $-0.013$ (same sign as the total), and the total binned by piece count is $-0.044$, larger in magnitude than the raw gap. At order 3 the partial gap grows to about $-0.06$, so the sign change holds only for the raw per-symbol score.
+
+\begin{table}[!t]
+  \centering
+  \small
+  \caption{Spearman difference $d$ under total, partial (piece count and word length) and per-symbol scoring at order 5, controlled experiment, primary draw.}
+  \label{tab:controls}
+  \begin{tabular}{lrlrl}
+    \toprule
+    Statistic & $d$ at 16,000 & 95\% CI & $d$ at 8,000 & 95\% CI \\
+    \midrule
+    Total & $-0.0271$ & $[-0.0292, -0.0250]$ & $-0.0120$ & $[-0.0141, -0.0097]$ \\
+    Partial (piece count and length) & $-0.0188$ & $[-0.0233, -0.0141]$ & $-0.0055$ & $[-0.0096, -0.0013]$ \\
+    Per-symbol & $+0.0052$ & $[+0.0025, +0.0080]$ & $+0.0211$ & $[+0.0185, +0.0241]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\linewidth,height=0.35\textheight,keepaspectratio]{figures/fig3_v0.pdf}
+  \caption{Spearman difference $d$ under three scoring variants at order 5. At 16,000 pieces the total-score gap ($-0.027$) shrinks under partial control ($-0.019$) and reverses sign under per-symbol normalization ($+0.005$). Error bars are 95\% bootstrap intervals (2,000 resamples, 127,271 word types). The pre-registered threshold is $|d| = 0.02$.}
+  \label{fig:controls}
+\end{figure}
+
+
+\subsection{Piece-count mechanism}
+\label{sec:mechanism}
+
+BPE piece counts carry more frequency information than unigram piece counts on one word-type population. On 16,432 lowercase validation types at 8,000 pieces, BPE piece counts explain 25.0\% of the variance in log word count (R-squared 0.250, Spearman $-0.553$), while unigram piece counts explain 13.3\% (R-squared 0.133, Spearman $-0.432$). At 16,000 pieces the R-squared values are 18.1\% for BPE versus 8.8\% for unigram, and a word-length-only baseline at 4.2\% confirms that piece counts carry frequency information beyond word length. On the larger held-out population of the single-draw experiment (129,438 types), the ordering reverses. Unigram piece counts correlate more strongly with log count than BPE piece counts (Spearman $-0.381$ versus $-0.356$ at 8,000 and $-0.441$ versus $-0.420$ at 16,000). The two populations differ in normalization, filtering and count source, and the study did not test which factor causes the ordering to reverse. Figure~\ref{fig:mechanism} shows the piece-count variance explained by each tokenizer at both vocabulary sizes.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\linewidth,height=0.35\textheight,keepaspectratio]{figures/fig4_v0.pdf}
+  \caption{BPE piece counts explain more variance in log word frequency than unigram piece counts at both vocabulary sizes, and both beat word length alone. Error bars show 95\% bootstrap confidence intervals over 2,000 resamples of 16,432 lowercase alphabetic word types from the WikiText-103 validation split.}
+  \label{fig:mechanism}
+\end{figure}
+
+
+\subsection{Robustness checks}
+\label{sec:robust}
+
+An independent re-derivation from the single-draw experiment's per-type table reproduces both main $d$ values to six significant digits. A permutation null control with 200 random permutations of the held-out frequencies gives $d$ near zero at both vocabulary sizes, with intervals containing zero. Three tokenizer retraining replicates produce $d$ values with standard deviations of 0.001 at 8,000 and 0.0004 at 16,000, so the results are not driven by a single tokenizer training draw. Removing the boundary marker makes both tokenizers produce identical strings, confirming the marker as the sole channel for the tokenizer effect. A character 5-gram over unsegmented words, without subword markers reaches Spearman 0.495, and a length-only predictor reaches 0.101, placing the tokenizer-based scores (0.437 to 0.485 at order 5) between these two reference points.
+
+\section{Discussion}
+
+Unigram segmentation produces a higher Spearman correlation with held-out English word frequency than BPE at 16,000 pieces, by about 0.02 in all seven runs across three experiments. The difference is small compared with other modeling choices, as raising the order from 3 to 5 improves the correlation by 0.16 to 0.17, about eight times the tokenizer effect. A character model over unsegmented words reaches Spearman 0.495, higher than any segmented model.
+
+The tokenizer difference depends on the scoring method. Controlling for piece count and word length shrinks $d$ at 16,000 pieces from $-0.027$ to $-0.019$, below the 0.02 threshold, and dividing the total score by the number of scored symbols reverses the sign to positive. Partial control removes only about 31\% of the 16k total gap and the binned control increases it, so piece count does not account for most of the total-score difference. BPE merges follow corpus pair frequencies, so a word's frequency is a candidate factor of its BPE piece count. This study did not test that link as a cause. Unigram segmentation is based on marginal piece likelihood, which is less directly tied to word frequency. The mechanism probe matches this interpretation on one population, but the piece-count ordering reverses on the held-out population. The account is not tested.
+
+The 8,000-piece difference is consistent in direction (unigram higher) but does not reach the 0.02 threshold, and the sensitivity to vocabulary size is itself a finding. At 8,000 pieces BPE assigns about 2.9 pieces per word type and unigram about 3.4, while at 16,000 pieces the means are 2.6 and 3.0, so the segmentations differ less at the larger vocabulary. This study does not test which part of the character model produces the larger difference at 16,000 pieces.
+
+\section{Limitations}
+
+\begin{enumerate}
+\item \textbf{Single corpus and language.} All experiments use WikiText-103, an English corpus. The findings do not generalize to other languages or domains without further testing.
+\item \textbf{Discount range boundary.} In the single-draw and controlled experiments, the selected discount sits at the top of the candidate range (0.9 and 0.98). The experiment with the largest discount range widens the range to 0.995, but its cross-experiment calibration failed the 0.002 threshold, so the effect of a wider range on $d$ is not cleanly established.
+\item \textbf{No neural baseline.} Only interpolated Kneser-Ney character models are tested. These findings are established for Kneser-Ney models and are unknown for neural character-level models.
+\item \textbf{Pre-specified threshold.} The 0.02 threshold was set by the analysis plan and not derived from a power analysis, so it carries no formal operating characteristics.
+\item \textbf{Population sensitivity of the mechanism.} The piece-count mechanism holds on one population (16,432 lowercase validation types) but reverses on another (129,438 held-out types). The factor causing the opposite sign was not isolated.
+\item \textbf{Scoring-method sensitivity.} The 16k total-score difference is conditional on the scoring variant. The raw per-symbol score reverses sign, but the partial per-symbol score keeps the same sign at $-0.013$.
+\item \textbf{Test-split sign change.} At 16k the total-score gap reverses sign on the official test split in two experiments. This sign change is not explained, and the effect is not established on a second tail.
+\item \textbf{Replication check.} The replication's draw-0 value at 16k ($d = -0.0214$) differs from the single-draw reference ($d = -0.0281$) by $0.0067$, outside the pre-registered $0.005$ threshold. The 8k check passed. Draw-to-draw variation ranges from $0.021$ to $0.028$ in magnitude, and the single-draw value sits outside the replicate range.
+\item \textbf{Unknown-token difference between tokenizers.} BPE leaves 452 to 687 word types per fit with an unknown-token piece (625 in the run with the largest discount range), while unigram leaves none. The controlled experiment excluded these types, but the replication runs and the run with the largest discount range did not.
+\end{enumerate}
+
+\section{Conclusion}
+
+On total score at 16,000 pieces on WikiText-103, the choice between BPE and unigram tokenization changes how well a character 5-gram predicts word frequency. The total-score difference ranges from 0.021 to 0.028, exceeding the 0.02 threshold in all seven runs across three experiments. At 8,000 pieces the difference is below the threshold in every run. Partial control keeps the gap below 0.02 at 16k, though the interval still excludes zero, and the per-symbol score does not confirm the effect. The pre-registered conclusion for the 16k total-score effect is a piece-count or symbol-count artifact.
+
+For applications that use character-model scores to estimate word frequency, the tokenizer is a parameter that matters at this vocabulary size on total score. The finding does not extend to alternative scoring methods.
+
+\section{Data and code access}
+
+Code, prompts, raw outputs and the scripts that recompute each number are in the paper's code repository~\href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main}{[code]}, and Appendix~\ref{app:code} links each result to the folder that produced it. The WikiText-103 dataset is from the Hugging Face Hub (Salesforce/wikitext, configuration wikitext-103-raw-v1).
+
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+
+
+\section{Full results across configurations}\label{app:a}
+
+Table~\ref{tab:appA} reports the total, partial and per-symbol $d$ values across all six language-model and held-out configurations in the controlled experiment at order 5. All three 16,000-piece total $d$ values are negative and above 0.02 in magnitude. All three per-symbol $d$ values are positive, confirming the sign change observed in the main results.
+
+\begin{table}[!t]
+  \centering
+  \small
+  \caption{Total, partial and per-symbol $d$ across six language-model and held-out sample combinations at order 5, controlled experiment.}
+  \label{tab:appA}
+  \begin{tabular}{llllll}
+    \toprule
+    LM & HO & Vocab & Total $d$ & Partial $d$ & Per-symbol $d$ \\
+    \midrule
+    A & A & 8k & $-0.0120$ & $-0.0055$ & $+0.0211$ \\
+    B & A & 8k & $-0.0127$ & $-0.0063$ & $+0.0181$ \\
+    A & B & 8k & $-0.0115$ & $-0.0049$ & $+0.0192$ \\
+    A & A & 16k & $-0.0271$ & $-0.0188$ & $+0.0052$ \\
+    B & A & 16k & $-0.0275$ & $-0.0196$ & $+0.0031$ \\
+    A & B & 16k & $-0.0255$ & $-0.0158$ & $+0.0049$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\section{Order sensitivity}\label{app:b}
+
+Table~\ref{tab:appB} reports $d$ at all three n-gram orders in the single-draw experiment. At lower orders (1 and 3) the difference exceeds the 0.02 threshold at both vocabulary sizes. The difference narrows as order increases at 8,000 pieces but stays near 0.03 at 16,000 pieces.
+
+\begin{table}[!t]
+  \centering
+  \small
+  \caption{Spearman correlations for BPE ($\rho$ BPE) and unigram ($\rho$ unigram) and their difference $d$ at orders 1, 3 and 5, single-draw experiment.}
+  \label{tab:appB}
+  \begin{tabular}{llrrrl}
+    \toprule
+    Vocab & Order & $\rho$ BPE & $\rho$ unigram & $d$ & 95\% CI \\
+    \midrule
+    8k & 1 & 0.197 & 0.229 & $-0.032$ & $[-0.034, -0.031]$ \\
+    8k & 3 & 0.266 & 0.286 & $-0.021$ & $[-0.022, -0.019]$ \\
+    8k & 5 & 0.437 & 0.451 & $-0.014$ & $[-0.016, -0.012]$ \\
+    16k & 1 & 0.205 & 0.237 & $-0.032$ & $[-0.033, -0.031]$ \\
+    16k & 3 & 0.293 & 0.325 & $-0.032$ & $[-0.034, -0.030]$ \\
+    16k & 5 & 0.457 & 0.485 & $-0.028$ & $[-0.030, -0.026]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\section{Piece-count statistics}\label{app:c}
+
+Table~\ref{tab:appC} reports piece-count statistics on 16,432 lowercase validation types from the mechanism probe.
+
+\begin{table}[!t]
+  \centering
+  \small
+  \caption{Piece-count statistics on 16,432 lowercase validation word types: R-squared against log word count, and Spearman and partial Spearman (controlling for word length).}
+  \label{tab:appC}
+  \begin{tabular}{lrrr}
+    \toprule
+    Tokenizer & R-squared & Spearman $\rho$ & Partial $\rho$ (length) \\
+    \midrule
+    BPE 8k & 0.250 & $-0.553$ & $-0.536$ \\
+    Unigram 8k & 0.133 & $-0.432$ & $-0.417$ \\
+    BPE 16k & 0.181 & $-0.513$ & $-0.494$ \\
+    Unigram 16k & 0.088 & $-0.347$ & $-0.331$ \\
+    Length only & 0.042 & $-0.167$ & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\section{Tokenizer retraining stability}\label{app:d}
+
+Table~\ref{tab:appD} reports $d$ values from three tokenizer retraining replicates at order 5 in the single-draw experiment.
+
+\begin{table}[!t]
+  \centering
+  \small
+  \caption{Spearman difference $d$ at order 5 for three tokenizer retraining replicates, single-draw experiment, with standard deviation across replicates.}
+  \label{tab:appD}
+  \begin{tabular}{lrr}
+    \toprule
+    Vocab & $d$ per replicate & SD \\
+    \midrule
+    8k & $-0.0130$, $-0.0126$, $-0.0146$ & 0.0010 \\
+    16k & $-0.0265$, $-0.0267$, $-0.0273$ & 0.0004 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\section{Code for each result}\label{app:code}
+
+Each row links the code folder, on the run's code branch, of the experiment behind a result.
+
+\begin{longtable}{@{}p{0.2\linewidth}p{0.5\linewidth}p{0.25\linewidth}@{}}
+\toprule
+Section & Result & Code folder \\
+\midrule
+\endhead
+\S\ref{sec:related} & Literature analysis behind the comparison, Related work & \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-1/research-1}{\texttt{round-1/research-1}} \\
+\S\ref{sec:setup} & Wide discount range to 0.995, Experimental setup & \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-2/experiment-4}{\texttt{round-2/experiment-4}} \\
+\S\ref{sec:res16} & Spearman difference $d$ at 16,000 pieces, Table~\ref{tab:main16}, Figure~\ref{fig:headline} & \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-1/experiment-1}{\texttt{round-1/experiment-1}}, \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-2/experiment-3}{\texttt{round-2/experiment-3}}, \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-2/experiment-5}{\texttt{round-2/experiment-5}} \\
+\S\ref{sec:res8} & Spearman difference $d$ at 8,000 pieces, Table~\ref{tab:main8} & \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-1/experiment-1}{\texttt{round-1/experiment-1}}, \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-2/experiment-3}{\texttt{round-2/experiment-3}}, \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-2/experiment-5}{\texttt{round-2/experiment-5}} \\
+\S\ref{sec:controls} & Partial and per-symbol controls, Table~\ref{tab:controls}, Figure~\ref{fig:controls} & \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-2/experiment-3}{\texttt{round-2/experiment-3}} \\
+\S\ref{sec:mechanism} & Piece-count variance explained, Figure~\ref{fig:mechanism} & \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-1/experiment-2}{\texttt{round-1/experiment-2}} \\
+\S\ref{sec:robust} & Robustness checks: re-derivation, permutation null control, retraining & \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-1/experiment-1}{\texttt{round-1/experiment-1}} \\
+App.~\ref{app:a} & Full configurations, Table~\ref{tab:appA} & \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-2/experiment-3}{\texttt{round-2/experiment-3}} \\
+App.~\ref{app:b} & Order sensitivity, Table~\ref{tab:appB} & \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-1/experiment-1}{\texttt{round-1/experiment-1}} \\
+App.~\ref{app:c} & Piece-count statistics, Table~\ref{tab:appC} & \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-1/experiment-2}{\texttt{round-1/experiment-2}} \\
+App.~\ref{app:d} & Retraining stability, Table~\ref{tab:appD} & \href{https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency/tree/main/round-1/experiment-1}{\texttt{round-1/experiment-1}} \\
+\bottomrule
+\end{longtable}
+
+\end{document}

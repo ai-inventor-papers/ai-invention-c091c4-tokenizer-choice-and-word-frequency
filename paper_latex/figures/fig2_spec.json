@@ -1,0 +1,32 @@
+{
+  "type": "forest",
+  "title": "Spearman difference across experiments at 16,000 pieces",
+  "null_line": -0.02,
+  "xlabel": "Spearman difference d (BPE minus unigram)",
+  "aspect": "16:9",
+  "categories": [
+    "Single-draw (seed 0)",
+    "Second study, primary draw",
+    "Replication draw 0",
+    "Replication draw 1",
+    "Replication draw 2"
+  ],
+  "series": [
+    {
+      "values": [
+        -0.028086,
+        -0.027123,
+        -0.021428,
+        -0.022456,
+        -0.022617
+      ],
+      "errors": [
+        0.002227,
+        0.002122,
+        0.00217,
+        0.002009,
+        0.002102
+      ]
+    }
+  ]
+}

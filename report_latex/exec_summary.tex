@@ -1,0 +1,96 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,booktabs,tabularx,amsmath,hyperref,url,caption,enumitem}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black}
+\captionsetup[table]{labelformat=empty}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\sloppy
+\title{Subword tokenizer choice changes character n-gram frequency prediction\\[0.4em]\large Executive summary}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Headline}
+
+Unigram tokenization yields a higher Spearman correlation with held-out word frequency than BPE at 16,000 vocabulary pieces. The mean gap across three disjoint article draws (gen\_art\_experiment\_5, iteration 2) is d = -0.0222, where d is the Spearman rho under BPE minus the Spearman rho under unigram, so a negative value favors unigram. The paper draft marks this outcome as "passed." The round record grades the evidence as "lead" with a reviewer score of 4, and these two labels are in conflict because "lead" is weaker than what "passed" implies.
+
+\section{Goal}
+
+The run set out to answer a single question. Does the choice between BPE and unigram subword tokenization change how well a character 5-gram language model (interpolated Kneser-Ney smoothing) predicts held-out English word frequency on WikiText-103? The statistic of interest is d = rho(BPE) minus rho(unigram), where rho is the Spearman rank correlation between a word type's n-gram log-probability under a given tokenization and that word type's log count in the held-out set. The pre-registered threshold is |d| = 0.02. A negative d means unigram tokenization correlates better with held-out frequency than BPE does.
+
+\section{What was tried}
+
+Iteration 1 ran two experiments and one literature survey. gen\_art\_experiment\_1 measured the total-score gap d at vocabulary sizes 8,000 and 16,000, with repeats, a permuted-label placebo, and a rare-word concentration test. gen\_art\_experiment\_2 isolated the segmentation channel by regressing frequency on piece count and word length, finding that BPE piece counts explain more variance (R-squared 0.250 vs. 0.133 at 8,000 pieces). gen\_art\_research\_1, a literature survey, found no published test of this comparison (moderate confidence, not systematic). The reviewer scored iteration 1 at 5 and directed the run to deepen.
+
+Iteration 2 asked whether the 16,000-piece gap survives controls for piece count and word length. gen\_art\_experiment\_3 measured the total-score gap, a partial-control gap, and a per-symbol gap at both vocabulary sizes, with placebo checks. gen\_art\_experiment\_4 re-tuned the discount grid on a validation split, ran both validation and test splits, and attempted to calibrate against iteration 1 values. gen\_art\_experiment\_5 drew three disjoint article samples, measured total, partial, and per-symbol gaps on each, and built 95\% bootstrap intervals. The reviewer scored iteration 2 at 4, graded the evidence as "lead," and noted partial coverage.
+
+\section{Key results}
+
+The 16,000-piece total-score gap is negative (favoring unigram) in every run and draw that measured it, with a three-draw mean of -0.022167 in gen\_art\_experiment\_5. The gap falls short of the 0.02 threshold at 8,000 pieces in every run. Controlling for piece count and word length reduces the 16,000-piece gap by about 31\% in gen\_art\_experiment\_3 and about 11\% in gen\_art\_experiment\_5, leaving the partial gap at or just below 0.02 on average. Per-symbol normalization reverses the sign at both vocabulary sizes. The calibration check between gen\_art\_experiment\_4 and gen\_art\_experiment\_1 failed at the tolerance of 0.002.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Result} & \textbf{Value} & \textbf{Source} & \textbf{Grade} \\
+\midrule
+16k total d, primary draw & -0.02712 & gen\_art\_experiment\_3, iteration 2 & lead \\
+16k total d, validation discount & -0.0226 & gen\_art\_experiment\_4, iteration 2 & lead \\
+16k total d, three-draw mean & -0.022167 & gen\_art\_experiment\_5, iteration 2 & lead \\
+16k total d, three draws individually, all 95\% intervals exclude zero & -0.02143, -0.02246, -0.02262 & gen\_art\_experiment\_5, iteration 2 & lead \\
+16k total d, iteration 1 & -0.028085 & gen\_art\_experiment\_1, iteration 1 & lead \\
+8k total d, primary draw & -0.01201 & gen\_art\_experiment\_3, iteration 2 & lead \\
+8k total d, three-draw mean & -0.008609 (individual: -0.00910, -0.00839, -0.00834) & gen\_art\_experiment\_5, iteration 2 & lead \\
+8k total d, validation discount & -0.0073 & gen\_art\_experiment\_4, iteration 2 & lead \\
+8k total d, iteration 1 & -0.013901 & gen\_art\_experiment\_1, iteration 1 & lead \\
+16k partial d (piece-count and length controlled) & -0.01878 & gen\_art\_experiment\_3, iteration 2 & lead \\
+16k partial d, three-draw mean & -0.019657 & gen\_art\_experiment\_5, iteration 2 & lead \\
+Per-symbol d, 8k & +0.02112 & gen\_art\_experiment\_3, iteration 2 & lead \\
+Per-symbol d, 16k & +0.00524 & gen\_art\_experiment\_3, iteration 2 & lead \\
+Per-symbol d, 8k three-draw mean & +0.018409 & gen\_art\_experiment\_5, iteration 2 & lead \\
+Per-symbol d, 16k three-draw mean & +0.002789 & gen\_art\_experiment\_5, iteration 2 & lead \\
+Piece-count R-squared, BPE 8k & 0.250 & gen\_art\_experiment\_2, iteration 1 & lead \\
+Piece-count R-squared, unigram 8k & 0.133 & gen\_art\_experiment\_2, iteration 1 & lead \\
+Piece-count R-squared, BPE 16k & 0.181 & gen\_art\_experiment\_2, iteration 1 & lead \\
+Piece-count R-squared, unigram 16k & 0.088 & gen\_art\_experiment\_2, iteration 1 & lead \\
+Length-only R-squared & 0.042 & gen\_art\_experiment\_2, iteration 1 & lead \\
+16k test-split d & +0.02227 & gen\_art\_experiment\_4, iteration 2 & lead \\
+Calibration check (tolerance 0.002) & FAILED, absolute differences 0.0066 (8k) and 0.0056 (16k) & gen\_art\_experiment\_4, iteration 2 & lead \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{What failed}
+
+Three lines of investigation did not produce the predicted results. The rare-word concentration test, run in gen\_art\_experiment\_1, passed only as literally worded, but the sign of the gap came from the above-median stratum, not from rare words. The concentration is among common words in every run, so the substantive prediction is not supported.
+
+The piece-count mechanism tested on gen\_art\_experiment\_1's own population is a dead end. The hypothesis was that BPE's higher piece counts carry more frequency signal, but on that population unigram piece counts track frequency slightly more closely than BPE piece counts at both vocabulary sizes (Spearman -0.381 vs. -0.356 at 8,000, -0.441 vs. -0.420 at 16,000).
+
+The 8,000-piece total-score gap reaching the pre-registered threshold of 0.02 is a dead end. No run produced a total d at or above 0.02 in magnitude at the 8,000 vocabulary size, with values ranging from -0.0073 to -0.0139 across all experiments.
+
+\section{Open questions}
+
+Six questions remain open after two iterations.
+
+First, which score answers the study question. The total score, the partial score (controlling for piece count and word length), and the per-symbol score give different answers at 16,000 pieces (-0.0222 total, -0.0197 partial, +0.0028 per-symbol in gen\_art\_experiment\_5), and no principled criterion has been stated for choosing among them.
+
+Second, the factor-by-factor mechanism test from gen\_art\_experiment\_2's design (varying type set, normalization, and count source one at a time) was not run in iteration 2.
+
+Third, discount optimization and alphabet size are entangled. gen\_art\_experiment\_3 had 4,409 symbols and grid-edge discounts (0.96 to 0.98), while gen\_art\_experiment\_4 and gen\_art\_experiment\_5 had 946 to 990 symbols and interior optima (0.70 to 0.90). No run tested whether the alphabet difference drives the discount difference.
+
+Fourth, three different versions of the tokenizers library were used across experiments (0.21.1, 0.21.4, 0.23.1), and the calibration failure in gen\_art\_experiment\_4 is not explained.
+
+Fifth, the test-split sign at 16,000 pieces is not stable. It was negative in gen\_art\_experiment\_1 and positive in gen\_art\_experiment\_3 and gen\_art\_experiment\_4 (+0.0223).
+
+Sixth, all runs used a single stream of about 20 million characters, and no experiment tested whether the gap changes at larger sample sizes. gen\_art\_experiment\_5's pilot output gives d values at two smaller sizes: at 1 MB, 8k d = -0.000408 and 16k d = +0.007515 (the 16k value is unmatched because the unigram tokenizer built only 10,993 pieces); at 5 MB, 8k d = -0.011034 and 16k d = -0.017620. The 8k gap widens from 1 MB to 5 MB, and the 16k gap changes sign between the two pilot sizes, so the trajectory with sample size is not settled. The earlier gen\_art\_experiment\_1 pilots recorded time and memory only, and their d values are not recoverable.
+
+\end{document}

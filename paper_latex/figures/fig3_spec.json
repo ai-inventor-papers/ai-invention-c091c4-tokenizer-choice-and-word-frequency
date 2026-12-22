@@ -1,0 +1,50 @@
+{
+  "type": "bar",
+  "xlabel": "Vocabulary size (order-5 character model)",
+  "ylabel": "Spearman difference d = ρ(BPE) − ρ(unigram)",
+  "aspect": "16:9",
+  "ylim": [
+    -0.03,
+    0.025
+  ],
+  "legend_loc": "upper right",
+  "categories": [
+    "8,000 pieces",
+    "16,000 pieces"
+  ],
+  "series": [
+    {
+      "label": "Total",
+      "values": [
+        -0.012014,
+        -0.027123
+      ],
+      "errors": [
+        0.002207,
+        0.002122
+      ]
+    },
+    {
+      "label": "Partial",
+      "values": [
+        -0.005466,
+        -0.018779
+      ],
+      "errors": [
+        0.004149,
+        0.004601
+      ]
+    },
+    {
+      "label": "Per-symbol",
+      "values": [
+        0.021118,
+        0.005241
+      ],
+      "errors": [
+        0.002815,
+        0.002761
+      ]
+    }
+  ]
+}

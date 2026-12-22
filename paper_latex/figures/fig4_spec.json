@@ -1,0 +1,75 @@
+{
+  "type": "panel",
+  "aspect": "16:9",
+  "ncols": 2,
+  "panel_labels": false,
+  "color_map": {
+    "BPE": "#0173B2",
+    "Unigram": "#DE8F05",
+    "Length only": "#949494"
+  },
+  "panels": [
+    {
+      "type": "bar",
+      "title": "Piece-count predictors",
+      "xlabel": "Vocabulary size",
+      "ylabel": "R-squared (log word frequency)",
+      "ylim": [
+        0,
+        0.3
+      ],
+      "categories": [
+        "8,000 pieces",
+        "16,000 pieces"
+      ],
+      "series": [
+        {
+          "label": "BPE",
+          "values": [
+            0.25,
+            0.181
+          ],
+          "errors": [
+            0.0107,
+            0.0086
+          ]
+        },
+        {
+          "label": "Unigram",
+          "values": [
+            0.133,
+            0.088
+          ],
+          "errors": [
+            0.0075,
+            0.0065
+          ]
+        }
+      ]
+    },
+    {
+      "type": "bar",
+      "title": "Baseline",
+      "xlabel": "Predictor",
+      "ylabel": "R-squared (log word frequency)",
+      "ylim": [
+        0,
+        0.3
+      ],
+      "categories": [
+        "Length only"
+      ],
+      "series": [
+        {
+          "label": "Length only",
+          "values": [
+            0.042
+          ],
+          "errors": [
+            0.0059
+          ]
+        }
+      ]
+    }
+  ]
+}
