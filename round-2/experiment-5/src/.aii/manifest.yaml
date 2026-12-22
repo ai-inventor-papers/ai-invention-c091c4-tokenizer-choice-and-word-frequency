@@ -1,7 +1,0 @@
-entries:
-  - path: scratch/
-    delete: regenerable
-    source: "uv venv scratch/venv --python 3.12 && uv pip install --python scratch/venv/bin/python 'tokenizers==0.21.1' numpy scipy pandas 'datasets<4' && scratch/venv/bin/python method.py draws && for k in 0 1 2; do scratch/venv/bin/python method.py draw $k; done"
-  - path: __pycache__/
-    delete: regenerable
-    source: "python3 -m py_compile method.py audit_rederive.py"

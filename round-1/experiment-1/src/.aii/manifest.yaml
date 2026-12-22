@@ -1,4 +1,0 @@
-entries:
-  - path: scratch/
-    delete: regenerable
-    source: "uv run method.py"
