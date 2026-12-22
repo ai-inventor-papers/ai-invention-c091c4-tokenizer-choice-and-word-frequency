@@ -1,0 +1,54 @@
+{
+  "pieces_concatenate_and_pipe_count": "passed (asserted in fit_tokenizer)",
+  "kn_sum_to_one_max_abs_err": {
+    "bpe": {
+      "1": 1.1102230246251565e-16,
+      "3": 2.220446049250313e-16,
+      "5": 2.220446049250313e-16
+    },
+    "unigram": {
+      "1": 0.0,
+      "3": 2.220446049250313e-16,
+      "5": 2.220446049250313e-16
+    }
+  },
+  "persym_equals_total_over_nsym": "asserted by construction via nsym == strlen+1",
+  "bootstrap_50_resamples_len": 50,
+  "weighted_rank_engine_max_gap_vs_expanded": 1.942890293094024e-16,
+  "partial_rho_matches_direct_residuals": "passed",
+  "spearman_matches_scipy": "passed",
+  "persym_times_nsym_equals_total": "passed",
+  "fit_discount_and_boundary": {
+    "bpe": {
+      "1": {
+        "D": 0.9,
+        "boundary": true
+      },
+      "3": {
+        "D": 0.9,
+        "boundary": true
+      },
+      "5": {
+        "D": 0.9,
+        "boundary": true
+      }
+    },
+    "unigram": {
+      "1": {
+        "D": 0.9,
+        "boundary": true
+      },
+      "3": {
+        "D": 0.5,
+        "boundary": true
+      },
+      "5": {
+        "D": 0.8,
+        "boundary": false
+      }
+    }
+  },
+  "lm_chars_used": 59134,
+  "peak_rss_mb": 1439.375,
+  "seconds": 14.533862352371216
+}

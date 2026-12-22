@@ -1,0 +1,13 @@
+{
+  "description": "tail counts permuted across word types with a fixed seed; order-5 total d",
+  "d": -0.002010872342486951,
+  "ci95_bootstrap": {
+    "d": -0.002010872342486951,
+    "ci95": [
+      -0.0044281263382881485,
+      0.00041098773370137095
+    ],
+    "excludes_zero": false,
+    "boot_sd": 0.0012254840400123504
+  }
+}
