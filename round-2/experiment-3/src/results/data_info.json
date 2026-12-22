@@ -1,0 +1,17 @@
+{
+  "n_articles": 29445,
+  "slice_sizes": {
+    "lm_A": 1164,
+    "lm_B": 1164,
+    "tail_A": 1740,
+    "tail_B": 1740
+  },
+  "lm_A_chars": 21556021,
+  "lm_B_chars": 21225116,
+  "tail_A_chars": 30851916,
+  "tail_B_chars": 31698733,
+  "valid_chars": 1145930,
+  "test_chars": 1289984,
+  "alphabet_size": 4409,
+  "commit": "b08601e04326c79dfdd32d625aee71d232d685c3"
+}

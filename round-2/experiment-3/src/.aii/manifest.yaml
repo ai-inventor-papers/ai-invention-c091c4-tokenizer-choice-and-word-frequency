@@ -1,0 +1,9 @@
+entries:
+  - path: results/derived/
+    keep: per-type tail scores and selected discounts for 12 configurations (3 data draws x 2 vocabularies x 2 orders), the inputs to results/method_out.json; about 0.2 GB, regenerable in about 6 minutes but read by the statistics stage
+  - path: .venv/
+    delete: regenerable
+    source: "uv venv .venv && uv pip install numpy scipy tokenizers==0.21.1 huggingface_hub pyarrow"
+  - path: __pycache__/
+    delete: regenerable
+    source: "uv run --no-project python method.py --stage stats"
