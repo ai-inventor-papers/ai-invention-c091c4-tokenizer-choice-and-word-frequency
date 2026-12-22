@@ -1,0 +1,1450 @@
+
+XLM-V: overcoming the vocabulary bottleneck in multi-
+lingual masked language models. In Bouamor, H., Pino,
+J., and Bali, K. (eds.), Proceedings of the 2023 Confer-
+ence on Empirical Methods in Natural Language Process-
+ing, EMNLP 2023, Singapore, December 6-10, 2023, pp.
+13142–13152. Association for Computational Linguistics,
+2023. URL https://aclanthology.org/2023.
+emnlp-main.813.
+Limisiewicz, T., Balhar, J., and Mareˇcek, D.
+To-
+kenization impacts multilingual language modeling:
+Assessing vocabulary allocation and overlap across
+languages.
+In Rogers, A., Boyd-Graber, J., and
+Okazaki, N. (eds.), Findings of the Association for
+Computational Linguistics: ACL 2023, pp. 5661–5681,
+Toronto, Canada, July 2023. Association for Computa-
+tional Linguistics. doi: 10.18653/v1/2023.findings-acl.
+350. URL https://aclanthology.org/2023.
+findings-acl.350.
+Loshchilov, I. and Hutter, F. Decoupled weight decay regu-
+larization. In 7th International Conference on Learning
+Representations, ICLR 2019, New Orleans, LA, USA,
+May 6-9, 2019. OpenReview.net, 2019. URL https:
+//openreview.net/forum?id=Bkg6RiCqY7.
+MosaicML.
+Mpt-7b-instruct:
+A model for short-
+form instruction following.
+MosaicML Blog, May
+2023. URL https://www.mosaicml.com/blog/
+mpt-7b. Accessed: 17/11/2023.
+Mosin, V. D., Samenko, I., Kozlovskii, B., Tikhonov, A., and
+Yamshchikov, I. P. Fine-tuning transformers: Vocabulary
+transfer. Artif. Intell., 317:103860, 2023. doi: 10.1016/
+J.ARTINT.2023.103860. URL https://doi.org/
+10.1016/j.artint.2023.103860.
+Nijkamp, E., Pang, B., Hayashi, H., Tu, L., Wang, H.,
+Zhou, Y., Savarese, S., and Xiong, C. Codegen: An open
+large language model for code with multi-turn program
+synthesis. In The Eleventh International Conference on
+Learning Representations, ICLR 2023, Kigali, Rwanda,
+May 1-5, 2023. OpenReview.net, 2023. URL https:
+//openreview.net/pdf?id=iaYcJKpY2B_.
+Nogueira, R. F., Jiang, Z., and Lin, J. Investigating the
+limitations of the transformers with simple arithmetic
+tasks. CoRR, abs/2102.13019, 2021. URL https://
+arxiv.org/abs/2102.13019.
+OpenAI. GPT-4 technical report. CoRR, abs/2303.08774,
+2023. doi: 10.48550/ARXIV.2303.08774. URL https:
+//doi.org/10.48550/arXiv.2303.08774.
+Provilkov, I., Emelianenko, D., and Voita, E. Bpe-dropout:
+Simple and effective subword regularization. In Pro-
+ceedings of the 58th Annual Meeting of the Associa-
+tion for Computational Linguistics, pp. 1882–1892, On-
+line, Jul 2020. Association for Computational Linguis-
+tics. doi: 10.18653/v1/2020.acl-main.170. URL https:
+//aclanthology.org/2020.acl-main.170.
+Radford, A., Wu, J., Child, R., Luan, D., Amodei,
+D., and Sutskever, I.
+Language models are unsu-
+pervised multitask learners.
+2019.
+URL https:
+//api.semanticscholar.org/CorpusID:
+160025533.
+Replit.
+Replit’s new ai model now available on hug-
+ging face. Replit Blog, October 2023. URL https:
+//blog.replit.com/replit-code-v1_5. Ac-
+cessed: 17/11/2023.
+Rozi`ere, B., Lachaux, M., Chanussot, L., and Lam-
+ple, G.
+Unsupervised translation of programming
+languages.
+In Larochelle, H., Ranzato, M., Hadsell,
+R., Balcan, M., and Lin, H. (eds.), Advances in
+Neural Information Processing Systems 33: Annual
+Conference on Neural Information Processing Sys-
+tems 2020, NeurIPS 2020, December 6-12, 2020,
+virtual,
+2020.
+URL https://proceedings.
+neurips.cc/paper/2020/hash/
+ed23fbf18c2cd35f8c7f8de44f85c08d-Abstract.
+html.
+Rozi`ere, B., Gehring, J., Gloeckle, F., Sootla, S., Gat, I., Tan,
+X. E., Adi, Y., Liu, J., Remez, T., Rapin, J., Kozhevnikov,
+A., Evtimov, I., Bitton, J., Bhatt, M., Canton-Ferrer, C.,
+11
+
+Getting the most out of your tokenizer for pre-training and domain adaptation
+Grattafiori, A., Xiong, W., D´efossez, A., Copet, J., Azhar,
+F., Touvron, H., Martin, L., Usunier, N., Scialom, T.,
+and Synnaeve, G. Code llama: Open foundation models
+for code. CoRR, abs/2308.12950, 2023. doi: 10.48550/
+ARXIV.2308.12950. URL https://doi.org/10.
+48550/arXiv.2308.12950.
+Rust, P., Pfeiffer, J., Vuli´c, I., Ruder, S., and Gurevych,
+I. How good is your tokenizer? on the monolingual
+performance of multilingual language models. In Pro-
+ceedings of the 59th Annual Meeting of the Associa-
+tion for Computational Linguistics and the 11th Inter-
+national Joint Conference on Natural Language Process-
+ing (Volume 1: Long Papers), pp. 3118–3135, Online,
+August 2021. Association for Computational Linguis-
+tics. doi: 10.18653/v1/2021.acl-long.243. URL https:
+//aclanthology.org/2021.acl-long.243.
+Scao, T. L., Fan, A., Akiki, C., Pavlick, E., Ili’c, S., Hess-
+low, D., Castagn’e, R., Luccioni, A. S., Yvon, F., Gall´e,
+M., Tow, J., Rush, A. M., Biderman, S. R., Webson,
+A., Ammanamanchi, P. S., Wang, T., Sagot, B., Muen-
+nighoff, N., del Moral, A. V., Ruwase, O., Bawden, R.,
+Bekman, S., McMillan-Major, A., Beltagy, I., Nguyen,
+H., Saulnier, L., Tan, S., Suarez, P. O., Sanh, V., Lau-
+renccon, H., Jernite, Y., Launay, J., Mitchell, M., Raffel,
+C., Gokaslan, A., Simhi, A., Etxabe, A. S., Aji, A. F.,
+Alfassy, A., Rogers, A., Nitzav, A. K., Xu, C., Mou,
+C., Emezue, C. C., Klamm, C., Leong, C., van Strien,
+D. A., Adelani, D. I., Radev, D. R., Ponferrada, E. G.,
+Levkovizh, E., Kim, E., Natan, E., Toni, F. D., Dupont,
+G., Kruszewski, G., Pistilli, G., ElSahar, H., Benyam-
+ina, H., Tran, H. T., Yu, I., Abdulmumin, I., Johnson, I.,
+Gonzalez-Dios, I., de la Rosa, J., Chim, J., Dodge, J.,
+Zhu, J., Chang, J., Frohberg, J., Tobing, J. L., Bhattachar-
+jee, J., Almubarak, K., Chen, K., Lo, K., von Werra, L.,
+Weber, L., Phan, L., Allal, L. B., Tanguy, L., Dey, M.,
+Mu˜noz, M. R., Masoud, M., Grandury, M., vSavsko, M.,
+Huang, M., Coavoux, M., Singh, M., Jiang, M. T.-J., Vu,
+M. C., Jauhar, M. A., Ghaleb, M., Subramani, N., Kass-
+ner, N., Khamis, N., Nguyen, O., Espejel, O., de Gibert,
+O., Villegas, P., Henderson, P., Colombo, P., Amuok, P.,
+Lhoest, Q., Harliman, R., Bommasani, R., L’opez, R.,
+Ribeiro, R., Osei, S., Pyysalo, S., Nagel, S., Bose, S.,
+Muhammad, S. H., Sharma, S. S., Longpre, S., maieh
+Nikpoor, S., Silberberg, S., Pai, S., Zink, S., Torrent, T. T.,
+Schick, T., Thrush, T., Danchev, V., Nikoulina, V., Laip-
+pala, V., Lepercq, V., Prabhu, V., Alyafeai, Z., Talat, Z.,
+Raja, A., Heinzerling, B., Si, C., Salesky, E., Mielke, S. J.,
+Lee, W. Y., Sharma, A., Santilli, A., Chaffin, A., Stiegler,
+A., Datta, D., Szczechla, E., Chhablani, G., Wang, H.,
+Pandey, H., Strobelt, H., Fries, J. A., Rozen, J., Gao, L.,
+Sutawika, L., Bari, M. S., Al-Shaibani, M. S., Manica,
+M., Nayak, N. V., Teehan, R., Albanie, S., Shen, S., Ben-
+David, S., Bach, S. H., Kim, T., Bers, T., F´evry, T., Neeraj,
+T., Thakker, U., Raunak, V., Tang, X., Yong, Z.-X., Sun,
+Z., Brody, S., Uri, Y., Tojarieh, H., Roberts, A., Chung,
+H. W., Tae, J., Phang, J., Press, O., Li, C., Narayanan,
+D., Bourfoune, H., Casper, J., Rasley, J., Ryabinin, M.,
+Mishra, M., Zhang, M., Shoeybi, M., Peyrounette, M., Pa-
+try, N., Tazi, N., Sanseviero, O., von Platen, P., Cornette,
+P., Lavall’ee, P. F., Lacroix, R., Rajbhandari, S., Gandhi,
+S., Smith, S., Requena, S., Patil, S., Dettmers, T., Baruwa,
+A., Singh, A., Cheveleva, A., Ligozat, A.-L., Subramo-
+nian, A., N’ev’eol, A., Lovering, C., Garrette, D. H.,
+Tunuguntla, D. R., Reiter, E., Taktasheva, E., Voloshina,
+E., Bogdanov, E., Winata, G. I., Schoelkopf, H., Kalo,
+J.-C., Novikova, J., Forde, J. Z., Tang, X., Kasai, J., Kawa-
+mura, K., Hazan, L., Carpuat, M., Clinciu, M., Kim, N.,
+Cheng, N., Serikov, O., Antverg, O., van der Wal, O.,
+Zhang, R., Zhang, R., Gehrmann, S., Mirkin, S., Pais,
+S. O., Shavrina, T., Scialom, T., Yun, T., Limisiewicz, T.,
+Rieser, V., Protasov, V., Mikhailov, V., Pruksachatkun, Y.,
+Belinkov, Y., Bamberger, Z., Kasner, Z., Kasner, Z., Pes-
+tana, A., Feizpour, A., Khan, A., Faranak, A., Santos, A.
+S. R., Hevia, A., Unldreaj, A., Aghagol, A., Abdollahi, A.,
+Tammour, A., HajiHosseini, A., Behroozi, B., Ajibade,
+B. A., Saxena, B. K., Ferrandis, C. M., Contractor, D.,
+Lansky, D. M., David, D., Kiela, D., Nguyen, D. A.,
+Tan, E., Baylor, E., Ozoani, E., Mirza, F. T., Ononiwu,
+F., Rezanejad, H., Jones, H., Bhattacharya, I., Solaiman,
+I., Sedenko, I., Nejadgholi, I., Passmore, J., Seltzer, J.,
+Sanz, J. B., Fort, K., Dutra, L., Samagaio, M., Elbadri,
+M., Mieskes, M., Gerchick, M., Akinlolu, M., McKenna,
+M., Qiu, M., Ghauri, M., Burynok, M., Abrar, N., Rajani,
+N., Elkott, N., Fahmy, N., Samuel, O., An, R., Kromann,
+R. P., Hao, R., Alizadeh, S., Shubber, S., Wang, S. L., Roy,
+S., Viguier, S., Le, T.-C., Oyebade, T., Le, T. N. H., Yang,
+Y., Nguyen, Z. K., Kashyap, A. R., Palasciano, A., Calla-
+han, A., Shukla, A., Miranda-Escalada, A., Singh, A. K.,
+Beilharz, B., Wang, B., de Brito, C. M. F., Zhou, C., Jain,
+C., Xu, C., Fourrier, C., Perin’an, D. L., Molano, D., Yu,
+D., Manjavacas, E., Barth, F., Fuhrimann, F., Altay, G.,
+Bayrak, G., Burns, G., Vrabec, H. U., Bello, I. I., Dash, I.,
+Kang, J. S., Giorgi, J., Golde, J., Posada, J. D., Sivaraman,
+K., Bulchandani, L., Liu, L., Shinzato, L., de Bykhovetz,
+M. H., Takeuchi, M., P`amies, M., Castillo, M. A., Nezhu-
+rina, M., Sanger, M., Samwald, M., Cullan, M., Weinberg,
+M., Wolf, M., Mihaljcic, M., Liu, M., Freidank, M., Kang,
+M., Seelam, N., Dahlberg, N., Broad, N. M., Muellner,
+N., Fung, P., Haller, P., Chandrasekhar, R., Eisenberg,
+R., Martin, R., Canalli, R. L., Su, R., Su, R., Cahyawi-
+jaya, S., Garda, S., Deshmukh, S. S., Mishra, S., Kiblawi,
+S., Ott, S., Sang-aroonsiri, S., Kumar, S., Schweter, S.,
+Bharati, S. P., Laud, T., Gigant, T., Kainuma, T., Kusa,
+W., Labrak, Y., Bajaj, Y., Venkatraman, Y., Xu, Y., Xu,
+Y., Xu, Y., Tan, Z. X., Xie, Z., Ye, Z., Bras, M., Belkada,
+Y., and Wolf, T. Bloom: A 176b-parameter open-access
+multilingual language model. ArXiv, abs/2211.05100,
+12
+
+Getting the most out of your tokenizer for pre-training and domain adaptation
+2022.
+URL https://api.semanticscholar.
+org/CorpusID:253420279.
+Sennrich, R., Haddow, B., and Birch, A. Neural machine
+translation of rare words with subword units. In Pro-
+ceedings of the 54th Annual Meeting of the Association
+for Computational Linguistics (Volume 1: Long Papers),
+pp. 1715–1725, Berlin, Germany, August 2016. Associ-
+ation for Computational Linguistics. doi: 10.18653/v1/
+P16-1162.
+URL https://aclanthology.org/
+P16-1162.
+Thawani, A., Pujara, J., Ilievski, F., and Szekely, P. Repre-
+senting numbers in NLP: a survey and a vision. In Pro-
+ceedings of the 2021 Conference of the North American
+Chapter of the Association for Computational Linguistics:
+Human Language Technologies, pp. 644–656, Online,
+June 2021. Association for Computational Linguistics.
+doi: 10.18653/v1/2021.naacl-main.53. URL https:
+//aclanthology.org/2021.naacl-main.53.
+Touvron, H., Lavril, T., Izacard, G., Martinet, X., Lachaux,
+M., Lacroix, T., Rozi`ere, B., Goyal, N., Hambro, E.,
+Azhar, F., Rodriguez, A., Joulin, A., Grave, E., and
+Lample, G. Llama: Open and efficient foundation lan-
+guage models.
+CoRR, abs/2302.13971, 2023a.
+doi:
+10.48550/ARXIV.2302.13971. URL https://doi.
+org/10.48550/arXiv.2302.13971.
+Touvron, H., Martin, L., Stone, K., Albert, P., Almahairi,
+A., Babaei, Y., Bashlykov, N., Batra, S., Bhargava, P.,
+Bhosale, S., Bikel, D., Blecher, L., Canton-Ferrer, C.,
+Chen, M., Cucurull, G., Esiobu, D., Fernandes, J., Fu,
+J., Fu, W., Fuller, B., Gao, C., Goswami, V., Goyal, N.,
+Hartshorn, A., Hosseini, S., Hou, R., Inan, H., Kardas,
+M., Kerkez, V., Khabsa, M., Kloumann, I., Korenev, A.,
+Koura, P. S., Lachaux, M., Lavril, T., Lee, J., Liskovich,
+D., Lu, Y., Mao, Y., Martinet, X., Mihaylov, T., Mishra, P.,
+Molybog, I., Nie, Y., Poulton, A., Reizenstein, J., Rungta,
+R., Saladi, K., Schelten, A., Silva, R., Smith, E. M., Sub-
+ramanian, R., Tan, X. E., Tang, B., Taylor, R., Williams,
+A., Kuan, J. X., Xu, P., Yan, Z., Zarov, I., Zhang, Y., Fan,
+A., Kambadur, M., Narang, S., Rodriguez, A., Stojnic,
+R., Edunov, S., and Scialom, T. Llama 2: Open founda-
+tion and fine-tuned chat models. CoRR, abs/2307.09288,
+2023b. doi: 10.48550/ARXIV.2307.09288. URL https:
+//doi.org/10.48550/arXiv.2307.09288.
+Wang, Y., Wang, W., Joty, S., and Hoi, S. C.
+Codet5:
+Identifier-aware unified pre-trained encoder-decoder mod-
+els for code understanding and generation. In Proceedings
+of the 2021 Conference on Empirical Methods in Natu-
+ral Language Processing, pp. 8696–8708, Online and
+Punta Cana, Dominican Republic, Nov 2021. Association
+for Computational Linguistics. doi: 10.18653/v1/2021.
+emnlp-main.685.
+URL https://aclanthology.
+org/2021.emnlp-main.685.
+Wenzek, G., Lachaux, M.-A., Conneau, A., Chaudhary,
+V., Guzm´an, F., Joulin, A., and Grave, E. CCNet: Ex-
+tracting high quality monolingual datasets from web
+crawl data.
+In Calzolari, N., B´echet, F., Blache, P.,
+Choukri, K., Cieri, C., Declerck, T., Goggi, S., Isahara,
+H., Maegaard, B., Mariani, J., Mazo, H., Moreno, A.,
+Odijk, J., and Piperidis, S. (eds.), Proceedings of the
+Twelfth Language Resources and Evaluation Conference,
+pp. 4003–4012, Marseille, France, May 2020. European
+Language Resources Association. ISBN 979-10-95546-
+34-4. URL https://aclanthology.org/2020.
+lrec-1.494.
+Wolf, T., Debut, L., Sanh, V., Chaumond, J., Delangue,
+C., Moi, A., Cistac, P., Rault, T., Louf, R., Funtow-
+icz, M., and Brew, J.
+Huggingface’s transformers:
+State-of-the-art natural language processing.
+CoRR,
+abs/1910.03771, 2019. URL http://arxiv.org/
+abs/1910.03771.
+Xue, L., Barua, A., Constant, N., Al-Rfou, R., Narang,
+S., Kale, M., Roberts, A., and Raffel, C. ByT5: To-
+wards a token-free future with pre-trained byte-to-byte
+models.
+Transactions of the Association for Com-
+putational Linguistics, 10:291–306, 2022.
+doi: 10.
+1162/tacl a 00461. URL https://aclanthology.
+org/2022.tacl-1.17.
+Zheng, Q., Xia, X., Zou, X., Dong, Y., Wang, S., Xue, Y.,
+Shen, L., Wang, Z., Wang, A., Li, Y., Su, T., Yang, Z.,
+and Tang, J. Codegeex: A pre-trained model for code gen-
+eration with multilingual benchmarking on humaneval-x.
+In Singh, A. K., Sun, Y., Akoglu, L., Gunopulos, D., Yan,
+X., Kumar, R., Ozcan, F., and Ye, J. (eds.), Proceedings
+of the 29th ACM SIGKDD Conference on Knowledge
+Discovery and Data Mining, KDD 2023, Long Beach,
+CA, USA, August 6-10, 2023, pp. 5673–5684. ACM,
+2023. doi: 10.1145/3580305.3599790. URL https:
+//doi.org/10.1145/3580305.3599790.
+Zipf, G. K. Human Behavior and the Principle of Least
+Effort. Addison-Wesley, 1949.
+Zouhar, V., Meister, C., Gastaldi, J. L., Du, L., Sachan,
+M., and Cotterell, R.
+Tokenization and the noise-
+less channel. In Rogers, A., Boyd-Graber, J. L., and
+Okazaki, N. (eds.), Proceedings of the 61st Annual
+Meeting of the Association for Computational Linguis-
+tics (Volume 1:
+Long Papers), ACL 2023, Toronto,
+Canada, July 9-14, 2023, pp. 5184–5207. Association
+for Computational Linguistics, 2023. doi: 10.18653/
+V1/2023.ACL-LONG.284. URL https://doi.org/
+10.18653/v1/2023.acl-long.284.
+13
+
+Getting the most out of your tokenizer for pre-training and domain adaptation
+0
+50000
+100000
+150000
+200000
+250000
+Vocabulary Size
+0.0
+0.1
+0.2
+0.3
+0.4
+Ratio of Vocabulary Parameters
+GPT-2 1.5B
+Llama 2 7B
+Llama 2 13B
+Llama 2 34B
+Llama 2 70B
+Figure 7. Proportion of parameters used by different vocabulary
+sizes for different model sizes of Llama 2 and GPT-2.
+A. Compression Evaluation Dataset
+Our English held-out dataset is 1000 examples from CCnet
+(Wenzek et al., 2020) and 1000 examples from the English
+subset of Wikipedia.
+To create our multilingual evaluation set, we hold-out
+1000 examples for each language present in the Wikipedia
+dataset. This constitutes of 1000 articles from the follow-
+ing languages: Italian, Bulgarian, Egyptian Arabic, Span-
+ish, Serbian, German, Ukrainian, Arabic, Czech, Catalan,
+Slovenian, Persian, Polish, Russian, Finnish, Swedish, Por-
+tuguese, French, Japanese, Croatian, Chinese, Romanian,
+Dutch, Indonesian, Hungarian, Korean, Danish, and Viet-
+namese.
+To create our code evaluation dataset, we hold-out 1000
+files from the 30 most popular programming languages in
+the Stack dataset (Kocetkov et al., 2022): Assembly, Batch-
+file, C, C#, C++, CMake, CSS, Dockerfile, FORTRAN,
+GO, HTML, Haskell, Java, JavaScript, Julia, Lua, Make-
+file, Markdown, PHP, Perl, PowerShell, Python, Ruby, Rust,
+SQL, Scala, Shell, TeX, TypeScript, and Visual Basic.
+B. Vocabulary Size and Model Size
+We show the proportion of parameters used by tokenizers
+of different vocabulary sizes for different model sizes of
+Llama 2 and GPT-2 for scale in Figure 7. This shows that
+expanding the number of parameters in a LLM of size 70B
+only marginally increases the total size of the model and
+the ratio of vocab parameters to model parameters. While
+increasing the vocabulary size for smaller models, such as a
+GPT-2 XL 1.5B model, has a much larger effect on the total
+number of parameters.
+C. Tokenizer Re-use
+Figure 8 shows examples of tokenizer re-use across multiple
+SOTA code generation models. This is not a comprehensive
+mapping, but serves to illustrate how often tokenization
+is left as an implementation detail that is rarely innovated
+upon.
+D. Normalization
+Normalization is a pre-tokenization step that aims to reduce
+the complexity of text data by converting it into a unified
+format. Different forms of UTF-8 normalizations have both
+been used as defaults by different tokenizer libraries – Sen-
+tencepiece (Kudo & Richardson, 2018) uses Normalization
+Form KC (NFKC) and TokenMonster (Forsythe, 2023) uses
+Normalization Form D (NFD).
+• NFKC Normalization: In NFKC, characters are trans-
+formed to their most common, compatible form. For
+instance, a superscript UTF-8 number will get con-
+verted to a standard number: NFKC(2) = 2
+• NFD Normalization: Conversely, NFD decomposes
+characters into their basic components, separating let-
+ters from their diacritical marks. For example, a char-
+acter with an accent would be split into its letter and
+accent components: NFD(˜n) = n +˜
+Despite the potential advantages of a normalization step,
+these are generally not reversible transformations2. There-
+fore the tokens processed by the tokenizer may not retain
+their original form, violating x = encode(decode(x)). This
+can lead to sub-optimal normalization, where for instance
+converting the superscript 2 to its base representation 2
+throws away the power semantic information – which could
+be crucial for mathematical reasoning. We forgo the use of
+any normalization methods in our proposed tokenizers and
+broadly recommend that modern tokenizers be reversible.
+E. The Punct Tokenizer
+In Punct, we remove the GPT-4 English-specific contrac-
+tions and prevent certain white-spaces and punctuation to-
+kens such as \t or . to be encoded at the start of a letter-
+only token. The Punct pre-tokenizer regular expression is
+shown in Figure 3, and, compared to GPT-4 trades away
+compression in exchange for composition. For instance,
+Punct prevents any form of tokens that starts with a . (pe-
+riod) which is a common shorthand to accessing attributes
+in many programming languages. Consider the .append
+method in python, the GPT-4 tokenizer would tokenize the
+2NFD is mostly reversible if the input text is in form C but has
+rare edge cases.
+14
+
+Getting the most out of your tokenizer for pre-training and domain adaptation
+CodeGen
+(Nijkamp et al. 2022)
+PaLM-Coder
+(Chowdery et al., 2022)
+PaLM 2-S
+(Rohan et al., 2023)
+Code T-5
+(Wang et al. 2021)
+StarCoder
+(Li et al., 2023)
+StableCode
+(Stability AI, 2023)
+DeciCoder
+(Deci AI, 2023)
+Refact
+(Refact AI, 2023)
+Instruct Code T-5+
+(Wang et al. 2023)
+CodeGen 2
+(Nijkamp et al., 2023)
+LLaMA
+(Touvron et al., 2022)
+Llama 2
+(Touvron et al., 2023)
+CodeLlama
+(Roziere et al., 2023)
+WizardCoder
+(WizardLM AI, 2023)
+Phi-1
+(Gunasekar et al., 2023)
+Figure 8. Tokenizer re-use is common across code generation LLMs.
+entire sequence .append as a single token while Punct
+would tokenize . and append separately. We use Punct
+to test whether a stronger separation between syntax and
+semantics, simplifies the language generation task and trans-
+lates to greater downstream performance.
+In our initial results, shown in Table 11, we found Punct NL
+32k to be better than both GPT-4 NL 32k and Llama NL on
+Pass@1 performance in both HumanEval and MBPP. How-
+ever, the results obtained on a 7B model (Table 5) using
+Punct 80k show no significant edge over the Code Llama
+baseline and either the Merged or GPT-4 80k tokenizers.
+We thus cannot conclude that a stronger separation between
+syntax and semantics leads to greater downstream perfor-
+mance. Instead, we would recommend usage of the GPT-4
+regular expression tokenizer since it provides an additional
+5% compression over Punct at no significant cost to perfor-
+mance.
+F. Tokenizer Compression of Popular LLMs
+Table 9 shows the tokenizer compression rates for a large
+number of popular LLMs. Most, but not all, of the models
+selected are models that have been promoted or advertised
+for code generation. We also include our own tokenizers for
+comparison.
+G. Examples of tokenization
+We compare different tokenizers on a sample code in Ta-
+ble 10. In our example snippet, we can see the effects of the
+different pre-tokenization schemes in practice. For instance,
+GPT-2 did not restrict the max number of consecutive digits
+in its pre-tokenization and therefore has a token to represent
+‘1000’, whereas the GPT-4 and Punct regular expression
+limit the maximum number of digits to 3, and therefore en-
+code ‘1000’ as ‘100’ and ‘0’. Llama uses single digits and
+thus uses 4 tokens to encode the number ‘1000’. We also
+see that the GPT-4 pre-tokenization allows learning tokens
+such as ‘.append’, which Punct cannot.
+We can also observe the effects of having an unrestricted
+pre-tokenization scheme such as Identity, which even learn
+a token for the numpy import statement including the new
+line symbol. These types of savings allows Identity to save
+more than 50% tokens compared to Llama. However, we
+can also observe the downsides of the Identity tokenizer
+in its first tokenization of ‘tqdm ’. Since the BPE merge
+rule for ‘m’ and ‘ ’ comes first, ‘tqdm ’ is tokenized as
+‘tq’,‘d’ and ‘m ’ separately. Whereas the second instance of
+‘tqdm’, which is followed by a new line token, is able to be
+tokenized into a single token ‘tqdm’.
+H. Training NL and Code 1.5B Base Models
+To test our hypotheses, we train two GPT-2 XL 1.5B base
+models (Radford et al., 2019) which we refer to as NL 1.5B
+and Code 1.5B. NL 1.5B is trained for 2T tokens on a gen-
+eral data-mix resembling that of Llama 2, while Code 1.5B
+is fine-tuned from NL 1.5B for 500B tokens using a code-
+specific data-mix. We use the same hyper-parameters as in
+Llama 2 (Touvron et al., 2023b) and Code Llama (Rozi`ere
+et al., 2023), see Table 7 for an overview.
+15
+
+Getting the most out of your tokenizer for pre-training and domain adaptation
+I. R´enyi Entropy in Code Tokenizers
+As shown in Table 9, following the methodology of Zouhar
+et al. (2023), we measure the R´enyi entropy of all tokenizers
+with an α = 2.5. R´enyi entropy quantifies the evenness
+in the distribution of tokens, penalizing those distributions
+with highly uneven token frequencies. Zouhar et al. (2023)
+reported a correlation between R´enyi entropy and down-
+stream performance, as indicated by the BLEU score in a
+Machine Translation task.
+However, our analysis with trained 1.5B models reveals a
+different trend. We found a significant negative correlation
+between R´enyi entropy and Human Eval Pass@1 (Pearson
+r = −0.7765, p = 0.040) and MBPP Pass@1 (Pearson
+r = −0.9007, p = 0.0057). This suggests that a higher
+R´enyi entropy (α = 2.5), contrary to expectations, corre-
+lates with lower performance in these code generation met-
+rics. Notably, the Identity tokenizer, which performed worst
+in our evaluations, showed the highest R´enyi entropy. This
+can be attributed to the lack of a pre-tokenizer, allowing the
+BPE algorithm to more evenly distribute tokens according
+to frequency.
+J. Word-Equivalent Results
+We report our results for both token-equivalent and word-
+equivalent metrics in Table 11. Word-equivalent compares
+the models after being trained on the same amount of infor-
+mation as measured with the number of characters. Due to
+added compression of our tokenizers compared to Llama,
+the word-equivalent evaluation corresponds to training on
+less tokens and using less compute than the token-equivalent
+evaluation.
+K. Freezing Weights
+Human Eval
+MBPP
+Pass@1
+Pass@100
+Pass@1
+Pass@100
+0B
+22.2%
+68.7%
+29.8%
+73.6%
+100B
+21.3%
+67.5%
+28.5%
+72.3%
+500B
+17.8%
+59.7%
+24.5%
+68.9%
+Table 6. Keeping LLM weights frozen for a number of tokens.
+We compare the performance of Punct NL with weights frozen for
+different numbers of tokens and report results are on Pass@1 and
+Pass@100 for Human Evaluation and MBPP. The rows (0B, 100B,
+500B) represent the number of tokens for which weights were
+frozen for. We find freezing weights ineffective to adapt a LLM to
+a change in its tokenizer.
+Since the baseline model is assumed to be a pre-trained
+LLM, we also experiment with freezing the weights of the
+model that do not pertain to the vocabulary and training only
+the weights affected by the change – the embedding and out-
+put layers. We test two different setups where we 1) freeze
+the models weights except the embedding/output layers only
+for 100B tokens and then unfreeze the entire model for the
+remaining 400B tokens, and 2)freeze the model weights ex-
+cept the embedding/output layers for the 500B tokens. Our
+motivation for 1) is to test whether the model benefits from
+an initial alignment of its input/outputs to its intermediate
+representations, and for 2) is to test whether the model can
+learn to adapt its weights to the new input/outputs it receives
+without changing its internal structure.
+Table 6 shows that only training only training the embed-
+ding and output weights for 100B (20% of training) or for
+500B (100% of training) leads to worse performance on
+all downstream metrics. We find freezing weights to be
+an ineffective strategy to aligning the vocabulary-specific
+weights of the model with its internal structure.
+L. Tricks for more robust Tokenizers
+Figure 9. Token healing strategies. We consider three decoding
+strategies given the prompt “https:/”. i) is the decoding case with-
+out token healing, where the next decoding step is unconstrained.
+ii) is a single token healing step, where the prompt is backtracked
+by a single token and a single constrained decoding step is done
+over the possible tokens that fit the observed text (“:/”). iii) is the
+case with N backtracking steps, where the prompt is backtracked
+until there does not exist a token in the vocabulary which can cover
+the observation (“https:/”). A single constrained decoding step is
+then done over the possible tokens that fit the observation. The N
+steps token healing method can therefore lead to different decoding
+outcomes than the single step backtracking.
+16
+
+Getting the most out of your tokenizer for pre-training and domain adaptation
+Configuration
+NL 1.5B
+Code 1.5B
+Initialization
+Random
+NL 1.5B
+Number of Parameters
+1.5B
+1.5B
+Number of Layers
+48
+48
+Hidden Size
+1600
+1600
+Number of Attention Heads
+25
+25
+Sequence Length
+4096
+4096
+Optimizer
+AdamW (Loshchilov & Hutter, 2019)
+AdamW (Loshchilov & Hutter, 2019)
+Optimizer Parameters
+β1 = 0.9, β2 = 0.95
+β1 = 0.9, β2 = 0.95
+Learning Rate
+3 × 10−4
+3 × 10−4
+Learning Rate Schedule
+Cosine
+Cosine
+Learning Rate Decay
+1
+10lr
+1
+30lr
+Number of Tokens Seen
+2T
+500B
+Data
+General
+Code-specific
+Table 7. NL 1.5B Pre-Training configurations. Globally, we re-use the same parameters as Llama 2 (Touvron et al., 2023b) and
+Code Llama (Rozi`ere et al., 2023) and only change the architecture to the smaller 1.5B GPT-2 XL model type.
+L.1. Token healing
+Human Eval
+MBPP
+Pass@1
+Pass@100
+Pass@1
+Pass@100
+Without token healing
+Llama C
+22.6%
+67.6%
+30.0%
+74.1%
+GPT-4 C
+21.4%
+67.6%
+28.8%
+74.6%
+Identity C
+0.1%
+3.5%
+23.6%
+68.8%
+With token healing
+Llama C
+22.8%
+68.6%
+30.1%
+74.4%
+GPT-4 C
+21.2%
+67.5%
+28.9%
+74.9%
+Identity C
+18.8%
+66.1%
+23.4%
+67.8%
+Table 8. Token Healing Results. We show results for three dif-
+ferent tokenizers of size 32k trained from Code Llama for 500B
+tokens. For both Llama and GPT-4, token healing has very little
+impact on the evaluation metrics. Using the Identity tokenizer, the
+LLM is mostly unable to generate valid code HumanEval if not
+using token healing. This is likely because the prompt boundary
+in HumanEval splits a token learned in the Identity tokenizer, and
+thus disturbs the expected token distribution.
+Token healing is a technique used to address biases intro-
+duced by tokenization at prompt boundaries (guidance-ai,
+2023). This bias occurs when the prompt ends with a string
+that could be encoded as the beginning of a token, leading
+to a skewed distribution. Token healing backs up the gen-
+eration process by one token before the end of the prompt
+and constrains the first token generated to have a prefix that
+matches the last token in the prompt to mitigate this bias.
+We find token healing to have a negligible effect on tok-
+enizers with well-defined word/token boundaries, however
+token healing has a large impact on tokenizers such as the
+Identity tokenizer where alphanumeric tokens are allowed to
+include new lines and spaces (which are common separators
+in prompts).
+See Figure 9 for an illustrated example of different token
+healing strategies. We implement a version of token healing
+that steps back N tokens until a valid token boundary is
+found. This is different from the original implementation of
+token healing (guidance-ai, 2023) that naively steps back by
+a single step. This is because some of the tokenizers we test,
+such as the identity tokenizer, can contain tokens that are
+entire sentences, and simply doing a single step back might
+not allow that sentence token to be recovered.
+We also quantitatively assess the impact of token healing by
+running our evaluations with and without token healing. Our
+results shown in Table 8 indicate that token healing is partic-
+ularly effective for tokenizers with less defined boundaries,
+such as the Identity tokenizer. In fact, the LLMs using the
+Identity tokenizer are unable to generate valid code given
+the prompt in HumanEval without token healing.
+While token healing shows promise in addressing tokeniza-
+tion bias, it is not without limitations. One key challenge
+is determining the optimal constrained decoding path for a
+given prompt. As we show in Figure 9, different numbers
+of backtracks might lead to different decoding outcomes.
+In fact, to truly approximate the text distribution, a more
+correct implementation of token healing would have to im-
+plement a constrained beam-search. One would have to
+backtrack by N steps and do multiple constrained decoding
+steps over the vocabulary to allow the smaller partial but
+potentially valid tokens to be generated. We leave further ex-
+ploration of token healing and beam-search implementation
+as future work.
+L.2. BPE dropout
+Another trick that one can use to adapt to new tokenizers or
+make a model more robust in its tokenization scheme is BPE
+dropout (Provilkov et al., 2020). BPE dropout randomly
+17
+
+Getting the most out of your tokenizer for pre-training and domain adaptation
+drops merge entries in the BPE merge table, thus injecting
+noise in the tokenization process. This leads to sentences
+being encoded sub-optimally, but with more variation in the
+token distribution than would naturally be observed with
+greedy encoding. A model would therefore be able to see
+the same sentence being encoded in multiple different ways.
+Provilkov et al. (2020) observe that BPE dropout improves
+MT performance, even in high-resource settings, and par-
+ticularly when applied to noisy sources. Additionally, BPE
+dropout seems to produce more fine-grained segmentation,
+alleviate issues with frequent sequences of characters, and
+lead to better embedding spaces compared to traditional
+BPE. Ultimately, BPE dropout makes the LLM more robust
+to specific tokenization and to prompt boundaries where
+the tokens encoded might not reflect the observed token
+distribution.
+18
+
+Getting the most out of your tokenizer for pre-training and domain adaptation
+Normalized Sequence Length (↓)
+Bytes per Token (↑)
+Vocabulary
+Size
+Avg.
+Code
+Eng.
+Mult.
+Avg.
+Code
+Eng.
+Mult.
+Avg. Renyi
+(α = 2.5)
+ByT5 (Xue et al., 2022)
+256
+3.10
+2.70
+3.82
+2.79
+1.00
+1.00
+1.00
+1.00
+0.51
+CodeT5 (Wang et al., 2021)
+32k
+1.29
+0.94
+1.11
+1.83
+2.69
+2.89
+3.45
+1.72
+0.44
+GPT-2 (Radford et al., 2019)
+50k
+1.13
+1.19
+0.86
+1.33
+2.97
+2.28
+4.44
+2.19
+0.38
+DeepSeek Coder (DeepSeek AI, 2023)
+32k
+1.06
+1.00
+0.98
+1.19
+3.00
+2.70
+3.89
+2.40
+0.45
+CodeGen (Nijkamp et al., 2023)
+50k
+1.05
+0.95
+0.86
+1.33
+3.16
+2.83
+4.44
+2.19
+0.43
+SantaCoder (Allal et al., 2023)
+49k
+1.04
+0.88
+1.07
+1.17
+3.01
+3.08
+3.59
+2.36
+0.47
+Yi-6B (01.AI, 2023)
+64k
+1.03
+1.00
+0.93
+1.16
+3.07
+2.70
+4.10
+2.43
+0.43
+InCoder (Fried et al., 2023)
+50k
+1.03
+0.74
+1.02
+1.31
+3.17
+3.66
+3.73
+2.11
+0.51
+Falcon (Almazrouei et al., 2023)
+65k
+1.00
+0.94
+0.88
+1.19
+3.23
+2.89
+4.33
+2.47
+0.42
+Persimmon (Elsen et al., 2023)
+192k
+1.00
+0.95
+0.74
+1.32
+3.43
+2.84
+5.19
+2.24
+0.34
+Replit (Replit, 2023)
+32k
+1.00
+0.85
+1.06
+1.10
+3.10
+3.19
+3.60
+2.51
+0.48
+Llama (Touvron et al., 2023a)
+32k
+1.00
+1.00
+1.00
+1.00
+3.10
+2.70
+3.82
+2.79
+0.46
+Mistral (Jiang et al., 2023)
+32k
+0.99
+0.99
+0.97
+1.02
+3.13
+2.74
+3.93
+2.72
+0.45
+Starcoder (Li et al., 2023)
+49k
+0.99
+0.87
+1.04
+1.07
+3.13
+3.13
+3.69
+2.58
+0.47
+DeciCoder (Deci, 2023)
+49k
+0.99
+0.87
+1.04
+1.07
+3.13
+3.13
+3.69
+2.58
+0.47
+Punct
+32k
+0.98
+0.86
+0.96
+1.11
+3.20
+3.15
+3.98
+2.48
+0.48
+GPT-4
+32k
+0.97
+0.81
+0.97
+1.13
+3.24
+3.35
+3.95
+2.44
+0.50
+gpt-neox (Black et al., 2022)
+50k
+0.93
+0.90
+0.86
+1.02
+3.37
+2.98
+4.42
+2.71
+0.45
+Pythia (Biderman et al., 2023)
+50k
+0.93
+0.90
+0.86
+1.02
+3.37
+2.98
+4.42
+2.71
+0.45
+MPT (MosaicML, 2023)
+50k
+0.93
+0.90
+0.86
+1.02
+3.37
+2.98
+4.42
+2.71
+0.45
+Identity
+32k
+0.92
+0.69
+0.89
+1.16
+3.54
+3.94
+4.30
+2.37
+0.61
+Claude (Anthropic, 2023)
+65k
+0.91
+0.84
+0.87
+1.04
+3.43
+3.22
+4.41
+2.66
+0.44
+Punct
+64k
+0.90
+0.82
+0.89
+0.99
+3.45
+3.29
+4.28
+2.79
+0.46
+Merged
+80k
+0.90
+0.80
+0.95
+0.94
+3.45
+3.42
+4.01
+2.93
+0.48
+GPT-4
+64k
+0.89
+0.76
+0.90
+1.01
+3.52
+3.55
+4.27
+2.72
+0.49
+Punct
+80k
+0.88
+0.81
+0.88
+0.95
+3.52
+3.32
+4.35
+2.89
+0.46
+GPT-4
+80k
+0.87
+0.75
+0.88
+0.98
+3.59
+3.61
+4.35
+2.82
+0.48
+Punct
+100k
+0.86
+0.81
+0.86
+0.92
+3.59
+3.35
+4.42
+2.99
+0.46
+GPT-4 (OpenAI, 2023)
+100k
+0.85
+0.75
+0.84
+0.95
+3.68
+3.59
+4.54
+2.92
+0.47
+GPT-4
+100k
+0.85
+0.74
+0.86
+0.94
+3.67
+3.66
+4.43
+2.92
+0.48
+Punct
+128k
+0.85
+0.80
+0.85
+0.89
+3.66
+3.38
+4.49
+3.10
+0.45
+GPT-4
+128k
+0.83
+0.73
+0.85
+0.91
+3.75
+3.71
+4.50
+3.03
+0.47
+Identity
+64k
+0.82
+0.63
+0.79
+1.04
+3.94
+4.36
+4.83
+2.64
+0.61
+Bloom (Scao et al., 2022)
+250k
+0.81
+0.77
+0.84
+0.81
+3.91
+3.49
+4.56
+3.67
+0.46
+Identity
+80k
+0.80
+0.61
+0.76
+1.01
+4.07
+4.50
+5.00
+2.71
+0.61
+GPT-4
+256k
+0.78
+0.71
+0.82
+0.82
+3.95
+3.83
+4.66
+3.35
+0.47
+Identity
+100k
+0.77
+0.59
+0.74
+0.98
+4.20
+4.63
+5.16
+2.80
+0.61
+Table 9. Compression metrics for tokenizers calculated on Code, English, and Multilingual datasets. Normalized Sequence Length is a
+ratio calculated against the llama tokenizer, and indicates the average sequence length that a tokenizer would have compared to llama.
+Bytes per tokens measures the number of UTF-8 bytes per (tokenized) token, where a higher Bytes per token would imply a greater
+level of compression. Average Renyi (Zouhar et al., 2023) is a distribution metric that measures how evenly the tokenizer allocates its
+vocabulary for a given text, it is calculated here with α = 2.5 (see discussion in Appendix I).
+19
+
+Getting the most out of your tokenizer for pre-training and domain adaptation
+Original snippet
+import numpy as np
+from tqdm import tqdm
+# digits: 1000
+l = []
+for i in range(1000):
+l.append(str(i).zfill(3)))
+GPT-2
+(Radford et al., 2019)
+Encoded length: 52
+\n
+import•numpy•as•np\n
+from•tqdm•import•tqdm\n
+\n
+#•digits:•1000•\n
+l•=•[]\n
+for•i•in•range(1000):\n
+••••l.append(str(i).zfill(3)))\n
+Llama
+(Touvron et al., 2023a)
+Encoded length: 57
+•\n
+import•numpy•as•np\n
+from•tqdm•import•tqdm\n
+\n
+#•digits:•1000•\n
+l•=•[]\n
+for•i•in•range(1000):\n
+••••l.append(str(i).zfill(3)))\n
+GPT-4
+(OpenAI, 2023)
+Encoded length: 40
+\n
+import•numpy•as•np\n
+from•tqdm•import•tqdm\n\n
+#•digits:•1000•\n
+l•=•[]\n
+for•i•in•range(1000):\n
+••••l.append(str(i).zfill(3)))\n
+Identity 100k
+Encoded length: 25
+\nimport•numpy•as•np
+\nfrom•tqdm•import•tqdm
+\n\n#•digits:•1000•\n
+l•=•[]\n
+for•i•in•range(1000):\n••••
+l.append(str(i).zfill(3)))\n
+GPT-4 100k
+Encoded length: 40
+\n
+import•numpy•as•np\n
+from•tqdm•import•tqdm\n\n
+#•digits:•1000•\n
+l•=•[]\n
+for•i•in•range(1000):\n
+••••l.append(str(i).zfill(3)))\n
+Punct 100k
+Encoded length: 43
+\n
+import•numpy•as•np\n
+from•tqdm•import•tqdm\n\n
+#•digits:•1000•\n
+l•=•[]\n
+for•i•in•range(1000):\n
+••••l.append(str(i).zfill(3)))\n
+Merged 80k
+Encoded length: 44
+•\n
+import•numpy•as•np\n
+from•tqdm•import•tqdm\n\n
+#•digits:•1000•\n
+l•=•[]\n
+for•i•in•range(1000):\n
+••••l.append(str(i).zfill(3)))\n
+Table 10. Comparison of tokenizer encoding for a code sample. Spaces in the tokens are indicated with •, token delimitations are indicated
+by alternating colors.
+20
+
+Getting the most out of your tokenizer for pre-training and domain adaptation
+Token-Equivalent (500B tokens)
+HumanEval
+MBPP
+Pass@1
+Pass@100
+Compile@1
+Pass@1
+Pass@100
+Compile@1
+IdentityR
+15.8%
+49.9%
+96.5%
+21.7%
+66.7%
+99.0%
+PunctR
+18.2%
+58.7%
+97.4%
+24.6%
+71.2%
+99.5%
+GPT-4R
+17.8%
+54.6%
+99.0%
+25.2%
+70.7%
+99.1%
+IdentityNL
+18.0%
+60.1%
+97.5%
+24.5%
+67.2%
+99.1%
+LlamaNL
+20.5%
+66.1%
+98.4%
+28.0%
+71.2%
+99.4%
+PunctNL
+21.1%
+63.5%
+97.6%
+28.6%
+72.6%
+99.5%
+GPT-4NL
+20.5%
+65.3%
+98.0%
+27.2%
+70.8%
+99.4%
+IdentityC
+18.8%
+66.1%
+96.7%
+23.4%
+67.8%
+99.4%
+LlamaC
+22.8%
+68.6%
+98.8%
+30.1%
+74.4%
+99.4%
+PunctC
+22.2%
+68.7%
+98.1%
+29.8%
+73.6%
+99.4%
+GPT-4C
+21.2%
+67.5%
+97.7%
+28.9%
+74.9%
+99.4%
+Word-Equivalent
+HumanEval
+MBPP
+Pass@1
+Pass@100
+Compile@1
+Pass@1
+Pass@100
+Compile@1
+IdentityR
+14.9%
+47.5%
+96.3%
+19.4%
+64.9%
+98.7%
+PunctR
+17.6%
+55.5%
+96.9%
+24.4%
+71.0%
+99.4%
+GPT-4R
+17.1%
+53.7%
+97.2%
+23.9%
+70.0%
+99.1%
+IdentityNL
+17.1%
+56.1%
+97.5%
+22.7%
+67.2%
+98.2%
+LlamaNL
+20.5%
+66.1%
+98.4%
+28.0%
+71.2%
+99.4%
+PunctNL
+20.7%
+62.1%
+97.1%
+28.2%
+72.0%
+99.4%
+GPT-4NL
+19.7%
+63.7%
+97.8%
+26.8%
+69.1%
+99.4%
+IdentityC
+16.5%
+61.8%
+95.4%
+22.3%
+66.9%
+99.2%
+LlamaC
+22.8%
+68.6%
+98.8%
+30.1%
+74.4%
+99.4%
+PunctC
+22.3%
+67.3%
+97.3%
+28.9%
+71.8%
+99.4%
+GPT-4C
+21.4%
+67.3%
+97.8%
+28.5%
+74.2%
+99.4%
+Table 11. We report the performance of fine-tuned 1.5B models using different tokenizers and base models on our two task generation tasks
+(HumanEval and MBPP) at both Token-equivalent levels to the baseline and Word-Equivalent. For the Token-equivalent performance, this
+table repeats from Table 2. All tokenizers presented here are of vocabulary size 32k – see Table 1 for compression statistics for each.
+R indicates a random initialization, NL indicates that the base model used is our NL 1.5B model, and C indicates that the base model is
+Code 1.5B.
+21

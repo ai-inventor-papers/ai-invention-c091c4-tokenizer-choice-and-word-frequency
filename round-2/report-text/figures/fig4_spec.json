@@ -1,0 +1,12 @@
+{
+  "type": "bar",
+  "title": "Piece-count R² by word population",
+  "xlabel": "Vocabulary size and word population",
+  "ylabel": "R² of log count on piece count",
+  "aspect": "16:9",
+  "categories": ["8k, validation types (exp. 2)", "8k, tail types (exp. 3)", "16k, validation types (exp. 2)", "16k, tail types (exp. 3)"],
+  "series": [
+    {"label": "BPE", "values": [0.249772, 0.156065, 0.180840, 0.207968]},
+    {"label": "Unigram", "values": [0.133118, 0.158063, 0.087991, 0.180831]}
+  ]
+}

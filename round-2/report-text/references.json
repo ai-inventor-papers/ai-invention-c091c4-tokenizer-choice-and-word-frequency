@@ -1,0 +1,98 @@
+{
+  "Sennrich2016": {
+    "source": "semantic_scholar",
+    "title": "Neural Machine Translation of Rare Words with Subword Units",
+    "first_author": "Sennrich",
+    "year": 2016,
+    "s2_paper_id": "1518039b5001f1836565215eb047526b3ac7f462",
+    "doi": "10.18653/v1/P16-1162",
+    "arxiv": "1508.07909"
+  },
+  "Kudo2018": {
+    "source": "semantic_scholar",
+    "title": "Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates",
+    "first_author": "Kudo",
+    "year": 2018,
+    "s2_paper_id": "e73bd7f9bdc262b9b7fb60ca0d5230d3ab0fad5e",
+    "doi": "10.18653/v1/P18-1007",
+    "arxiv": "1804.10959"
+  },
+  "Merity2016": {
+    "source": "semantic_scholar",
+    "title": "Pointer Sentinel Mixture Models",
+    "first_author": "Merity",
+    "year": 2016,
+    "s2_paper_id": "efbd381493bb9636f489b965a2034d529cd56bcd",
+    "doi": "10.48550/arXiv.1609.07843",
+    "arxiv": "1609.07843"
+  },
+  "Bostrom2020": {
+    "source": "openalex",
+    "title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining",
+    "first_author": "Bostrom",
+    "year": 2020,
+    "doi": "10.18653/v1/2020.findings-emnlp.414",
+    "arxiv": "2004.03720"
+  },
+  "Zhemchuzhina2022": {
+    "source": "semantic_scholar",
+    "title": "Pragmatic Constraint on Distributional Semantics",
+    "first_author": "Zhemchuzhina",
+    "year": 2022,
+    "s2_paper_id": "82e28471ed1d9ea5f39e1586662b3d5970f30d87",
+    "doi": "10.48550/arXiv.2211.11041",
+    "arxiv": "2211.11041"
+  },
+  "Chen1999": {
+    "source": "openalex",
+    "title": "An empirical study of smoothing techniques for language modeling",
+    "first_author": "Chen",
+    "year": 1999,
+    "doi": "10.1006/csla.1999.0128",
+    "arxiv": "cmp-lg/9606011"
+  },
+  "Piantadosi2011": {
+    "source": "semantic_scholar",
+    "title": "Word lengths are optimized for efficient communication",
+    "first_author": "Piantadosi",
+    "year": 2011,
+    "s2_paper_id": "0b604fcc233483eda6ed6542e3a4e6f389d875f9",
+    "doi": "10.1073/pnas.1012551108"
+  },
+  "Pimentel2023": {
+    "source": "semantic_scholar",
+    "title": "Revisiting the Optimality of Word Lengths",
+    "first_author": "Pimentel",
+    "year": 2023,
+    "s2_paper_id": "46c971d1c01c19332fbae1cd08d7e60f36eb51cd",
+    "doi": "10.18653/v1/2023.emnlp-main.137",
+    "arxiv": "2312.03897"
+  },
+  "Limisiewicz2023": {
+    "source": "semantic_scholar",
+    "title": "Tokenization Impacts Multilingual Language Modeling: Assessing Vocabulary Allocation and Overlap Across Languages",
+    "first_author": "Limisiewicz",
+    "year": 2023,
+    "s2_paper_id": "5e07cb357ea8078af34c6e9154a0c746af3a4d9e",
+    "doi": "10.48550/arXiv.2305.17179",
+    "arxiv": "2305.17179"
+  },
+  "Bunzeck2025": {
+    "source": "semantic_scholar",
+    "title": "Subword models struggle with word learning, but surprisal hides it",
+    "first_author": "Bunzeck",
+    "year": 2025,
+    "s2_paper_id": "b20531c07fa8517ae0d2eace3cf6b431ee1e3e31",
+    "doi": "10.48550/arXiv.2502.12835",
+    "arxiv": "2502.12835"
+  },
+  "HuggingFaceTokenizers2025": {
+    "source": "non_paper",
+    "kind": "software",
+    "title": "tokenizers: Fast state-of-the-art tokenizers for research and production",
+    "first_author": "Face",
+    "year": 2025,
+    "url": "https://github.com/huggingface/tokenizers",
+    "accessed": "2026-12-21"
+  }
+}

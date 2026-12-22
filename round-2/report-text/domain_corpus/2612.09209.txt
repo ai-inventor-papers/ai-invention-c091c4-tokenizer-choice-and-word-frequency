@@ -1,0 +1,561 @@
+Rarity is Specificity: A Zipf Scaling Law of Context for Rare Words
+in Large Language Models
+Galen J. Wilkerson
+Komplex AI, La Jolla, CA
+Preprint — December 16, 2026
+Abstract
+Rare words carry more context than frequent ones, but how much more, and how language
+models use it, has not been measured cleanly. Using bias-free collision estimators calibrated to
+read zero on shuffled text, we find a model-free Zipf law of context: a word’s topical specificity
+grows as a power of its frequency rank, roughly r0.25, across four English corpora and German
+Wikipedia (exponent 0.22 vs. 0.23), while next-word predictability stays flat. Language models
+encode this law. In Phi-3.5 and Qwen3-4B, a rare word on its own strongly predicts its sur-
+rounding passage, yet is cheap to replace in running text, where context already supplies the
+topic; rare words also influence hidden states over longer distances, and occupy more isolated
+regions of embedding space beyond what frequency explains, across four model families.
+Following the curve past rare words does not lead to abstract concepts: across words, phrases,
+sparse-autoencoder features, sentence clusters and LLM-extracted ideas, rarer units are more
+specific, not more abstract, and abstraction tracks network depth instead. Finally, we show
+that power laws inside language models appear in relations (rank–probability curves, spectra,
+distance decay), not in marginal distributions, which are lognormal (0 of 18 statistics in Phi-3.5
+and 0 of 13 in Qwen3-4B pass), and that an apparent document-scale break in context structure
+is a measurement artifact.
+1
+Introduction
+Walk down Zipf’s curve from the to viola. Frequency falls roughly as r−1, while something else
+plainly shifts too: the appears almost everywhere and pins down little about its surroundings,
+whereas viola brings a specific musical and topical world with it. This paper quantifies the context
+carried by a lexical or representational unit and addresses three core questions:
+1. Is there a law? Does context-specificity scale systematically with Zipf rank r, and in what
+form?
+2. Do language models know it? Is context-specificity encoded and used inside language
+models beyond what token frequency f alone explains?
+3. Where does the line lead? Does extending the curve past rare words lead into abstract
+concepts or a “Zipf law of ideas”?
+Contributions
+First, we establish a model-free, null-calibrated Zipf law of context in which topical specificity
+scales as ∼r0.2–0.3 across five corpora and two languages while immediate next-word predictability
+1
+arXiv:2612.09209v3  [cs.CL]  16 Dec 2026
+
+stays nearly flat (Sec. 3). Second, we uncover an encoding/redundancy duality: rare words
+carry high predictive leverage in isolation yet incur lower replacement cost in running text where
+surrounding context already establishes the topic (Sec. 4). Third, we identify mechanistic signa-
+tures of context-specificity inside language models—embedding isolation across four model families,
+per-type MLP neuron allocation, and longer-range, slower-decaying hidden-state warp—replicated
+across a second model (Sec. 5). Fourth, we show across the tested proxies that rarity is speci-
+ficity, not abstraction, with rarer units becoming more specific and atomic rather than more
+abstract or composed of frequent hubs (Sec. 6). Fifth, we highlight methodological pitfalls where
+plug-in estimators, naive power-law fitters, and scale-mismatched rulers create artifacts, showing
+that power laws characterize relations whereas marginals are predominantly lognormal (Secs. 7, 8).
+Relation to Nearest Prior Work
+Nagata & Tanaka-Ishii [1] recently reformulated Zipf’s meaning–frequency law as a context–frequency
+law, showing that dispersion across BERT contextual vectors scales as fα with small α (≈0.03–0.07,
+up to 0.12). Our study differs by measuring corpus-level context directly without a model-dependent
+embedding dispersion proxy, calibrating against a shuffled null, evaluating both window context and
+document-level topic concentration alongside next-word narrowing, and testing how autoregressive
+language models store and propagate that specificity. Their exponent α is positive, because con-
+textual diversity grows with frequency; our topical specificity falls with frequency (Mdoc ∝f−0.20
+to f−0.28, Sec. 3). The two laws therefore agree in direction, with specificity acting as the inverse
+of diversity, although the exponents are not directly comparable in magnitude: one is measured in
+bits of collision divergence and the other in the dispersion of embedding directions. Gerlach, Shi &
+Amaral [2] introduced a related null-calibrated document-information measure without establishing
+a scaling law, and the broad link between rarity and specificity is classical in information retrieval
+and representation learning [4, 3]. Here we provide the quantitative scaling law, statistical controls,
+and downstream model signatures.
+2
+Data and measures
+Corpora
+corpus
+words
+types
+documents
+English Wikipedia
+165M
+1.45M
+253k articles
+PG-19 books
+198M
+736k
+2,000-word blocks
+OpenAssistant
+9.0M
+77k
+97k messages
+Simple Wikipedia
+38M
+591k
+2,000-word blocks
+German Wikipedia
+165M
+—
+articles
+Sources: English and German Wikipedia (wikimedia/wikipedia dumps of 1 November 2023, con-
+figurations 20231101.en and 20231101.de) [25], Simple English Wikipedia [25], PG-19 books [23],
+and OpenAssistant messages (oasst1 and oasst2) [24].
+Words are tokenized as lower-case alphabetic strings while retaining function words (corpus word
+ranks are computed on these lexical types, whereas model-internal probes operate on model tokens
+and may reflect subword splits). Across ranks 10–104, the rank–frequency exponent lies in 1.06–
+1.16.
+2
+
+Three Senses of “Context”
+For a unit w, let q denote the distribution observed in association with w and p the corresponding
+corpus baseline over context items c:
+• M1 (window context): q is the distribution of words within ±5 or ±50 positions of w.
+• Mdoc (topic concentration): q is the distribution of w’s occurrences across documents, with
+baseline p proportional to document length.
+• M2 (next-word narrowing): the collision-probability gain of the immediately following word
+conditioned on w.
+Estimators
+Plug-in entropy and KL-divergence estimators suffer from finite-sample bias that varies systemat-
+ically with occurrence count—the very quantity ordered by rank. To avoid this confound, we use
+collision (R´enyi-2) divergence forms, such as
+M1(w) = log2
+∑︂
+c
+q(c)2/p(c),
+computed as an unbiased U-statistic over pairs of distinct occurrences. Under the null model, the
+expectation is identically 0 bits at every sample size n; on token-shuffled corpora all measures stay
+within | · | ≤0.06 bits across ranks, whereas plug-in KL exhibits 1–6 bits of n-dependent bias
+(Fig. 1). Every word is evaluated on a fixed sample of n randomly drawn occurrences (n = 50
+primary; n = 20 or 200 for extended reach or higher resolution).
+Power-Law Fitting
+We classify a distribution as a power law only if it outperforms a lognormal fit by likelihood-ratio
+test (p < 0.1) and also beats an exponential fit. Power-law tail exponents α are obtained via exact
+discrete (Hurwitz-zeta) and continuous maximum-likelihood estimation with a full xmin scan and
+bootstrap re-selection, recovering α within ±0.02 in synthetic tests (including α > 3). Because
+the widely used powerlaw package [32] can cluster continuous exponents near α ≈3 due to an
+xmin-boundary effect, we use it solely to compute likelihood ratios at our selected xmin.
+3
+A Zipf law of context
+Topic Concentration Follows a Power Law of Rank
+Reported as excess over the shuffled null, document-level specificity Mdoc climbs from ≈0.2 bits
+among the function words at the top of the frequency rank to 8–12 bits in the observable tail, with
+fitted rank exponents γ (where Mdoc ∝rγ) in 0.22–0.31 across corpora and local log–log slopes
+of 0.2–0.27 across roughly three decades (Fig. 2). Excluding function words at the very top of
+the curve, Mdoc ∝f−0.20 in English Wikipedia, f−0.28 in PG-19, and f−0.23 in OpenAssistant.
+The negative sign is the counterpart of Nagata & Tanaka-Ishii’s positive diversity exponent [1]:
+specificity falls with frequency where contextual diversity rises.
+3
+
+Figure 1: Estimator calibration (English Wikipedia, window context M1 within ±5 words,
+n = 50 occurrences per word). A: unbiased collision estimator (D2, bits) vs. Zipf rank for the
+real corpus (blue circles) and a token-shuffled control (orange squares, dashed); the control stays
+at ≈0 bits at every rank.
+B: plug-in KL on the same occurrences; the shuffled control reads
+≈2.2 bits instead of 0, so finite-sample bias exceeds most of the real signal. Points are means over
+words in quarter-decade rank bins; shaded bands are 95% CIs (±1.96 bootstrap SE over words, 300
+resamples).
+Figure 2: Context vs. Zipf rank in four English corpora (Wikipedia, PG-19, OpenAssistant,
+Simple Wikipedia), reported as excess over the token-shuffled null (bits, log scale). A: topic con-
+centration Mdoc (n = 200 occurrences per word; 33,461 / 29,146 / 4,376 / 11,840 words) rises as an
+approximate power law over roughly three decades, with fitted exponents γ = 0.22–0.31 (legend).
+B: next-word narrowing M2 (n = 50; 82,412 / 58,478 / 10,909 / 29,738 words) stays nearly flat
+(γ = −0.01 to 0.07). Points are quarter-decade rank bins; shaded bands are 95% CIs (±1.96 boot-
+strap SE over words, real and null combined). Bands are clipped at the axis limits, and ▼marks a
+CI that extends below the axis (small-n head bins). Bins with excess ≤0 cannot be shown on the
+log axis and are omitted.
+4
+
+Window Context Is Concave, and Next-Word Predictability Is Flat
+Local window context M1 rises sharply across high-frequency function words, continues at a slope
+of ≈0.15–0.25, and flattens past rank ∼5,000, rejecting a single power law across all words (∆BIC
+25–210) while remaining close to a single scaling law on content words alone (γ = 0.14, ∆BIC 0.3).
+By contrast, next-word narrowing M2 is nearly flat with rank (γ between −0.01 and 0.07 across
+the four corpora, ∼f0), indicating that rare words specialize with respect to broader topic rather
+than immediate next-token grammar.
+Robustness
+De-bursting to at most one occurrence per document leaves the scaling unchanged, and lowering
+the occurrence threshold to n = 20 extends the measurable range to rank 1.8 × 105 with the same
+curve shape. The pattern also replicates on 165M words of German Wikipedia (Fig. 3): Mdoc yields
+γ = 0.22 (vs. 0.23 in English), ±50 window context yields 0.17 (0.19), and ±5 yields 0.10 (0.14),
+again with flat M2 and rejection of a single power law for window context.
+4
+Rare words are compressed context, and redundant in context
+Cold Start
+When prompted with only a single word after a start token and asked to predict the subsequent
+64 tokens or preceding 48 tokens (relative to a random word from the same rarity band), rare
+words provide strong predictive leverage. In Phi-3.5 [27], conditioning on a rare word saves 0.43
+bits/token on following text compared to 0.12 bits/token for frequent words, with the gain rising
+toward rarer words (Spearman ρ with log rank 0.54 following, 0.60 preceding; Table 1). Knowing
+the specific word accounts for up to half of the passage’s topic-vector variance (R2 = 0.53 in the
+rarest band; ρ = 0.68 with log rank).
+Redundant in Running Text
+In full running context, swapping a word for another word in the same rarity band incurs a smaller
+loss for rare words (≈0.95 →0.65 bits/token, ρ = −0.30 with log rank) because surrounding
+text has already established the topical setting. Cold-start encoding and running-text redundancy
+reflect two sides of the same mutual information: they reconcile Voita et al. [5]—who showed rare
+tokens strongly shape surrounding representations—with findings that models are resilient to local
+context ablation [6, 7], since a rare word can carry substantial passage information even when the
+rest of the passage already conveys much of it.
+5
+Signatures inside language models
+Embedding Isolation and Per-Type Capacity
+Controlling for Zipf rank and word length, words with higher context specificity occupy more
+isolated regions of static embedding space, measured as 1 minus mean cosine similarity to the
+10 nearest neighbors. This holds across GPT-2 [26], Phi-3.5 [27], Qwen3-4B [28], and OLMo-2-
+7B [29] (partial Spearman ρ with Mdoc of 0.40/0.30/0.32/0.44), while reversing sign for next-word
+narrowing (Fig. 5A–C), complementing broader work on frequency-shaped embedding geometry [8,
+9, 10, 11]. Assigning each first-layer MLP neuron to the word that excites it most reveals capacity
+5
+
+Figure 3: Replication in German Wikipedia (165M words, red) against English Wikipedia
+(blue), using the same estimators, null and binning as Fig. 2; excess over the shuffled null in bits
+(log scale). A: window context M1 within ±5 words (n = 50); B: M1 within ±50 words (n = 50);
+C: next-word narrowing M2 (n = 50); D: topic concentration Mdoc (n = 200). Words evaluated:
+82,412 English / 139,456 German at n = 50, and 33,461 / 48,096 at n = 200. Fitted exponents (in
+each panel) agree across languages: Mdoc γ = 0.22 (German) vs. 0.23 (English); M1 ±50: 0.17 vs.
+0.19; M1 ±5: 0.10 vs. 0.14; M2 stays flat (0.03 vs. 0.04). Shaded bands: 95% CIs (±1.96 bootstrap
+SE); ▼marks a CI clipped at the lower axis limit.
+allocated per type rather than per token: the top 100 words (46–53% of tokens) claim only 3.4–9.0%
+of neurons, whereas words beyond rank 104 (1–4% of tokens) claim 24.9–44.4%, consistent with
+type-specific context storage [12, 13].
+Warp: Rare Words Reach Further
+Swapping a word for a same-rarity word and measuring hidden-state displacement over the next 64
+tokens shows that long-range displacement relative to short-range increases with rank across layers
+in Phi-3.5 (ρ = 0.56–0.70), whereas immediate short-range displacement (1–4 tokens) is stronger for
+frequent words (ρ = −0.18 to −0.62). Displacement decays with token distance t approximately
+as t−β (where β denotes the positive decay exponent; Table 1), with layer-16 exponents β =
+0.66/0.62/0.51 from frequent to rare tercile—extending distance-decay observations from gradient
+sensitivity [14] by resolving how decay varies with rarity.
+6
+
+Figure 4: Rare words as compressed context in Phi-3.5-mini (1,234 Wikipedia words, 10
+occurrences each, 12,340 occurrences). A: bits per token saved on the following 64 tokens when
+the model sees only [BOS]+w, relative to [BOS] alone (blue circles) or to [BOS]+ a random word
+from the same rarity band (orange squares).
+The saving relative to a same-rarity word grows
+from 0.12 (frequent) to 0.43 bits/token (rare; Spearman ρ = 0.54 with log rank). B: the same for
+the preceding 48 tokens (ρ = 0.60). C: share of variance (R2) of the passage topic vector (layer-
+16 hidden states around the occurrence, excluding w, projected on a 64-dimensional topic basis)
+that is fixed by word identity (green; leave-one-out mean over the word’s other occurrences; up
+to R2 = 0.53 in the rarest bin, ρ = 0.68) vs. linearly decodable from w’s static input embedding
+(purple; ridge, 5-fold cross-validation grouped by word; ρ = 0.11). Points are quarter-decade rank
+bins; shaded bands are 95% CIs (±1.96 bootstrap SE over words).
+effect (Spearman ρ with log rank unless stated)
+Phi-3.5
+Qwen3-4B
+warp reach (long / short range), across layers
+0.56–0.70
+0.47–0.63
+warp long-range displacement
+0.46–0.56
+0.29–0.38
+warp short-range displacement
+−0.18 to −0.62
+−0.26 to −0.50
+decay exponent β by rarity tercile (mid layer)
+0.66/0.62/0.51
+0.64/0.61/0.51
+cold-start gain vs. same-rarity word, following / preceding
+0.54 / 0.60
+0.42 / 0.51
+topic fixed by word identity (oracle R2, ρ with log rank)
+0.68
+0.62
+linear probe from static embedding
+0.11
+−0.12
+Table 1: Replication in Qwen3-4B using the same words, corpus slice, and estimators.
+Second-Model Replication (Qwen3-4B)
+Repeating the warp, cold-start, and marginal-statistics analyses on Qwen3-4B (1,193 words, 17,895
+occurrences on the same corpus slice) reproduces every primary finding with the same sign at
+roughly 75–90% of Phi-3.5’s magnitude, including the distance-decay ordering across rarity terciles
+(Table 1). Because this replication uses the same word set and corpus slice as Phi-3.5, it tests
+architectural generality on shared evaluation data rather than a disjoint corpus. Two secondary
+measures do not replicate reliably and are reported as Phi-only: linear topic decoding from static
+embeddings (weak in both models with sign flips) and overall warp-magnitude trends.
+7
+
+Figure 5: Embedding geometry and neuron allocation track context specificity in GPT-
+2, Phi-3.5-mini, Qwen3-4B and OLMo-2-7B. A–C: partial Spearman ρ between four per-word
+embedding properties and the word’s context measure, controlling log Zipf rank and word length,
+for M1 ±5 (A), Mdoc (B) and M2 (C). Properties: input-embedding norm, output-embedding
+norm, isolation (1−mean cosine similarity to the 10 nearest neighbours) and participation ratio
+of the layer-0 MLP response.
+Words per model: 17,712 (GPT-2), 7,259 (Phi-3.5; 7,258 in C),
+19,738 (Qwen3), 19,705 (OLMo-2) in A and C; 15,542, 6,199, 16,434 and 16,423 in B. Error bars:
+95% bootstrap percentile CIs (200 resamples). Isolation correlates positively with Mdoc in all four
+models (ρ = 0.40/0.30/0.32/0.44) and negatively with M2.
+D: share of layer-0 MLP neurons
+whose most-exciting word falls in each rank band (bars, per model) vs. the band’s share of tokens
+(triangles, Phi-3.5): the top 100 words carry 46–53% of tokens but own only 3.4–9.0% of neurons,
+while words beyond rank 104 (1–4% of tokens) own 24.9–44.4%.
+8
+
+Figure 6: Context warp in Phi-3.5-mini (1,234 Wikipedia words, 15 occurrences each, 18,510
+occurrences). Warp is the relative displacement ∥∆h∥/∥h∥of the hidden states of the next 64
+tokens when w is swapped for a random same-rarity word (swap) or deleted (deletion); massive-
+activation dimensions are excluded. Colours: layers 4, 16 and 32 (first, middle and last of the five
+measured; layers 8 and 24 are omitted for legibility). A: warp size, swap; B: warp size, deletion.
+C: warp reach, mean displacement at t = 17–64 divided by that at t = 1–4; it rises with rank at
+every layer (ρ = 0.56–0.70 across all five layers). D: warp direction, the fraction of displacement
+energy in a 64-dimensional topic subspace (top principal components of document-mean hidden
+states), divided by its random expectation. E: mean displacement vs. distance t (layer 16, swap)
+by rank tercile; decay t−β with β = 0.66/0.62/0.51 from frequent to rare, so rare words’ influence
+decays more slowly. F: attention that the next 64 tokens pay to w, per token of w (subset of 400
+words, 2,000 occurrences). Points are quarter-decade rank bins; shaded bands are 95% CIs (±1.96
+bootstrap SE over words).
+9
+
+6
+Rarity is specificity, not abstraction
+To test whether moving to rarer units leads toward abstract or compositional concepts, we eval-
+uated five unit types under criteria fixed before analysis, as operational proxies rather than an
+exhaustive definition of abstraction. On Brysbaert concreteness norms, concreteness peaks in the
+mid-frequency range; at matched rank, abstract words provide less topical specificity than concrete
+words (Mdoc −1.4 to −1.9 bits) while narrowing the next word more (+0.5 to +1.0 bits), consistent
+with topical diffuseness [15]. Among phrases, lexicalized collocations (NPMI ≥0.5, e.g. world war)
+sit +1.0–1.3 bits above the word curve at matched frequency, whereas compositional n-grams (e.g.
+and the) fall below it—shifting with lexical status rather than abstractness.
+Sparse-autoencoder (SAE) features and sentence- or paragraph-level “ideas” follow the same
+pattern.
+Across GPT-2 layers and TopK SAEs [34] trained on Phi-3.5, feature frequencies are
+lognormal rather than power-law, rarer features activate on fewer distinct tokens (trigger diversity
+ρ = −0.23 to −0.30), and abstraction tracks network depth rather than rarity [16, 17]. Clustering
+182k Phi-3.5 layer-24 sentence representations (with article means subtracted and benchmarked
+against a spectrum-matched Gaussian null) yields lognormal cluster frequencies across granulari-
+ties: frequent clusters span more articles (ρ = −0.59/−0.72), topics, and phrasings, whereas rare
+clusters are more specific and better predict the next sentence’s cluster.
+Naming ideas across
+3,000 paragraphs with Qwen2.5-14B [33] (18,574 mentions, 8,939 merged ideas) also produces log-
+normal frequencies (LR = −5.0, p < 10−6, rank exponent 0.41–0.51), but a shuffled-paragraph
+control yields a comparable exponent (0.38–0.55) and a second extractor shows low agreement
+(Jaccard = 0.09), indicating that the labeler rather than the text drives the shape, with generic
+labels (such as “social hierarchy” or “gradual change”) appearing most frequently (ρ = −0.50 with
+source breadth).
+Pre-specified tests of specificity versus compositionality (Fig. 7; controlling character length and
+log polysemy in partial correlations) further point to atomicity rather than hub-based composition.
+Across 43,841 WordNet [30] content words, taxonomic specificity rises with rank (leafness ρ =
++0.26, partial +0.21; depth +0.13, partial +0.09), whereas definition length (+0.03, partial +0.02)
+and abstractness (+0.08, partial 0.01) show little word-level trend. Across 11,350 active Phi-3.5
+layer-16 SAE features, greedy pursuit requires more frequent “hub” features (top 20% by frequency)
+to reconstruct rarer features (ρ = +0.79), and the variance explained by 8 hubs drops from 0.64–
+0.73 in the head to 0.06 in the tail—matching a random dictionary of equal size (0.07), so tail
+features appear nearly orthogonal rather than composed of frequent hubs.
+Summary
+Across these operational proxies, rarity brings specificity while generality concentrates in frequent
+heads and abstraction aligns with network depth rather than Zipf rank. This challenges neural-
+scaling accounts that assume Zipf-distributed concept “quanta” [18], because measurable concept-
+like units are lognormal; re-evaluating reported SAE power-law claims under strict Clauset-style [31]
+lognormal comparisons (e.g. on [19]) remains future work.
+7
+Relations are power laws; marginals are lognormal
+Surveyed across 2M tokens in Phi-3.5 (Figs. 8–10), clean power laws appear consistently in relations:
+• per-context rank–probability curves, p(k) ∝k−1.80 (R2 = 0.999);
+• hidden-state covariance spectra, λk ∝k−0.62...−0.77;
+10
+
+Figure 7: Specificity, not composition. A: z-scored band medians of WordNet depth, leafness
+and abstractness vs. log10 Zipf rank (half-decade bands) for 43,841 WordNet content words. Leaf-
+ness (ρ = +0.26, partial +0.21) and depth (+0.13, partial +0.09) rise with rank. Abstractness band
+medians also rise, but its word-level correlation is weak (ρ = +0.08) and vanishes after controlling
+character length and log polysemy (partial 0.01). B: median description length of the WordNet
+definition (bits) changes by only ≈4 bits on a ≈70-bit scale (truncated axis). C: for 11,350 active
+Phi-3.5 layer-16 SAE features in half-decade bands of feature-frequency rank, band-median variance
+of a feature explained by 8 hub features (top 20% by frequency; blue circles, left axis) falls from
+0.64–0.73 to 0.06, matching 8 random features (0.07; orange crosses, left axis); trigger diversity
+(green triangles, dotted, right axis; collision (R´enyi-2) entropy in bits of the tokens on which the
+feature fires) declines. No CIs are drawn.
+• attention weight versus distance, ∆−0.40...−0.67;
+• surprisal autocorrelation, lag−0.28, and warp versus distance.
+In contrast, under strict Clauset-style tests, none of 18 marginal distributions in Phi-3.5 quali-
+fies as a power law (11 lognormal, 7 undecided, with residual activations lognormal at all five tested
+layers), and 0 of 13 in Qwen3-4B qualify (8 lognormal, 5 undecided), with token frequencies and
+attention weights heavy-tailed but undecided. Fitting with the powerlaw package earlier produced
+exponents near 3.0 due to an xmin-boundary artifact, shifting middle-layer activations and MLP
+firing rates to lognormal once corrected—a reminder that heavy-tailed marginals should not be
+conflated with power laws in scale-free LLM theories [20, 21].
+8
+No document-scale break: a lesson about rulers
+Comparing units of increasing scale—words, collocations, recurring phrases, and document topic
+clusters—against size-matched random baselines using topic concentration Mdoc makes collocations
+(+11.8 bits) and phrases (+10.7 bits) appear strongly structured while topics score only +0.4–0.7
+bits (Fig. 11A). That apparent cliff is algebraic: because a topic spans every token of its constituent
+documents (cntd = ℓd, pd = ℓd/N, where ℓd is document length and N is total corpus length), the
+estimator reduces to
+S ≈
+N
+∑︁
+d∈T ℓd
+,
+so any set of documents T with the same total mass produces the same value.
+11
+
+Figure 8: Power laws in Phi-3.5-mini’s outputs (Wikipedia text, 1,997,919 predicted positions
+in windows of 1,024 tokens).
+A: per-context rank–probability curve, the geometric mean over
+positions of the k-th largest next-token probability, p(k) ∝k−1.80 (R2 = 0.999). B: complementary
+CDF P(rank ≥r) of the model rank of the true next token (all positions); heavy-tailed, but a
+lognormal fits better than a power law (likelihood-ratio test, Sec. 2). C: rank–frequency (Zipf)
+curves of the actual next tokens (blue) and of the model’s argmax predictions (orange, dashed). D:
+mean surprisal (bits) of the token following t (blue) and of token t itself (orange) vs. t’s Zipf rank
+among Phi-3.5 tokens; 25 log-spaced rank bins, bands ±1 SE.
+Replacing Mdoc with cross-document window context M×
+1 —computing M1 at ±50 words out-
+side the unit’s own span with at most one occurrence per document (and one random anchor per
+document across 50 member documents for topics)—eliminates the artifact (Fig. 11B). Every rung
+shows clear structure above random controls (0.0–0.1 bits): +2.6 bits for words, +5.1 for colloca-
+tions, +5.4 for phrases, and +2.3/+3.4/+3.6 bits for topics at k = 50/200/500, peaking at phrases
+and declining smoothly toward topics. Across 10/30/100% corpus subsets, n-gram gaps grow by
+≈0.45 bits per 3× increase in corpus size as more tail units qualify while topic gaps remain flat;
+frequency exponents shift gradually across unit sizes (1.76/1.70/1.67 for words, 2.24/2.16/2.13 for
+collocations, 2.71/2.71/2.55 for phrases); topic coherence rises with SVD dimension (2.9/3.5/3.8
+bits at 20/100/300 dimensions); and document-kNN hubness remains below a covariance-matched
+Gaussian (k-occurrence skew 1.9 vs. 2.4).
+12
+
+Figure 9: Hidden states and neurons of Phi-3.5-mini (same positions as Fig. 8); colour is
+layer (colour bar). A: mean hidden-state norm vs. token Zipf rank at layer 16 and at layer 32 after
+the final normalisation (25 log-spaced bins, bands ±1 SE). B: normalised eigenvalue spectra of the
+hidden-state covariance at layers 1, 4, 8, 16, 24, 31, 32; power laws λk ∝k−0.62...−0.77. C: CCDF of
+absolute residual-stream activations at layers 1, 8, 16, 24, 31 (250,112 sampled values per layer);
+lognormal rather than power law at all five layers. D: rank–frequency curves of MLP neuron usage
+(fraction of tokens on which a neuron’s |activation| exceeds the layer’s 99th percentile) at layers 2,
+16, 30 (8,192 neurons each).
+9
+Discussion
+Along Zipf’s rank axis, frequency falls as r−1 while topical specificity rises as r+0.2–0.3, trading
+occurrence for specificity without a matching trend in immediate next-word predictability. Lan-
+guage models reflect this topical law by encoding specificity per type (embedding isolation and
+MLP allocation), unpacking rare words in cold starts, and propagating their influence further in
+hidden states, while relying less on them in running text where surrounding context already sup-
+plies the topic. Rather than extending smoothly into abstract concepts, rarity tracks specificity and
+atomicity across our operational tests, while abstraction aligns more closely with network depth.
+Inside models, scale-free behavior characterizes relations (spectra, rank–probability curves, and
+distance decay) rather than marginal distributions, which are predominantly lognormal—a combi-
+nation consistent with multiplicative cascades rather than a single self-similar fractal, though formal
+multifractal modeling is left to future work. Likewise, corpus statistics show no document-scale cliff
+13
+
+Figure 10: Attention and sequence statistics of Phi-3.5-mini. A: mean attention weight vs.
+query–key distance ∆(200 sequences of 1,024 tokens) at layers 1, 5, 9, 17, 25, 32 (colour bar); power
+law ∆−0.40...−0.67 over ∆≤256; the rise as ∆approaches the window length comes from late queries
+attending to the first positions (attention sink). B: mean attention received by a token vs. its Zipf
+rank at layers 16 and 31 (25 log-spaced bins, bands ±1 SE). C: autocorrelation of position-detrended
+surprisal vs. lag, ∝lag−0.28. Across Figs. 8–10: relations (rank–probability, spectra, distance decay,
+autocorrelation) follow power laws, whereas none of 18 marginal distributions passes the power-law
+test (11 lognormal, 7 undecided). The eigenvalue spectra of the 130 weight matrices (not shown)
+agree: refitted with the exact continuous MLE of Sec. 2, none passes (111 lognormal, 19 undecided),
+and their tail exponents are poorly determined (95% CI wider than 1 for 53 of 130).
+Figure 11: The unit ladder under two rulers (English Wikipedia). Rungs: words, collocations,
+recurring phrases and document topic clusters at k = 50/200/500. A: real minus size-matched
+random (bits) under topic concentration Mdoc (grey: n-gram units; red: topics).
+Collocations
+(+11.8) and phrases (+10.7) look strongly structured while topics score only +0.4–0.7 bits, because
+for a topic S ≈N/ ∑︁
+d∈T ℓd is fixed by its token mass (real = random by construction). No size-
+matched random control was computed for single words under this ruler, so that rung has no bar.
+B: cross-document window context M ×
+1 (±50 words outside the unit’s span, at most one occurrence
+per document) on 10%, 30% and 100% of the corpus (light to dark blue). Solid lines: real minus
+random. Dotted lines: random baseline, 0.0–0.1 bits for all subsets. At 100% every rung stands
+above random: words +2.6, collocations +5.1, phrases +5.4, topics +2.3/+3.4/+3.6 bits, peaking
+at phrases.
+14
+
+under a scale-consistent ruler, whereas a companion check on Phi-3.5 (outside this paper’s main
+claims) indicates sharp drops in attention and hidden-state influence across document boundaries,
+pointing to a boundary learned by the model rather than imposed by raw corpus counts.
+Limitations and Next Steps
+Key limitations and open directions include:
+• Only two languages (both Germanic) are examined, with measurable word ranks extending
+to roughly 105 and word-level ranks mapped onto model subword tokenizations.
+• Model experiments cover Phi-3.5 and Qwen3-4B (with Qwen reusing Phi’s corpus slice),
+WordNet first senses, and SAEs trained on 20M tokens; static and linear probes also cannot
+capture contextual nonlinear composition.
+• Future work includes a generative topic-mixture or multiplicative-cascade account of the
+∼r0.2 exponent, additional languages, training-checkpoint tracking of embedding isolation,
+and contextual tests of composition.
+A
+Audit of an earlier analysis
+An earlier analysis reported that rarer words live in fewer topics (ρ = −0.99), but a token-shuffled
+null reproduced −1.00 without topics, showing that 1.07 of the reported 1.28-bit drop came from
+a sample-size artifact. Every measure in this paper therefore uses a pair-based estimator at fixed
+n reported as excess over a shuffled null.
+Acknowledgments
+This work used Anvil at Purdue University through allocation CIS240536 from the Advanced Cy-
+berinfrastructure Coordination Ecosystem: Services & Support (ACCESS) program [22], which is
+supported by U.S. National Science Foundation grants #2138259, #2138286, #2138307, #2137603,
+and #2138296.
+B
+Reproducibility
+Analysis scripts and pre-specification records are available from the author on request (x1 context.py,
+x5 warp.py, x7 encode.py, x6 plfit refit.py, r2 qwen.py, r3 build german.py, r5 complexity.py,
+r6 ladder fs.py), with all model weights and corpora accessed read-only.
+References
+[1] R. Nagata and K. Tanaka-Ishii. A new formulation of Zipf’s meaning–frequency law through contextual
+diversity. In Proc. ACL (Long Papers), pp. 15323–15335, 2025.
+[2] M. Gerlach, H. Shi and L. A. N. Amaral. A universal information theoretic approach to the identification
+of stopwords. Nature Machine Intelligence, 1(12):606–612, 2019.
+[3] F. S¸ahinu¸c and A. Ko¸c. Zipfian regularities in “non-point” word representations. Information Processing
+& Management, 58(3), 2021.
+15
+
+[4] K. Sp¨arck Jones. A statistical interpretation of term specificity and its application in retrieval. Journal
+of Documentation, 28(1):11–21, 1972.
+[5] E. Voita, R. Sennrich and I. Titov. The bottom-up evolution of representations in the transformer: a
+study with machine translation and language modeling objectives. In Proc. EMNLP-IJCNLP, 2019.
+[6] U. Khandelwal, H. He, P. Qi and D. Jurafsky. Sharp nearby, fuzzy far away: how neural language
+models use context. ACL, 2018.
+[7] J. O’Connor and J. Andreas. What context features can transformer language models use? ACL, 2021.
+[8] J. Gao et al. Representation degeneration problem in training natural language generation models.
+ICLR, 2019.
+[9] K. Ethayarajh. How contextual are contextualized word representations? Comparing the geometry of
+BERT, ELMo, and GPT-2 embeddings. In Proc. EMNLP-IJCNLP, 2019.
+[10] K. Zhou, K. Ethayarajh and D. Jurafsky. Frequency-based distortions in contextualized word embed-
+dings. arXiv:2104.08465, 2021.
+[11] G. Puccetti, A. Rogers, A. Drozd and F. Dell’Orletta. Outlier dimensions that disrupt transformers are
+driven by frequency. Findings of EMNLP, 2022.
+[12] M. Geva, R. Schuster, J. Berant and O. Levy. Transformer feed-forward layers are key-value memories.
+EMNLP, 2021.
+[13] J. Liu, H. Wang and Y. Li. Emergent specialization:
+rare token neurons in language models.
+arXiv:2505.12822, 2025.
+[14] M. Br¨andel, S. K¨ohler and O. Rheinbach. How token influence decays with distance: a Green-function
+view of trained language models. arXiv:2606.29139, 2026.
+[15] P. Hoffman, M. A. Lambon Ralph and T. T. Rogers. Semantic diversity: a measure of semantic ambi-
+guity based on variability in the contextual usage of words. Behavior Research Methods, 45(3):718–730,
+2013.
+[16] I. Tenney, D. Das and E. Pavlick. BERT rediscovers the classical NLP pipeline. ACL, 2019.
+[17] M. Jin, Q. Yu, J. Huang, Q. Zeng, Z. Wang, W. Hua et al. Exploring concept depth: how large language
+models acquire knowledge and concept at different layers? In Proc. COLING, pp. 558–573, 2025.
+[18] E. J. Michaud, Z. Liu, U. Girit and M. Tegmark. The quantization model of neural scaling. NeurIPS,
+2023.
+[19] H. Peter and A. Søgaard. Empirical evaluation of progressive coding for sparse autoencoders.
+arXiv:2505.00190, 2025.
+[20] C. H. Martin and M. W. Mahoney. Implicit self-regularization in deep neural networks: evidence from
+random matrix theory and implications for learning. JMLR, 22(165):1–73, 2021.
+[21] H. W. Lin and M. Tegmark. Critical behavior in physics and probabilistic formal languages. Entropy,
+19(7):299, 2017.
+[22] T. J. Boerner, S. Deems, T. R. Furlani, S. L. Knuth and J. Towns. ACCESS: Advancing in-
+novation:
+NSF’s Advanced Cyberinfrastructure Coordination Ecosystem:
+Services & Support. In
+Practice and Experience in Advanced Research Computing (PEARC ’23), pp. 173–176. ACM, 2023.
+doi:10.1145/3569951.3597559.
+[23] J. W. Rae, A. Potapenko, S. M. Jayakumar and T. P. Lillicrap. Compressive transformers for long-range
+sequence modelling. arXiv:1911.05507, 2019.
+16
+
+[24] A. K¨opf, Y. Kilcher, D. von R¨utte, S. Anagnostidis et al. OpenAssistant Conversations: democratizing
+large language model alignment. NeurIPS Datasets and Benchmarks Track, 2023. arXiv:2304.07327.
+[25] Wikimedia Foundation. Wikimedia Downloads. https://dumps.wikimedia.org.
+[26] A. Radford, J. Wu, R. Child, D. Luan, D. Amodei and I. Sutskever. Language models are unsupervised
+multitask learners. OpenAI technical report, 2019.
+[27] M. Abdin et al. Phi-3 technical report:
+a highly capable language model locally on your phone.
+arXiv:2404.14219, 2024.
+[28] A. Yang et al. Qwen3 technical report. arXiv:2505.09388, 2025.
+[29] Team OLMo. 2 OLMo 2 Furious. arXiv:2501.00656, 2024.
+[30] G. A. Miller. WordNet: a lexical database for English. Communications of the ACM, 38(11):39–41,
+1995.
+[31] A. Clauset, C. R. Shalizi and M. E. J. Newman. Power-law distributions in empirical data. SIAM
+Review, 51(4):661–703, 2009.
+[32] J. Alstott, E. Bullmore and D. Plenz. powerlaw: a Python package for analysis of heavy-tailed distri-
+butions. PLoS ONE, 9(1):e85777, 2014.
+[33] Qwen Team (A. Yang et al.). Qwen2.5 technical report. arXiv:2412.15115, 2024.
+[34] L. Gao, T. Dupr´e la Tour, H. Tillman, G. Goh, R. Troll, A. Radford, I. Sutskever, J. Leike and J. Wu.
+Scaling and evaluating sparse autoencoders. arXiv:2406.04093, 2024.
+17

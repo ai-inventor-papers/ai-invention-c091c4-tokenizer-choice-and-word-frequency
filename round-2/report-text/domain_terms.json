@@ -1,0 +1,257 @@
+[
+ {
+  "term": "byte pair encoding",
+  "gloss": "merge-based subword algorithm that repeatedly joins the most frequent adjacent symbol pair",
+  "source_title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "term": "BPE",
+  "gloss": "abbreviation for byte pair encoding",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "unigram language model",
+  "gloss": "subword method that prunes a candidate vocabulary by its likelihood under a unigram model",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "unigram LM",
+  "gloss": "short form of unigram language model tokenization",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "subword tokenization",
+  "gloss": "segmentation of words into smaller units drawn from a fixed vocabulary",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "subword units",
+  "gloss": "pieces of a word produced by a segmentation algorithm",
+  "source_title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "term": "subword",
+  "gloss": "piece of a word smaller than the word, used as a model unit",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "tokenizer",
+  "gloss": "program that splits raw text into the units a model reads",
+  "source_title": "Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates"
+ },
+ {
+  "term": "tokenization",
+  "gloss": "process of splitting text into the units a model reads",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "segmentation",
+  "gloss": "splitting of a word or text into units",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "word segmentation",
+  "gloss": "splitting of a word into subword units",
+  "source_title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "term": "merge",
+  "gloss": "joining of two adjacent symbols into one piece during vocabulary construction",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "pruning",
+  "gloss": "removal of candidate pieces from a vocabulary",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "likelihood",
+  "gloss": "probability a model assigns to the observed data",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "bigram",
+  "gloss": "pair of adjacent symbols or tokens",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "greedy",
+  "gloss": "choosing the locally best merge at each step",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "vocabulary",
+  "gloss": "set of pieces a tokenizer can emit",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "vocabulary size",
+  "gloss": "number of distinct pieces in the vocabulary",
+  "source_title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "term": "open vocabulary",
+  "gloss": "setting where unseen words must still be representable",
+  "source_title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "term": "rare words",
+  "gloss": "word types of low corpus frequency",
+  "source_title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "term": "unseen",
+  "gloss": "not observed in the training data",
+  "source_title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "term": "out-of-vocabulary words",
+  "gloss": "words absent from the fixed vocabulary",
+  "source_title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "term": "token",
+  "gloss": "unit a model reads after tokenization",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "token frequency",
+  "gloss": "how often a piece occurs in the corpus",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "token distribution",
+  "gloss": "frequency of each token type across a corpus",
+  "source_title": "Pre-trained Models Perform the Best When Token Distributions Follow Zipf's Law"
+ },
+ {
+  "term": "Zipf's law",
+  "gloss": "power-law relation between word frequency and rank",
+  "source_title": "Pragmatic Constraint on Distributional Semantics"
+ },
+ {
+  "term": "rank-frequency distribution",
+  "gloss": "frequency of each item plotted against its rank",
+  "source_title": "Pragmatic Constraint on Distributional Semantics"
+ },
+ {
+  "term": "heavy tail",
+  "gloss": "long low-frequency region of a rank-frequency distribution",
+  "source_title": "Pragmatic Constraint on Distributional Semantics"
+ },
+ {
+  "term": "word frequency",
+  "gloss": "number of occurrences of a word in a corpus",
+  "source_title": "Pre-trained Models Perform the Best When Token Distributions Follow Zipf's Law"
+ },
+ {
+  "term": "morphology",
+  "gloss": "internal structure of words, such as stems and affixes",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "morphological segmentation",
+  "gloss": "split of words into morphemes",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "character-level",
+  "gloss": "operating on individual characters rather than words",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "character",
+  "gloss": "single symbol of a text",
+  "source_title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "term": "n-gram",
+  "gloss": "sequence of n consecutive symbols or tokens",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "character n-gram",
+  "gloss": "model that predicts a character from the preceding n minus one characters",
+  "source_title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "term": "language model",
+  "gloss": "distribution over sequences of units",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "perplexity",
+  "gloss": "exponentiated average negative log-likelihood per token",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "fine-tuning",
+  "gloss": "further training of a pretrained model on a downstream task",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "pretraining",
+  "gloss": "training a model on large unlabelled text before adaptation",
+  "source_title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "term": "neural machine translation",
+  "gloss": "translation with a neural sequence-to-sequence model",
+  "source_title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "term": "distributional semantics",
+  "gloss": "meaning inferred from the contexts in which words occur",
+  "source_title": "Pragmatic Constraint on Distributional Semantics"
+ },
+ {
+  "term": "held-out",
+  "gloss": "data withheld from training and used for evaluation",
+  "source_title": "Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates"
+ },
+ {
+  "term": "validation",
+  "gloss": "evaluation on data withheld from training to tune a model",
+  "source_title": "Pre-trained Models Perform the Best When Token Distributions Follow Zipf's Law"
+ },
+ {
+  "term": "correlation",
+  "gloss": "association between two quantities",
+  "source_title": "Pre-trained Models Perform the Best When Token Distributions Follow Zipf's Law"
+ },
+ {
+  "term": "Spearman",
+  "gloss": "rank correlation coefficient",
+  "source_title": "Pre-trained Models Perform the Best When Token Distributions Follow Zipf's Law"
+ },
+ {
+  "term": "resampling",
+  "gloss": "drawing samples with replacement from observed data",
+  "source_title": "Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates"
+ },
+ {
+  "term": "WikiText-103",
+  "gloss": "word-level language modelling corpus drawn from Wikipedia articles",
+  "source_title": "Pragmatic Constraint on Distributional Semantics"
+ },
+ {
+  "term": "baseline",
+  "gloss": "reference method against which a result is compared",
+  "source_title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "term": "smoothing",
+  "gloss": "adjustment of estimated probabilities for unseen events",
+  "source_title": "Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates"
+ },
+ {
+  "term": "Kneser-Ney smoothing",
+  "gloss": "discounted back-off smoothing for n-gram probabilities",
+  "source_title": "An empirical study of smoothing techniques for language modeling"
+ },
+ {
+  "term": "subword regularization",
+  "gloss": "sampling of alternative segmentations during training",
+  "source_title": "Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates"
+ }
+]

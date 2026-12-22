@@ -1,0 +1,3 @@
+aii-skill note: ability client not importable under /tmp/claude-28009/-work-work-run-srLRfPZ5WjA9-3-invention-loop-iter-1-gen-report-text-gen-report-text/8201f812-a434-4d30-be4d-234df87a0c10/scratchpad/venv/bin/python; running standalone. If an import fails below, rerun with the skill venv python ($PY in SKILL.md).
+/tmp/claude-28009/-work-work-run-srLRfPZ5WjA9-3-invention-loop-iter-1-gen-report-text-gen-report-text/8201f812-a434-4d30-be4d-234df87a0c10/scratchpad/venv/lib/python3.12/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(

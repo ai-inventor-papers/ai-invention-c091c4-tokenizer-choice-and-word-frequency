@@ -1,0 +1,1000 @@
+The Languini Kitchen: Enabling Language Modelling
+Research at Different Scales of Compute
+Aleksandar Stanić†∗
+Dylan Ashley†
+Oleg Serikov‡
+Louis Kirsch†
+Francesco Faccio†‡
+Jürgen Schmidhuber†‡
+Thomas Hofmann§
+Imanol Schlag§∗¶
+† The Swiss AI Lab IDSIA/USI/SUPSI
+‡ AI Initiative, King Abdullah University of Science and Technology
+§ ETH Zürich
+Abstract
+The Languini Kitchen serves as both a research collective and codebase designed to empower
+researchers with limited computational resources to contribute meaningfully to the field of
+language modelling1. We introduce an experimental protocol that enables model compar-
+isons based on equivalent compute, measured in accelerator hours. The number of tokens
+on which a model is trained is defined by the model’s throughput and the chosen compute
+class. Notably, this approach avoids constraints on critical hyperparameters which affect
+total parameters or floating-point operations. For evaluation, we pre-process an existing
+large, diverse, and high-quality dataset of books that surpasses existing academic bench-
+marks in quality, diversity, and document length. On it, we compare methods based on
+their empirical scaling trends which are estimated through experiments at various levels of
+compute. This work also provides two baseline models: a feed-forward model derived from
+the GPT-2 architecture and a recurrent model in the form of a novel LSTM with ten-fold
+throughput. While the GPT baseline achieves better perplexity throughout all our levels of
+compute, our LSTM baseline exhibits a predictable and more favourable scaling law. This
+is due to the improved throughput and the need for fewer training tokens to achieve the
+same decrease in test perplexity. Extrapolating the scaling laws leads of both models results
+in an intersection at roughly 50,000 accelerator hours. We hope this work can serve as the
+foundation for meaningful and reproducible language modelling research.
+Contents
+1
+Introduction
+2
+2
+Background: Language Modelling
+3
+2.1
+Why Scalability Matters . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+2.2
+Existing Benchmarks . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+3
+The Languini Books Benchmark
+6
+3.1
+Comparison based on Compute Class . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6
+3.2
+The Dataset . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+3.2.1
+Evaluation and Test Sets
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8
+1See languini-kitchen.github.io
+*
+Shared first authorship. Contact: imanol.schlag@gmail.com
+¶
+Work done partially at IDSIA.
+1
+arXiv:2309.11197v1  [cs.LG]  20 Sep 2023
+
+4
+The Baselines
+10
+4.1
+Tokenisation Analysis
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10
+4.1.1
+Analysing SentencePiece Vocabularies . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10
+4.1.2
+Performance Comparison of Different Vocabulary Sizes . . . . . . . . . . . . . . . . . .
+13
+4.2
+The Feed-Forward Baseline
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+4.2.1
+Evaluation
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+15
+4.2.2
+Results
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+16
+4.3
+The Recurrent Baseline
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+16
+4.3.1
+The Model
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+4.3.2
+Results
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+22
+5
+The Languini Codebase
+22
+6
+Open Research Questions
+24
+7
+Conclusion
+25
+A OOD Scale Plots
+32
+1
+Introduction
+Language modelling, a critical aspect of natural language processing (NLP), involves predicting the prob-
+ability distribution over a sequence of words in a language. Its importance underpins a variety of NLP
+tasks such as machine translation (Vaswani et al., 2017), text generation (Brown et al., 2020), and ques-
+tion answering (Devlin et al., 2019). Presently, language modelling research primarily emphasises finetuning
+large pre-trained models (Ding et al., 2023; Zhang et al., 2023) as well as techniques on prompting (Liu
+et al., 2023) and programming with large language models (Schlag et al., 2023; Dohan et al., 2022) which
+have greatly improved performance across a variety of NLP tasks. However, this focus has inadvertently
+hampered the development of novel language modelling methodologies that require the model to be trained
+from scratch. The prevailing sentiment of “bigger equals better” can overshadow the potential benefits of
+alternative architectures and innovative methodologies, which may offer unique advantages.
+Transformers, the backbone of this trend, have proven their efficacy by setting the standard across a broad
+spectrum of tasks (Vaswani et al., 2017). Interestingly, recent work shows how the Transformer can be
+derived from Fast Weight Programmers from the ’90s (Schmidhuber, 1991; Katharopoulos et al., 2020; Schlag
+et al., 2021). However, Transformers are not without limitations. They exhibit issues such as quadratic
+computational complexity with respect to the sequence length, difficulty in capturing relevant tokens from
+large contexts (Tworkowski et al., 2023), and limitations due to the finite nature of its context (Dong et al.,
+2023). Furthermore, transformers have a large inference cost, which can pose a significant challenge when
+deploying models in resource-constrained environments (Chitty-Venkata et al., 2023; Bondarenko et al.,
+2021). These limitations underscore the need for continued refinement and innovation.
+Additionally, recent work argues that published modifications to the vanilla Transformer architecture did
+not meaningfully improve performance on a question-answering task (Narang et al., 2021). After extensive
+empirical evaluation, the authors of that study conjecture that various improvements do not transfer across
+implementation and tasks — an issue also present in other machine learning areas such as e.g. recommen-
+dation systems (Ferrari Dacrema et al., 2019), optimisation (Sivaprasad et al., 2020; Choi et al., 2020), or
+generative adversarial networks (Lucic et al., 2018).
+To address these challenges, we introduce the Languini Kitchen, a novel benchmark, codebase, and research
+collective.
+Languini Kitchen, or just Languini, aims to create an environment that enables researchers,
+in particular those with limited computational resources, to make meaningful contributions to language
+modelling research. This is achieved through an experimental protocol that constrains experiments to various
+scales of compute and through a public code repository that enables reproducible experiments. Languini is
+a blend of the words language and linguine where the latter is a type of pasta similar to spaghetti which
+ironically stands for the research nature of the code in the Languini code repository.
+2
+
+Recent work showed that the scaling laws are not universal across various model architectures (Tay et al.,
+2023). Furthermore, their results indicate that the vanilla transformer still comes out on top in a direct
+comparison with eleven other recently published models.
+To enable progress, Languini focuses on fair
+comparisons and reproducible results on complex and general benchmark. Different models are compared
+based on their performance trend as compute increases (Kaplan et al., 2020; Hoffmann et al., 2022) and the
+resulting scale plots will hopefully serve as a platform for identifying promising models or techniques that
+warrant further scale-up.
+For evaluation, we use a filtered version of the books3 subset from The Pile (Gao et al., 2020) and the
+BigScience ROOTS corpus (Laurençon et al., 2022) which has been used previously as training data for
+various large language models (e.g. see Scao et al. (2022); Dey et al. (2023); Biderman et al. (2023); Touvron
+et al. (2023a;b)).
+After rigorous filtering, our version of the dataset consists of approximately 85GB of
+high-quality monolingual text from 158,577 published books which span a large variety of modern topics
+and stories that significantly surpass the complexity and size of previous academic benchmarks. Models
+which are trained on the Languini Books benchmark are compared at different compute scales based on
+their perplexity on held-out data. This includes out of distribution splits with books on certain topics (such
+as learning a new language) which are excluded from the training data in order to evaluate the model’s
+predictive ability across several books as context.
+Languini’s open-source codebase provides a range of functions, from facilitating the model development
+process to logging mechanisms. The project is inspired by Scenic, a lightweight library that facilitates rapid
+prototyping of novel vision models (Dehghani et al., 2022). Similar to Scenic, the Languini codebase aims to
+keep the core functionality simple and prevents any dependencies between projects. Furthermore, researchers
+are encouraged to incorporate their projects into the Languini codebase, hopefully fostering a continually
+increasing collection of previous work to ease the comparison to new methods. In this work, we introduce
+the two initial Languini models: a feed-forward, GPT-based, decoder-only Transformer model (Section 4.2)
+and a recurrent quasi-LSTM (Section 4.3). For each model and each compute class, we empirically find the
+best hyperparameter configuration which results in scaling plots that allow the comparison of each model’s
+scaling law.
+In summary, our research contributions are the following:
+• An experimental protocol for the comparison of language modelling research under different scales
+of compute.
+• A high-quality filtering of the books3 datasets for language modelling research with out of distribu-
+tion splits for evaluating long-range dependencies.
+• A scaling law comparison between a GPT-based model and a quasi-LSTM model where the quasi-
+LSTM’s scaling law is superior.
+• A codebase for researchers to simplify development and enable fair and meaningful comparison with
+scalability in mind.
+• An empirical analysis of byte-pair encoding tokenisation.
+2
+Background: Language Modelling
+Language modelling is a central task in NLP where raw text is typically segmented into a sequence of words or
+subwords using a tokeniser, which operates based on a predefined vocabulary (Mikolov et al., 2010; Al-Rfou
+et al., 2019). These segmented units are commonly referred to as tokens. With this tokenised representation
+in place, the goal of a language model becomes the prediction of a subsequent token given its preceding
+sequence of tokens. This objective can be formally defined as maximising the probability of a sequence of
+tokens w1, w2, ..., wN:
+p(w1, w2, ..., wN) =
+N
+Y
+t=1
+p(wt|w0, ..., wt−1)
+(1)
+3
+
+where p(wt|w0, ..., wt−1) is the probability of token wt given the sequence of previous tokens w0, ..., wt−1.
+The performance of a language model can be evaluated using the total cross-entropy loss, which for a given
+dataset is defined as:
+L = −
+N
+X
+t=1
+log p(wt|w0, ..., wt−1)
+(2)
+The cross-entropy measures the negative log-likelihood of the observed data under the model. Lower loss
+indicates a better model, but comparing raw loss values can be unintuitive. Therefore, the loss is often
+transformed into perplexity, a more interpretable measure, defined as:
+PPL = exp
+ 
+−1
+N
+N
+X
+t=1
+log p(wt|w0, w1, ..., wt−1)
+!
+(3)
+= exp
+ L
+N
+
+(4)
+where the cross entropy, or average loss, is equal to L
+N , and N is the number of tokens in the sequence.
+Consider a model predicting from vocabulary of M tokens that will predict p(wt|w0, w1, ..., wt−1) =
+1
+M for
+any t. Such a uniform model would have the following perplexity:
+PPL = exp
+ 
+−1
+N
+N
+X
+t=1
+log p(wt|w0, w1, ..., wt−1)
+!
+(5)
+= exp
+ 
+−1
+N
+N
+X
+t=1
+log 1
+M
+!
+(6)
+= exp
+
+−log 1
+M
+
+(7)
+= exp (log(M))
+(8)
+= M
+(9)
+Thus, by exponentiating the average loss during training, perplexity can be interpreted as the effective
+vocabulary size of a uniform model.
+While perplexity is a standard measure in language modelling, it has limitations. The perplexity measures
+of two methods are only directly comparable when the same tokenisation is used. This is because its value
+is influenced by the granularity of tokenisation which depends on the tokenisation algorithm and vocabulary
+size. A larger vocabulary increases the difficulty of each individual prediction (higher loss) but may reduce
+the number of predictions in total (lower N). Previous work has shown that this is not an equal trade-off as
+increasing the vocabulary has diminishing returns (see appendix in Hutchins et al. (2022)). Consequently,
+models trained with different tokenisers can produce perplexity values that are not directly comparable.
+To alleviate this, we introduce the measure of normalised perplexity. This measure adjusts for differences
+in tokenisation granularity by dividing the cross-entropy with the total number of bytes of the decoded text
+B, rather than the number of tokens N:
+normalised PPL = exp
+ L
+B
+
+(10)
+Normalised perplexity makes it possible to compare the same model trained on different tokenisers, as it
+provides a standardised measure that adjusts for the variability introduced by the choice of tokenisation.
+4
+
+Naturally, if different models are compared using different tokenisation algorithms, it remains open if the
+relative difference is due to the choice of model or choice of tokenisation. Nevertheless, this measure ensures
+a more equitable comparison between methods and contributes to a more nuanced understanding of their
+relative performance. Furthermore, normalised perplexity is dataset independent, allowing also for a relative
+comparison of perplexity across different problems such as modelling natural language or modelling code.
+2.1
+Why Scalability Matters
+The scalability of a language model refers to its ability to improve performance as more computational
+resources are invested, usually by training larger models on more training data. Scalability is a critical
+aspect to consider when evaluating the potential of an architecture because it indicates how well the model
+can leverage additional resources.
+Scaled-up language models, i.e. large language models (LLMs; see Zhao et al. (2023a) for a recent review),
+have demonstrated to be broad few-shot learners (Brown et al., 2020; Schulman et al., 2022; Chowdhery
+et al., 2022; OpenAI, 2023). LLMs excel on numerous tasks without or with little need for task-specific
+finetuning. They achieve excellent results on question answering, text summarisation, translation, and other
+NLP tasks (OpenAI, 2023), but are also increasingly applied to other modalities such as images (Saharia
+et al., 2022; Alayrac et al., 2022), audio Ghosal et al. (2023), and reinforcement learning settings Driess
+et al. (2023). However, raw LLMs do not align well with human values and additional work is necessary to
+transform a raw LLM into a robust, helpful, and harmless conversational agent (Bai et al., 2022a;b).
+While the ability of LLMs on various downstream tasks can provide valuable insights, relying on downstream
+performance as the main measure for comparison presents several challenges. First, downstream performance
+keeps improving due to the development of new finetuning and prompting strategies (Hu et al., 2021; Liu
+et al., 2023). Thus, any fixed prompting strategy will quickly be outdated. Second, many evaluation datasets
+for LLMs are too difficult for models that were trained at smaller scales. Third, evaluating such datasets
+adds a considerable amount of complexity to the evaluation process. Lastly, downstream performance has
+been found to correlate strongly with pretraining perplexity (Raffel et al., 2020). For these reasons, in this
+work, we only focus on the perplexity on held-out data.
+2.2
+Existing Benchmarks
+Language modelling has a rich history with a variety of benchmarks for model evaluation. Some notable
+examples include Penn Treebank (PTB, Mikolov et al. (2010)), WikiText-2 (WT2, Merity et al. (2017)),
+WikiText-103 (Merity et al., 2017), enwik8 and enwik9 Mahoney (2011), and Project Gutenberg (PG19, Rae
+et al. (2020)).
+These datasets represent a broad range of sizes and complexity. The PTB and WT2 are tiny corpora with a
+limited vocabulary and little variety. The enwik8 and enwik9 datasets are used for evaluating the performance
+of compression algorithms. They consist of the first 108 and 109 bytes of an English Wikipedia XML dump
+from 2006. With just 1 GB of text, models often train multiple epochs on these datasets and are prone
+to overfit on the training data. WikiText-103 was created in 2016 and contains about 100M tokens from
+a fixed vocabulary of 103k different words resulting in about 515 MBs of data. It consists of preprocessed
+Wikipedia articles and has been often used as an academic language modelling benchmark since then. The
+issue with Wikipedia articles is their relatively short size. The average length of a Wikipedia article is about
+3,600 words (approximately 4,300 tokens), limiting the length of long-term dependencies. The most recent
+and largest dataset is PG19. PG19 consists of 28,752 books with an average length of 69k tokens resulting
+in about 10 GB of data or about 2M training tokens when using a subword vocabulary of 32k. The PG19
+dataset is large enough to train models with billions of parameters. However, all books were published over
+100 years ago and thus don’t reflect today’s English language or diversity of topics.
+Besides, on previous benchmarks models were often compared simply based on the average loss or perplexity
+on held-out data. While such comparisons offer insights, the best models are often also the most compute-
+intensive ones Brown et al. (2020). With the rise of well-funded industry labs, it has become increasingly
+difficult for academic labs to do research at that scale. E.g., all publications which advance the state of the
+5
+
+art on PG19 are from Google or Google Deepmind with model sizes of up to 1.3B parameters (Hutchins
+et al., 2022). Training such models requires dedicated servers with multiple state of the art accelerators
+training for several days just to reproduce the results.
+Recent work presents the idea of cramming experiments into a single day and a single consumer GPU
+(Geiping & Goldstein, 2023).
+In Section 3, we will also advocate for a shift away from unconstrained
+perplexity comparisons. While experiments offer valuable insights, they do not adequately account for the
+scalability factor, a key element in training large language models. The Languini benchmark, in an effort
+to demonstrate scalability, compares models based on different amounts of accelerator hours, resulting in a
+scaling plot or scaling law (Kaplan et al., 2020; Hoffmann et al., 2022). This approach seeks to provide a fair
+and meaningful comparison of language modelling research at varying compute scales, thereby promoting
+inclusivity for research groups with limited funding resources.
+3
+The Languini Books Benchmark
+The Languini Books benchmark represents a notable shift from previous language modelling benchmarks.
+It emphasizes reproducibility, scalability, and a comparison based on accelerator hours.
+By focusing on
+these aspects, Languini fosters a direct and effective comparison of different language models based on their
+performance at different scales of computational resources, aligning closely with the practical reality of
+training and evaluating such models.
+3.1
+Comparison based on Compute Class
+A critical component of the Languini benchmark involves the concept of a compute class. This measure
+represents the number of accelerator hours (both parallel and sequential) spent during the training of the
+model. It diverges from the convention of comparing models based on their number of parameters or the
+total number of floating point operations (FLOPs).
+The number of parameters or total FLOPs are hardware-agnostic metrics. However, these measures fall short
+of capturing the actual computational efficiency of the evaluated algorithms. Two models with an identical
+number of parameters or FLOPs can exhibit vastly different performances due to the model’s underlying
+design and its ability to exploit the hardware’s capabilities.
+In particular, these hardware-agnostic metrics fail to account for the parallelisability of a model. As ad-
+vancements in semiconductor technology, particularly in parallel computing and high-performance microar-
+chitecture, continue to reshape the industry, models that scale well with an increased number of parallel
+processors can vastly outperform others given the same amount of total FLOPs.
+On the Languini benchmark, the evaluation requires the measure of normalised perplexity (see Section 2)
+at different levels of accelerator hours spent.
+With accelerator hours increasing exponentially, this data
+serves to estimate the scaling law, helping researchers understand and extrapolate the trajectory of model
+performance as computational resources are scaled up further. In practice, the number of accelerator hours
+used in this paper is not the actual training time but is calculated before training based on a specific model’s
+throughput (tokens per second) w.r.t. specific hardware. This increases flexibility as it allows the model
+to be trained on any hardware as long as the throughput is apriori measured w.r.t. the same reference
+hardware. The Languini codebase provides a script to measure the throughput of any PyTorch language
+model. Currently, this reference hardware is the Nvidia RTX 3090, chosen for its prevalence and accessibility
+in academic organisations and the compute classes considered in this work are 6, 12, 24, 48, and 96 hours.
+We use the following software versions PyTorch 2.0.0, Triton 2.0.0, Nvidia driver 535, and CUDA version
+12.2.
+Consider an example where we have a specific model architecture with a given hyperparameter configuration
+(or config in short). We first evaluate its training throughput v (number of tokens per second) on our reference
+hardware using an untrained instance with the throughput script provided by the Languini codebase. The
+throughput script uses the profiler of the DeepSpeed library (Rasley et al., 2020) to measure the time it takes
+to perform a forward pass, a backward pass, and a weight update for any PyTorch model. For a specific
+6
+
+compute class given by h accelerator hours, we can calculate the total number of tokens T that we can
+process in that time: T = 3600vh. Given the total number of tokens T, we calculate the number of steps by
+dividing it by the number of tokens per batch which is batch size × sequence length × number of gradient
+accumulation steps.
+Note that because we measured the throughput before training we do not actually need to train our model
+on our reference hardware.
+We can train on any other or even multiple accelerators as long as we use
+the same model config used to measure throughput. As we train the model we log the loss or normalised
+perplexity at certain training step intervals. To transform the learning curves from loss-over-steps into loss-
+over-accelerator-time we simply multiply the current step number by the number of tokens per step and
+divide by the throughput of that model configuration on the reference hardware. This can be done during
+or after training.
+Furthermore, it is also possible to approximately convert the compute class of n hours on accelerator A into
+k hours on accelerator B through the total number of tokens T. This is because given a model M we can
+measure the throughput on the accelerators A and B and calculate the respective accelerator hours needed
+to consume the same number of tokens. E.g. training a specific GPT model for T tokens takes 6h on an
+RTX 3090 but training the same config on an A100 takes 2.5h. We find that this factor is roughly constant
+throughout various scales of GPT models. Hence, future work may eventually move on to better hardware
+without the need to retrain all previous models. In Table 6 we included the accelerator hours for other
+common deep learning hardware that was available to us at the time.
+A limitation of this method is that certain models might perform better on new hardware. As a result, the
+performance ratio between model X and model Y on hardware A might differ when tested on newer hardware
+B. Given the common use of GPUs to train models this is effectively already the case Hooker (2021). The use
+of a reference accelerator is mainly to enable effective compute constraints. Future researchers may decide
+to use different hardware for their evaluation. But for a fair comparison, previous work would have to be
+also evaluated on that reference hardware.
+3.2
+The Dataset
+The Languini codebase is designed to support various datasets. In this work, we introduce the first dataset
+dubbed Languini Books. Languini Books is a filtered version from the popular books3 dataset, a subset of
+The Pile (Gao et al., 2020) which has been used as training data for various LLMs (e.g. Scao et al. (2022);
+Dey et al. (2023); Biderman et al. (2023); Touvron et al. (2023a;b)). The books3 dataset comprises a large
+collection of published books, encompassing approximately 101 GB of data.
+We remove all books which are shorter than roughly 50 KB as they mostly consist of boilerplate text and little
+to no content. We also remove all non-English books as there are too few for any reasonable multilingual
+language modelling. To do so, we repeatedly sampled 200 bytes of text from each book and classify the
+language using langdetect (Joulin et al., 2016b;a) until we either sampled 50 times or one language has
+achieved above 90% presence. We then remove all books where English is not the most common language
+and with more than 5 non-English samples. The only exception here are books used for the language learning
+data split which we elaborate further in Section 3.2.1.
+We tokenise all remaining books using a 32k SentencePiece model using BPE that was trained on the data
+of WikiText-103 (Merity et al., 2017). Through manual inspection, we find that books with relatively low
+average bytes per token are often undesired books with large amounts of numerical values (e.g. food calorie
+tables, price guides), non-latex mathematics, books with little natural text (e.g. a collection of artworks
+with titles, dates, author names, and auction prices, but obviously without images), or books with otherwise
+extensive unusual formatting (e.g. large number of lines for the reader to write down their own business
+plan). Upon manual inspection, we decided to remove all books with less than 3.2 average bytes per token.
+Lastly, we train a Gensim Doc2Vec model (Rehurek & Sojka, 2011) to encode each book as a vector rep-
+resentation. We then use the cosine similarity measure to find exact and near duplicates. Previous work
+showed that even simple deduplication methods can speed up training significantly (Tirumala et al., 2023).
+After extensive manual inspection, we decided to remove any books that have a cosine similarity of 0.87 or
+7
+
+higher. This captures various duplicates and near duplicates such as new editions or books which have been
+published again with slight differences (such as differences due to catering to British and American markets).
+This step resulted in the removal of 5,514 or 3.36% of books.
+The final dataset consists of 84.5 GB of text data across 158,577 books with a total of 23.9B tokens given the
+WikiText-trained vocabulary. Each book has on average 559 KB of text or about 150k tokens, and a median
+of 476 KB of text or 128k tokens. We plot a T-SNE projection of the vector representations of the languini
+books in Figure 2 to visualise the diversity of the data. Furthermore, we distribute a list of filenames and a
+script with which the processed data can be extracted from the official books3 dataset.
+Figure 1: Distribution of book lengths (in bytes) of the Languini Books dataset.
+3.2.1
+Evaluation and Test Sets
+From the Languini Books data, we remove various books for evaluation purposes. This includes a standard
+i.i.d. test set with 80 books sampled at random. Furthermore, we create several out of distribution test sets
+to measure a model’s ability to capture long dependencies and learn during inference through e.g. in-context
+learning (Dong et al., 2022; Kirsch et al., 2022), dynamic evaluation Krause et al. (2018), or meta-learning
+(Irie et al., 2022; Kirsch & Schmidhuber, 2021). We split these test sets into the following categories: French
+Language Learning, Discworld, Java, Statistics, and Woodworking. The size of each of these sets is shown
+in Table 1.
+Split
+Topic
+Books
+Bytes
+Tokens
+Bytes per Token
+langlearn
+French Language Learning
+34
+16,571,748
+6,582,737
+2.52
+discworld
+Discworld Series
+45
+24,095,020
+6,944,831
+3.47
+java
+Java Programming
+109
+108,747,871
+30,818,604
+3.53
+stats
+Statistics
+43
+30,266,165
+8,283,405
+3.65
+wood
+Woodworking
+19
+7,846,725
+2,146,089
+3.67
+Table 1: Size and topics of the books from every out of distribution split. Tokens and bytes per token are
+measured using WikiText tokenisation from Section 4.1.2.
+French Language Learning
+This dataset tests a model’s ability to generalize to an unseen language
+under a curriculum. If the model is able to generalize online well, it should perform increasingly well on each
+sample in this dataset as it progresses through them. This ordered dataset consists of 17 French learning
+books with English text followed by 17 pure French books. Each subset is roughly ordered according to the
+perceived difficulty it would pose to a language model trained only on English text. As most books with
+8
+
+Figure 2: T-SNE plot of the learned vector representation for each book in the Languini Books dataset.
+Under a small Doc2Vec model, the books cluster into semantic concepts. The plot gives an impression of
+the large variety of books due to the large number of small clusters.
+non-English content were removed in the early preprocessing of the data, this dataset was constructed from
+a subset of the removed books. The French learning books were further selected for having a good balance
+of French and English tokens as well as having the word “French” in their title. The pure French books were
+arbitrarily taken from books that exclusively contained French tokens. Additional curation of the dataset
+was done heuristically. The dataset was ordered heuristically using titles and token counts as guides.
+Discworld
+The Discworld dataset consists of the available novels of Terry Pratchett set in the Discworld
+fantasy universe.
+There are 45 books in this dataset, with only 6 books missing from the main series.
+Books are ordered chronologically with the 35 available books in the main series first, then the 4 Science of
+Discworld books, and finally, the remaining 6 found books ordered arbitrarily. As the books have recurring
+characters, places, or themes, a language model able to generalize online well should perform increasingly
+well on each sample of the dataset and should do markedly worse on this dataset than it would on many
+other books in the principle datasets. As early processing of the dataset filtered similar books out of the
+dataset already, this dataset was constructed by searching for relevant keywords in the filenames of the books
+(i.e., “pratchett”, “discworld”, “diskworld”, “josh kidby”, or “paul kidby”).
+Java
+This Java dataset focuses on the Java programming language. In total, there are 109 books in this
+dataset covering a wide variety of applications. There is no specific ordering for this dataset; however, a
+language model able to generalize online well should perform increasingly well, in expectation, as it processes
+subsequent samples of this dataset. This dataset was created by searching through all the books that contain
+both the string “java” and the string “public static” (the most common type declaration in java) anywhere
+in their full text. Through an analysis of the titles of the found books, books deemed to not be regarding
+Java or a library using Java were removed from all datasets.
+9
+
+Statistics
+This dataset tests a model’s ability to understand statistics while having little to no previous
+learning on the subject. It consists of 44 books. As with the Java dataset, there is no specific ordering to
+this dataset, but, in expectation, a model able to generalize online well should perform increasingly well as
+it processes subsequent samples of this dataset. This dataset was created by searching through the titles of
+books to find all that contained either the word “probability” or “statistics”. An introductory textbook on
+statistics should most likely contain either of these terms. Subsequent filtering was done by hand.
+Woodworking
+This is a simple dataset consisting of only books related to woodworking projects. There
+are a total of 19 books in this dataset.
+There is no specific ordering to this dataset, but, as with the
+other datasets, a model able to generalize well online should, in expectation, perform increasingly well as
+it processes subsequent samples of this dataset. This dataset was created by searching for all book titles
+containing “woodworking” or some variation of it. Project books with woodworking will mostly contain this
+word. Subsequent filtering was done by hand. Note that some of the books in this dataset use images to
+convey some information which is not available in the dataset.
+4
+The Baselines
+In language modelling research, setting appropriate baselines is fundamental. Baselines offer a standard
+point of reference, facilitating the comparative analysis of new models or methodologies. For this study, we
+have selected two distinct architectures. The first is the widely-used GPT model, a highly parallelisable feed-
+forward architecture, for which we will conduct an in-depth performance analysis. The second is a recurrent
+architecture derived from the LSTM (Hochreiter & Schmidhuber, 1997). This section aims to detail these
+baseline models and their results. But before that, we will discuss tokenisation in Section 4.1.
+4.1
+Tokenisation Analysis
+Tokenisation is a fundamental step in language modelling, aiming to convert input text into a sequence of
+tokens that a model can process. A common standard for tokenisation is currently the use of SentencePiece
+models (Kudo & Richardson, 2018) with Byte-Pair Encoding (BPE, Gage (1994); Sennrich et al. (2015)).
+These tokenisation models find the most frequent pairs of bytes in a text and repeatedly merge them to form
+tokens. Including all possible bytes as part of the initial vocabulary allows the tokeniser to encode any text
+and thus handle even words that have not been seen during training.
+Existing LLMs utilise vocabularies of varying sizes. These range from thousands of tokens to over 200,000
+tokens. Larger vocabularies are often used for large multi-lingual models such as GPT-3 (Brown et al., 2020),
+PaLM (Chowdhery et al., 2022), or Megatron-LM (Shoeybi et al., 2019). In this subsection, we delve into
+some of the challenges and intricacies of using a BPE tokeniser and analyse the performance implications of
+different vocabulary sizes.
+4.1.1
+Analysing SentencePiece Vocabularies
+In this subsection we present our analysis of various SentencePiece models which were trained on the training
+split of the Languini Books data. We analyse vocabularies from 2,048 to 131,072 unique tokens. The analysis
+reveals various shortcomings of the produced byte-pair encoding vocabularies which may be addressed in
+future work.
+SentencePiece constructs duplicate tokens that are never used.
+In our experiments, we observed
+that SentencePiece tokeniser generates a number of tokens that have identical string decoding. For example,
+one such token is “b\xef\xbf\xbd” which is the UTF-8 encoding for the special character U+FFFD also
+known as the “replacement character”. There are 128 different tokens that all decode to this character.
+Apart from this special character, there are 80 other tokens which we found to have duplicates mapping into
+the same string representation. These tokens typically represent single characters, such as lower- and upper-
+case letters, punctuation characters and special characters such as “#”, “/”, “_” etc. The two duplicate
+token groups are grouped together in terms of the order in the vocabulary. Interestingly, one group is at the
+10
+
+“beginning” of the vocabulary, with token values below 200, whereas the other group is at the “end” of the
+vocabulary. Only one of these groups of tokens is actually used by the tokeniser to tokenise the text, ensuring
+that the tokenisation encoding-decoding process is deterministic. However, this phenomenon is wasteful, as
+in total there are 207 duplicate tokens that would ideally be used to encode other (sub-)words. We observed
+the same duplicate tokens across all vocabulary sizes we investigated and also across all data sets we used
+to extract these vocabularies.
+SentencePiece constructs near duplicates which make up 24.9% of the vocabulary.
+Sentence-
+Piece by default encodes semantically identical words into different tokens, for example, we observed that
+“the”, “The”, “ the”, “ The”, “THE” and “ THE” all get assigned to different tokens. See Table 2 for further
+examples. Making all token string representations lowercase and removing whitespace or punctuation marks
+we found that there are 8,160 duplicate tokens in a vocabulary of 32,768. This does not include further
+similarities such as the genus, numerus, and kasus of different words. It is likely counterproductive to have
+separate tokens for such semantically similar strings because improving the token representation of one token
+does not translate to improvements in other tokens.
+subword
++space
++case
++space, +case
++caps
++space, +caps
+“of”
+“ of”
+“Of”
+“ Of”
+“OF”
+-
+“ent”
+“ ent”
+“Ent”
+“ Ent”
+“ENT”
+-
+“was”
+“ was”
+“Was”
+“ Was”
+-
+“ WAS”
+“not”
+“ not”
+“Not”
+“ Not”
+“NOT”,
+-
+“from”
+“ from”
+“From”
+“ From”
+“FROM”
+-
+“house”
+“ house”
+-
+“ House”
+-
+-
+“love”
+“ love”
+“Love”
+“ Love”
+-
+-
+“chapter”
+“ chapter”
+“Chapter”
+“ Chapter”
+“CHAPTER”
+“ CHAPTER”
+Table 2: Further examples of vocabulary entries explained by simple transformations.
+A
+BPE
+vocabulary
+constructed
+from
+randomly
+sampled
+Languini
+Books
+contains 63% tokens which are identical
+with
+a
+vocabulary
+constructed
+from
+English
+Wikipedia.
+When creating the Languini Books dataset (by filtering the books3 dataset) we con-
+structed a BPE vocabulary of size 32,768 from the WikiText-103 dataset (Merity et al., 2017). We then
+constructed a BPE vocabulary of the same size by training on the Languini Books dataset. Due to the
+different nature of text contained in books compared to Wikipedia articles, we expected these vocabularies
+to have large differences, and the one trained on the Languini Books dataset to offer advantages for language
+modelling on this dataset. To our surprise, we found that the two vocabularies share 20,771 or 63% of all
+tokens.
+The frequency of the tokens follows approximately a Zipfian distribution.
+Natural language has
+the property that the frequency of a word is approximately proportional to one over its rank when ordered
+(Zipf, 2013). We find that BPE vocabs closely follow this distribution. In Figure 3, we compare the frequency
+of tokens over their rank in the training data for vocabulary sizes ranging from 2,048 to 131,072. In this
+log-log plot, we normalised the rank of the token to the range [0, 100] which means that a point on the x-axis
+should be interpreted as a percentage of all tokens since smaller vocabularies are rescaled to fit into the same
+plot with larger vocabularies. The sharp drop to the right is due to rare and unused tokens as discussed
+above. While it is probably advantageous that the learned vocabulary follows the same distribution as natural
+language text, this may also be a disadvantage because the number of training steps that are performed on
+a specific token is directly proportional to its frequency. We further note that a larger vocabulary follows
+the same trend and only reduces the frequency of each token. Thus, a large vocabulary may be undesirable
+because it “allocates” significantly fewer training steps for a significant number of tokens.
+Unigram tokenisation results in an almost identical frequency distribution.
+In Figure 4 we
+compare vocabularies of size 32,768 encoded with either the BPE or unigram algorithm. The data suggests
+that unigram tokenisation results in a similar distribution except for the last 10% of the tokens where it
+11
+
+10
+3
+10
+2
+10
+1
+100
+101
+102
+Vocabulary percentage (tokens sorted and scaled)
+103
+104
+105
+106
+107
+108
+109
+Frequency of apperance
+Frequency of appearance of tokens from vocabularies with different sizes
+Vocab. size
+2,048
+4,096
+8,192
+16,384
+32,768
+65,536
+131,072
+Figure 3: Token frequency sorted and scaled such that its rank (x-axis) lies within 0 and 100. The dashed
+line is the ideal Zipfian distribution scaled to fit the vocabulary with 16,384 unique tokens.
+appears to be more equally distributed compared to BPE. When trained, the language modelling performance
+between a unigram and BPE tokenisation with a vocabulary of 32,768 unique tokens resulted in no significant
+performance difference.
+100
+101
+102
+103
+104
+Token index (sorted)
+104
+105
+106
+107
+108
+109
+Frequency of apperance
+Frequency of appearance of tokens
+Tokenizer
+BPE
+Unigram
+Figure 4: Comparison of the sorted token frequency for a vocabulary due to byte-pair and unigram tokeni-
+sation.
+The vocabulary distribution is uniform across the dataset.
+In Figure 5, we compare the frequency
+distribution of 5 randomly sampled books with the distribution across 200 books. We find that the order of
+the tokens changes but the overall distribution is approximately identical.
+12
+
+100
+101
+102
+103
+104
+10
+6
+10
+5
+10
+4
+10
+3
+10
+2
+10
+1
+Source
+200 books
+random book 1
+random book 2
+random book 3
+random book 4
+Figure 5: Comparison of the frequency distribution of 5 randomly sampled books against the distribution
+over 200 randomly chosen books.
+4.1.2
+Performance Comparison of Different Vocabulary Sizes
+Language models face the trade-off between tokenisation granularity and model complexity.
+A smaller
+vocabulary typically implies a higher granularity of tokenisation which in turn increases the total number of
+tokens to be processed. Conversely, a larger vocabulary results in a shorter training sequence as each token
+tends to represent more bytes.
+A larger vocabulary is particularly useful for feed-forward models due to their finite context.
+A large
+vocabulary captures more bytes of raw text per tokens, thus the feed-forward model can condition on more
+text while processing the same number of tokens.
+However, larger vocabularies increase the number of
+parameters and reduce the throughput. For the purpose of Languini, the ideal vocabulary size strikes a
+balance between computational efficiency and model perplexity.
+In this section, we empirically explore the effects of different vocabulary sizes on normalised perplexity.
+To study the impact of vocabulary size, we kept the model architecture (up to the embedding) and optimi-
+sation fixed and only change the granularity of tokenisation. We trained a GPT tiny model with a batch
+size of 160 for 138k steps across seven different vocabulary sizes from 2048 until 131,072. We present our
+results in Figure 6.
+The findings from our comparison highlight a clear trade-off between vocabulary size and computational
+efficiency. Increasing the size of the vocabulary improves performance but has diminishing gains and sig-
+nificantly slow down the model (see Table 3). Our results indicate that a 16k and 32k vocabulary strikes a
+good balance. They offer improved performance without an excessive increase in computational costs. Since
+most models in languini will be on the smaller side, we decided on using a 16k vocabulary for the remaining
+experiments.
+4.2
+The Feed-Forward Baseline
+With the decoder-only Transformer, the feed-forward approach has emerged as the new paradigm in language
+modelling. Its advantage is the processing and prediction of all sequence elements in a parallel manner.
+However, despite the theoretical ability to process longer sequences, the decoder-only Transformer model
+struggles to generalise to sequences that are significantly longer than what it has been trained with (Press
+et al., 2022). Although recent work has made progress in this regard (Luo et al., 2022).
+13
+
+vocabulary size
+bytes per token
+tokens per second
+2,048
+2.84
+183,065
+4,096
+3.21
+174,568
+8,192
+3.54
+163,448
+16,384
+3.81
+141,434
+32,768
+4.02
+112,855
+65,536
+4.17
+78,778
+131,072
+4.25
+45,742
+Table 3: Best throughput of a GPT tiny model with different vocabulary sizes.
+104
+105
+steps
+2.30
+2.35
+2.40
+2.45
+2.50
+2.55
+2.60
+normalised ppl
+(a) Normalised perplexity over steps
+104
+105
+106
+accelerator seconds
+2.25
+2.30
+2.35
+2.40
+2.45
+2.50
+2.55
+2.60
+normalised ppl
+2048
+4096
+8192
+16384
+131072
+32768
+65536
+(b) Normalised perplexity over accelerator seconds
+Figure 6: Fast evaluation of normalised perplexity on held-out data for a GPT tiny model trained with a batch
+size of 160 for 138k steps across seven different SentencePiece BPE vocabulary sizes. Larger vocabularies
+require more memory and FLOPs to run which leads to different amounts of accelerator time.
+The feature of the autoregressive decoder-only Transformer model to scale well with parallel compute allowed
+the scaling to hundreds of billions of parameters (Brown et al., 2020). Our implementation is based on the
+official TensorFlow implementation of GPT-2 (Radford et al., 2019; Karpathy, 2023).
+Within our implementation, we provide configurations, i.e., hyperparameter settings, for different model sizes.
+Our configurations follow Radford et al. (2019) with ranges from 110M parameters to 1.5B parameters. To
+widen the scale of models to the lower end, we have included two additional sizes, namely, mini and tiny.
+All models are trained with a BPE vocabulary of 16,384 unique tokens as described in Section 4.1.
+GPT Model
+gigaFLOPs
+Params
+dmodel
+nlayers
+nheads
+dhead
+mini
+20.4
+27.6M
+512
+4
+8
+32
+tiny
+45.1
+53.9M
+768
+4
+12
+64
+small
+109.6
+110.6M
+768
+12
+12
+64
+medium
+352.4
+336.4M
+1024
+12
+16
+64
+large
+760.5
+731.1M
+1536
+24
+16
+96
+XL
+1,555.2
+1,478.2M
+2048
+24
+24
+128
+Table 4: Overview of our GPT model sizes, flops, parameters, and differing hyperparameters. Sizes are
+chosen such that they are comparable in size and flops with the GPT models. FLOPs are the total number
+of floating point operations during the forward pass with a batch size of 1 as measured by the DeepSpeed
+flops profiler.
+The decoder-only transformer architecture consists of multiple transformer layers. Each layer consists of two
+sublayers: The self-attention and position-wise multi-layer perception (MLP). The self-attention mechanism
+allows the model to weigh the significance of the proceeding tokens in the input sequence relative to the
+current token. Using multi-head attention, it can capture various types of relationships in the data. The
+14
+
+mini
+tiny
+small
+medium
+large
+XL
+model size
+0
+100000
+200000
+300000
+400000
+500000
+tokens per second
+NVIDIA A100-SXM4-80GB
+NVIDIA GeForce RTX 3090
+Tesla V100-SXM2-32GB-LS
+Tesla P100-SXM2-16GB
+Figure 7: Maximum throughput (tokens per second) achieved on various accelerators for all GPT model
+sizes.
+position-wise MLP sublayer is applied next. It consists of 2 linear maps with the ReLU non-linearity applied
+in between. Typically, the middle activations of the MLP are four times the size of the hidden representation.
+Both sublayers are connected residually (Srivastava et al., 2015; Hochreiter, 1991) and are preceded by layer
+normalisation (Ba et al., 2016). We add a learned position embedding to each token before the first layer.
+Our implementation leverages PyTorch’s support for mixed precision training (Huang et al., 2020). In this
+mode, suitable operations (e.g. matrix multiplication) are executed with float16, leveraging tensor cores,
+while parameters for which more precision are kept in float32 which is crucial. The conversions are done
+automatically. This not only enhances training speed but also ensures stability. Additionally, we leverage the
+compile functionality of PyTorch 2.0.0 and Triton 2.0.0 (Wu, 2023) to further improve a model’s throughput.
+All models are trained with the Adam optimiser and with a cosine learning rate decay schedule which decays
+the starting learning rate of 0.0006 by a factor of 100 over the total number of training steps.
+It’s worth mentioning that our experiments did not incorporate the recently published flash attention mech-
+anism (Dao et al., 2022), despite its growing popularity. In our experiments, the use of flash attention results
+in significant speedups but coincides with unexpected and large gradient spikes when used on our reference
+hardware (Nvidia’s RTX 3090), hindering the model’s ability to recover and continue training. In contrast,
+our native PyTorch implementation displayed stability throughout the entire training process of all experi-
+ments. The issue seemingly lies with certain hardware requirements of flash attention (Dao, 2023). We leave
+it for future work to provide an in-depth experimental evaluation of flash attention within the constraints of
+the Languini Books benchmark.
+To calculate the affordable number of training steps of every GPT model for various compute classes,
+we measured their throughput w.r.t. our reference hardware. For future work, we also documented the
+throughput of all our GPT models on other accelerators here and in the GPT project folder of the GitHub
+repository.
+4.2.1
+Evaluation
+We evaluate the GPT models using a fast and slow evaluation. To track performance (average loss, normalised
+perplexity, or others) during training, we evalu

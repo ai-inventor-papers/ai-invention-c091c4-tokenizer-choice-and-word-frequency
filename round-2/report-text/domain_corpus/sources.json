@@ -1,0 +1,109 @@
+[
+ {
+  "files": [
+   "2004.03720.txt"
+  ],
+  "url": "https://arxiv.org/abs/2004.03720",
+  "title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "files": [
+   "2211.11041.txt"
+  ],
+  "url": "https://arxiv.org/abs/2211.11041",
+  "title": "Pragmatic Constraint on Distributional Semantics"
+ },
+ {
+  "files": [
+   "1508.07909.txt"
+  ],
+  "url": "https://arxiv.org/abs/1508.07909",
+  "title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "files": [
+   "1804.10959.txt"
+  ],
+  "url": "https://arxiv.org/abs/1804.10959",
+  "title": "Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates"
+ },
+ {
+  "files": [
+   "2507.22543.txt"
+  ],
+  "url": "https://arxiv.org/abs/2507.22543",
+  "title": "Pre-trained Models Perform the Best When Token Distributions Follow Zipf's Law"
+ },
+ {
+  "files": [
+   "2309.11197.txt"
+  ],
+  "url": "https://arxiv.org/abs/2309.11197",
+  "title": "Languini Kitchen: Enabling Language Modelling Research at Different Scales of Compute"
+ },
+ {
+  "files": [
+   "1808.06226.txt"
+  ],
+  "url": "https://arxiv.org/abs/1808.06226",
+  "title": "SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing"
+ },
+ {
+  "files": [
+   "2402.18376.txt"
+  ],
+  "url": "https://arxiv.org/abs/2402.18376",
+  "title": "Tokenization Is More Than Compression"
+ },
+ {
+  "files": [
+   "1609.07843.txt"
+  ],
+  "url": "https://arxiv.org/abs/1609.07843",
+  "title": "Pointer Sentinel Mixture Models"
+ },
+ {
+  "files": [
+   "2312.03897.txt"
+  ],
+  "url": "https://arxiv.org/abs/2312.03897",
+  "title": "Revisiting the Optimality of Word Lengths"
+ },
+ {
+  "files": [
+   "1404.3377.txt"
+  ],
+  "url": "https://arxiv.org/abs/1404.3377",
+  "title": "A Generalized Language Model as the Combination of Skipped n-grams and Modified Kneser-Ney Smoothing"
+ },
+ {
+  "files": [
+   "2310.08754.txt",
+   "2310.08754.2.txt"
+  ],
+  "url": "https://arxiv.org/abs/2310.08754",
+  "title": "Tokenizer Choice For LLM Training: Negligible or Crucial?"
+ },
+ {
+  "files": [
+   "2612.09209.txt"
+  ],
+  "url": "https://arxiv.org/abs/2612.09209",
+  "title": "Rarity is Specificity: A Zipf Scaling Law of Context for Rare Words in Large Language Models"
+ },
+ {
+  "files": [
+   "2402.01035.txt",
+   "2402.01035.2.txt"
+  ],
+  "url": "https://arxiv.org/abs/2402.01035",
+  "title": "Getting the most out of your tokenizer for pre-training and domain adaptation"
+ },
+ {
+  "files": [
+   "1703.02573.txt"
+  ],
+  "url": "https://arxiv.org/abs/1703.02573",
+  "title": "Data Noising as Smoothing in Neural Network Language Models"
+ }
+]
