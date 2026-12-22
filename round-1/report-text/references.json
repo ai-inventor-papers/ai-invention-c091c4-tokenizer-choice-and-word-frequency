@@ -1,0 +1,59 @@
+{
+  "Sennrich2016": {
+    "source": "openalex",
+    "title": "Neural Machine Translation of Rare Words with Subword Units",
+    "first_author": "Sennrich",
+    "year": 2016,
+    "doi": "10.18653/v1/p16-1162",
+    "arxiv": "1508.07909"
+  },
+  "Kudo2018": {
+    "source": "openalex",
+    "title": "Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates",
+    "first_author": "Kudo",
+    "year": 2018,
+    "doi": "10.18653/v1/p18-1007",
+    "arxiv": "1804.10959"
+  },
+  "Merity2016": {
+    "source": "openalex",
+    "title": "Pointer Sentinel Mixture Models",
+    "first_author": "Merity",
+    "year": 2016,
+    "doi": "10.48550/arXiv.1609.07843",
+    "arxiv": "1609.07843"
+  },
+  "Bostrom2020": {
+    "source": "openalex",
+    "title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining",
+    "first_author": "Bostrom",
+    "year": 2020,
+    "doi": "10.18653/v1/2020.findings-emnlp.414",
+    "arxiv": "2004.03720"
+  },
+  "Zhemchuzhina2022": {
+    "source": "openalex",
+    "title": "Pragmatic Constraint on Distributional Semantics",
+    "first_author": "Zhemchuzhina",
+    "year": 2022,
+    "doi": "10.48550/arXiv.2211.11041",
+    "arxiv": "2211.11041"
+  },
+  "Chen1999": {
+    "source": "openalex",
+    "title": "An empirical study of smoothing techniques for language modeling",
+    "first_author": "Chen",
+    "year": 1999,
+    "doi": "10.1006/csla.1999.0128",
+    "arxiv": "cmp-lg/9606011"
+  },
+  "HuggingFaceTokenizers2025": {
+    "source": "non_paper",
+    "kind": "software",
+    "title": "tokenizers: Fast state-of-the-art tokenizers for research and production",
+    "first_author": "Face",
+    "year": 2025,
+    "url": "https://github.com/huggingface/tokenizers",
+    "accessed": "2026-12-21"
+  }
+}

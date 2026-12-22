@@ -1,0 +1,4 @@
+# Heavy paths in this workspace. Everything else is text or a small chart image and needs no decision.
+# The run's results live in the artifact workspaces, not here; this step keeps only the report, its
+# figures and the vocabulary and bibliography files, all of which are kept.
+entries: []

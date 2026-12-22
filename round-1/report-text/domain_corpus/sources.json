@@ -1,0 +1,72 @@
+[
+ {
+  "files": [
+   "2004.03720.txt"
+  ],
+  "url": "https://arxiv.org/abs/2004.03720",
+  "title": "Byte Pair Encoding is Suboptimal for Language Model Pretraining"
+ },
+ {
+  "files": [
+   "2211.11041.txt"
+  ],
+  "url": "https://arxiv.org/abs/2211.11041",
+  "title": "Pragmatic Constraint on Distributional Semantics"
+ },
+ {
+  "files": [
+   "1508.07909.txt"
+  ],
+  "url": "https://arxiv.org/abs/1508.07909",
+  "title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ {
+  "files": [
+   "1804.10959.txt"
+  ],
+  "url": "https://arxiv.org/abs/1804.10959",
+  "title": "Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates"
+ },
+ {
+  "files": [
+   "2507.22543.txt"
+  ],
+  "url": "https://arxiv.org/abs/2507.22543",
+  "title": "Pre-trained Models Perform the Best When Token Distributions Follow Zipf's Law"
+ },
+ {
+  "files": [
+   "2309.11197.txt"
+  ],
+  "url": "https://arxiv.org/abs/2309.11197",
+  "title": "Languini Kitchen: Enabling Language Modelling Research at Different Scales of Compute"
+ },
+ {
+  "files": [
+   "1808.06226.txt"
+  ],
+  "url": "https://arxiv.org/abs/1808.06226",
+  "title": "SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing"
+ },
+ {
+  "files": [
+   "2402.18376.txt"
+  ],
+  "url": "https://arxiv.org/abs/2402.18376",
+  "title": "Tokenization Is More Than Compression"
+ },
+ {
+  "files": [
+   "1609.07843.txt"
+  ],
+  "url": "https://arxiv.org/abs/1609.07843",
+  "title": "Pointer Sentinel Mixture Models"
+ },
+ {
+  "files": [
+   "2312.03897.txt"
+  ],
+  "url": "https://arxiv.org/abs/2312.03897",
+  "title": "Revisiting the Optimality of Word Lengths"
+ }
+]

@@ -1,0 +1,463 @@
+Pragmatic Constraint on Distributional Semantics
+Elizaveta Zhemchuzhina,1* Nikolai Filippov,1 Ivan P. Yamshchikov2, 3
+1LEYA Laboratory, Yandex and Higher School of Economics, St. Petersburg, Russia
+2Max Planck Institute for Mathematics in the Sciences, Leipzig, Germany
+3CEMAPRE, University of Lisbon, Portugal
+ivan@yamshchikov.info
+Abstract
+This paper studies the limits of language models’ statistical
+learning in the context of Zipf’s law. First, we demonstrate
+that Zipf-law token distribution emerges irrespective of the
+chosen tokenization. Second, we show that Zipf distribution
+is characterized by two distinct groups of tokens that differ
+both in terms of their frequency and their semantics. Namely,
+the tokens that have a one-to-one correspondence with one se-
+mantic concept have different statistical properties than those
+with semantic ambiguity. Finally, we demonstrate how these
+properties interfere with statistical learning procedures moti-
+vated by distributional semantics.
+Introduction
+Various modern Natural Language Processing (NLP) mod-
+els are designed and trained based on the distributional
+semantics hypotheses. Namely, that linguistic items used
+in similar contexts tend to have similar meanings (Harris
+1954). At the same time, Zipf’s law states that given some
+corpus of natural language utterances, the frequency of any
+word is inversely proportional to its rank in the frequency
+table (Zipf 1932). As vocabulary size (or amount of data)
+grows, this rank-frequency distribution provides a ”heavy
+tail” – a signiﬁcant amount of linguistic items whose fre-
+quency is not enough for distributional semantics to be ef-
+fective with them. Most modern NLP methods cut this ”tail”
+out of the discussion by introducing the notion of a ”token”
+that could be shorter than the word and restrict the number
+of tokens in the model’s vocabulary. However, the fact that
+distributional semantics models are trained on the corpora
+that follow Zipf’s law raises a series of interesting questions
+such as:
+• How does a particular tokenization procedure interferes
+with Zipf’s law?
+*This work is an output of a research project implemented as
+part of the Basic Research Program at the National Research Uni-
+versity Higher School of Economics (HSE University). This re-
+search was supported in part through computational resources of
+HPC facilities at HSE University (Kostenetskiy, Chulkevich, and
+Kozyrev 2021).
+• Are there distinct differences between frequent ”head”
+and infrequent ”tail” tokens?
+• could those differences affect the model’s performance
+and be vital for some aspects of NLP tasks that the model
+can solve?
+This paper tries to initiate the discussion of those ques-
+tions by providing insights into how the empirical fact of the
+”heavy tail” of Zipf’s distribution interferes with the meth-
+ods based on the idea of distributional semantics.
+Since its introduction in the ﬁrst half of XX century (Zipf
+1932), Zipf’s law has been extensively studied and applied
+in various ﬁelds: natural languages (Montemurro 2001), ran-
+dom text generation (Ferrer-i Cancho and Sol´e 2002), in-
+formation theory (Harremo¨es and Topsoe 2006), population
+statistics (Reed 2002), internet trafﬁc statistics (Breslau et al.
+1999), infometrics (Egghe 2005), economics (de Wit 2005),
+ecology (Camacho and Sol´e 2001), biology (Gamow and
+Y˘cas 1955), information security (Wang and Wang 2016)
+just to name a few.
+Many researchers studied the signiﬁcance of Zipf’s law
+for various NLP problems. For example, (Yang 2013) sug-
+gests that Zipf’s law facilitates early language acquisition
+and uses Zipf’s law to distinguish human language usage
+from bioacoustics of other species, such as chimps. (Zhang
+2008) discovers that the distribution of lexical tokens in Java
+source code follows the Zipf’s law. (Takahashi and Tanaka-
+Ishii 2017) argue that a signature of efﬁcient representations
+is that frequency distributions follow power laws. (Pimentel
+et al. 2021) demonstrate that natural codes are closer to not
+being optimized (in the Zipﬁan sense) than to being max-
+imally compressed. (Cristelli, Batty, and Pietronero 2012)
+ﬁnd that many natural systems do not show true power law
+behavior because they are incomplete or inconsistent with
+the conditions under which one might expect power laws
+emergence. (Ferrer-i Cancho and Vitevitch 2018) show that
+a single assumption on the joint probability of a word and a
+meaning sufﬁces to infer Zipf’s meaning-frequency law and
+argue that this assumption can be justiﬁed as the outcome of
+a biased random walk in the process of mental exploration.
+Finally, (Nikkarinen et al. 2021) argue that any approach
+that assigns zero probability to any out-of-vocabulary word
+form produces negatively biased probabilities for any out-
+arXiv:2211.11041v1  [cs.CL]  20 Nov 2022
+
+of-vocabulary word, while positively biased probabilities to
+in-corpus words. The authors make a compelling argument
+in favor of properly modeling the unigram distribution and
+claim it should be a central task in NLP.
+In this paper, we study the rank-frequency distribution
+behavior for sets of tokens with different maximum token
+lengths (derived from vocabulary size and tokenization algo-
+rithm) and show that this distribution is well approximated
+with the superposition of two Zipf’s laws for two distinct,
+coherent sets of tokens. We infer that subsets of tokens sam-
+pled from the head and tail of such distributions have dif-
+ferences both in terms of statistics and semantics. Thus we
+introduce the terms ”pragma” and ”idea” to distinguish be-
+tween the two subsets of tokens. We believe that conceptual
+understanding of these two token categories is fundamental
+for assessing the limitations of current models based on the
+so-called distributional hypothesis (Harris 1954).
+Experiments
+Here we present a series of experiments that provides in-
+sights into statistic and semantic properties of various tokens
+provided by the chosen tokenization.
+Zipf’s Law for Different Tokenizations
+We experiment with three different tokenization algorithms:
+Byte Pair Encoding or BPE (Gage 1994), WordPiece (Wu
+et al. 2016), and Unigram (Kudo 2018). We ﬁnd no major
+differences regarding token frequency vs. token rank behav-
+ior. Up to some vocabulary size limit, the rank-frequency
+distribution follows Zipf’s law regardless of the chosen tok-
+enization algorithm.
+Figure 1 shows the rank-frequency distributions of tokens
+for Wikitext-1031. dataset with BPE, WordPiece, and Uni-
+gram tokenization, respectively, with three different vocab-
+ulary sizes. All of them demonstrate Zipf-like behavior. We
+found BPE to be the most illustrative algorithm for this pa-
+per due to the nature of the algorithm. BPE would produce
+longer tokens as vocabulary size increases since BPE keeps
+adding the most frequent pair of existing tokens to the vo-
+cabulary as a new token. This makes it straightforward: a
+bigger vocabulary size leads to a bigger maximum token
+length. From now on, if the tokenization algorithm is not
+explicitly speciﬁed, BPE is used.
+Closer Look at Zipf’s Law
+We run a series of experiments with different vocabulary
+sizes, from a few thousand (which gives tokenization on
+the symbol, N-gram, and word levels) to several million
+(which inevitably adds tokens consisting of several words
+and/or whole phrases to the vocabulary). We found that,
+with smaller vocabulary sizes, the rank-frequency distribu-
+tion tends to follow Zipf’s law even on the level of sub-word
+tokens. As the vocabulary size grows further to include to-
+kens consisting of several words and/or whole phrases in the
+vocabulary, the rank-frequency diagram does not anymore
+1Wikitext-103 dataset was used for all experiments reported in
+the paper. https://huggingface.co/datasets/wikitext
+Figure 1: Rank-Frequency distribution for BPE, WordPiece
+and Unigram tokenization algorithms, vocabulary sizes
+10 000, 100 000, 1 000 000
+
+follow the ”pure” power law but rather resembles the super-
+position of two Zipf’s laws, thus following the ”coherence”
+concept introduced by Matthieu Cristelli, Michael Batty and
+Luciano Pietronero (Cristelli, Batty, and Pietronero 2012).
+Once the vocabulary size reaches some point, there appears
+a threshold near which the rank-frequency diagram experi-
+ences a phase transition. The parameter of Zipf’s approxi-
+mating rank-frequency distribution shifts. We presume that
+such behavior is caused by the fact that, in the case of larger
+vocabularies, we deal with two subsets of tokens, each sub-
+set being coherent in itself. Figure 9 in Appendix represents
+the rank-frequency distribution for vocabulary size 1 mil-
+lion, illustrating the ”bend” of Zipﬁan distribution. This ﬁg-
+ure represents BPE tokenization algorithm, but we observe
+the same behavior for other tokenization algorithms as well.
+For further experimental results, we address the reader to the
+Appendix .
+Semantics and Zipf’s law
+As seen from the experiment results (see diagrams in Ap-
+pendix ), the distribution starts behaving as a superposition
+of two Zipf’s laws at the point where token length starts
+exceeding some threshold. We presume that this thresh-
+old is determined by semantics: the distribution behavior at
+the head part of such diagrams differs from that at the tail
+part. The hypothesis is that the head part mostly consists
+of shorter tokens with possible semantic variations, whereas
+the tail part mostly consists of longer tokens connected to
+one speciﬁc semantic ﬁeld. Figure 10 in Appendix illus-
+trates the token lengths distribution. Both shorter multi-
+meaning and longer single-meaning tokens are coherent and
+demonstrate distribution under Zipf’s law if considered sep-
+arately. This is visible on distribution diagrams with smaller
+vocabulary sizes that, presumably, consist mostly of shorter
+tokens (see example at Figure 5 in Appendix ). Together
+these two subsets do not demonstrate pure Zipﬁan behavior
+anymore. A ”heavy tail” of such distribution is clearly visi-
+ble at Figure 9 in Appendix . Figure 10 in Appendix shows
+that the tail mostly consists of longer tokens which, as shown
+below, tend to have one meaning rather than many.
+To illustrate qualitative differences between these two dis-
+tributions, we carried out an additional experiment with two
+subsets of tokens: one from the head of the one-million-
+tokens vocabulary distribution and another one from the tail.
+As expected, the ”head” subset consisted of shorter tokens,
+primarily words, and the ”tail” subset consisted of longer
+tokens, mainly phrases and parts of sentences. Since there
+are no long tokens neither in the head nor in the middle of
+the distribution (see Figure 10 in Appendix ), and because
+of the nature of the experiment (we were mainly interested
+in the audience’s perception of shorter tokens from the head
+and longer tokens from the tail), we ﬁltered out a few short
+tokens that might occur in the tail, and left the tail part with
+long tokens only. We conducted a poll regarding the shufﬂed
+sequence of tokens from the two subsets among a group of
+professionals in linguistics to ﬁnd out the difference between
+these subsets based on the opinion of people with relevant
+professional backgrounds. We asked the following questions
+regarding every single token X in the set:
+1. Can you reformulate X?
+2. How many meanings does X have depending on context?
+3. Can you place X into context?
+Figure 2 illustrates one of the poll results: shorter tokens
+from head part of distribution are characterized with seman-
+tic ambiguity and more often can have several meanings de-
+pending on context. Longer tokens from tail part of distribu-
+tion tend to have one or two speciﬁc meanings.
+Figure 13 in Appendix illustrates that the shorter, seman-
+tically ambiguous tokens can be easily placed into different
+contexts, while longer, single-meaning tokens represent con-
+text themselves: attempt to place them in context results in
+changing a few shorter tokens they consist of, leaving the
+rest unchanged. The difference is clearly visible by the nor-
+malized Levenstein distance between the original token and
+the token in context. It is also worth mentioning that the nor-
+malized Levenstein distance distribution in the left part of
+the diagram visually resembles Zipf’s law as well – this may
+be a topic for a closer look and more detailed study with a
+much bigger audience.
+The results were clustered in accordance with the subset
+each token belonged to and show that based on the opinion
+of people with professional linguistic backgrounds:
+• the ”head” tokens can be easily replaced with synonyms,
+homonyms, or phrases with synonymous or homony-
+mous meaning, the full content of the token is changed
+in the course of restatement, along with (possibly) mean-
+ing;
+• the ”tail” tokens are difﬁcult to reformulate, mainly
+through changing one or more shorter tokens they con-
+sist of but leaving the rest unchanged. Regardless of the
+restatement, the whole token’s meaning does not change;
+• ”head” tokens often have several meanings while ”tail”
+tokens mostly have one or two meanings;
+• ”head” tokens can be easily placed into context and may
+have different meanings depending on the context;
+• placing the ”tail” token into context is not that easy and is
+done by placing a few shorter tokens into the context of
+the longer token rather than vice versa, while the whole
+long token’s meaning remains unchanged.
+These results illustrate that ”head” and ”tail” tokens differ
+both in terms of semantics and in terms of statistics. ”Head”
+tokens have semantic ambiguity, can be easily placed in dif-
+ferent contexts with different meanings. ”Tail” tokens have
+a one-to-one correspondence with the speciﬁc semantic con-
+cept. They are not easy to place in a new context other than
+the context they deﬁne themselves. The tail part of rank-
+frequency distribution, mostly consisting of such tokens,
+demonstrates behavior inherent to the rank-frequency dis-
+tribution of distinct, coherent sets of tokens. Both ”head”
+and ”tail” subsets are coherent in terms of (Cristelli, Batty,
+and Pietronero 2012), and the distribution of each of them
+seems to follow Zipf’s law. In contrast, the distribution of
+their union looks more like a superposition of two Zipf’s
+laws associated with two different coherent sets of tokens.
+
+Figure 2: Poll results: token length vs. average number of
+meanings (heatmap) listed by a linguist
+Pragma and Idea
+We suggest to introduce the following term that characterize
+different types of tokens:
+Atom – the smallest element of a discrete sequence that
+cannot be divided further into smaller parts. In written lan-
+guage, the single symbols are considered atoms. The initial
+set of atoms is believed to be an exhaustive list limited in
+size.
+Pragma – a part of a discrete sequence that consists of
+atoms and represents an integral part of an idea. Pragma has
+semantic ambiguity and may have different meanings de-
+pending on context. In written language, pragmas are repre-
+sented by symbol n-grams, words, and word n-grams.
+Idea – a part of a discrete sequence that consists of prag-
+mas and has a one-to-one correspondence to some speciﬁc
+concept (a semantic concept in the case of language). In
+written language, ideas can be represented by semantically
+distinct sentences, set phrases, and colloquialisms having
+speciﬁc meanings.
+We do not mention atoms in this paper, but we introduce
+them here for integrity. We believe such an atom-pragma-
+idea granularity structure helps to understand and describe
+some concepts related to both statistical behavior and se-
+mantics of speciﬁc sets of tokens. We also believe that such
+a three-layer granularity structure may ﬁnd its application in
+discrete sequence processing studies related to many ﬁelds
+other than natural language: chemistry, biology, music, etc.
+Discussion
+Following the experiment results and ﬁndings of the exper-
+iments, we consider some topics as subjects for further in-
+vestigation and discussion.
+Language models tend to use vocabulary sizes smaller
+than the ones we used in our experiments. Therefore, they
+represent ideas as sequences of pragmas rather than forming
+a distinct, coherent subset of tokens out of ideas. This makes
+it difﬁcult to register the ”phase shift” where the longer se-
+quence of pragmas becomes an idea: it starts to demonstrate
+one-to-one correspondence to speciﬁc semantic concept.
+We believe this might be one of the reasons why language
+models show poor performance when dealing with longer
+sequences, in contrast to humans who do not have such prob-
+lems. We suggest addressing this phenomenon as Pragmatic
+Constraint — the capability of statistical learning to oper-
+ate within pragmatic tokenization that does not leverage the
+reduction of semantic ambiguity characteristic for the idea-
+based tokens.
+Conclusion
+This paper studies the statistical and semantic properties of
+tokens. Both statistical and semantic differences were found
+for two distinct subsets of tokens that we called ”pragma”
+and ”idea”. Pragmas have semantic ambiguity, while ideas
+have a one-to-one correspondence to the speciﬁc semantic
+concept. Statistically, the set containing both of these sub-
+sets does not demonstrate pure Zipﬁan behavior but rather
+behaves like a superposition of two Zipf’s laws. Results of a
+poll conducted among a small group of linguists are in line
+with these ﬁndings. This may impose limitations on machine
+learning methods and techniques based on statistical learn-
+ing and assumptions about the Zipﬁan nature of sets of to-
+kens. Such limitations and their impacts are subject to fur-
+ther study.
+Limitations
+Wikitext-103 dataset was used for this research. We believe
+the results are reproducible with other datasets in languages
+other than English, but this has not been proved yet.
+For results to be reproducible, the dataset shall be big
+enough to have at least a million tokens in vocabulary.
+The poll was performed among a small group of ﬁve pro-
+fessionals since the primary goal was not to gather statistics
+but rather to get the opinions of people with strong profes-
+sional background in linguistics. For statistically signiﬁcant
+results, a broader audience is required.
+GPU is preferable to achieve results within a reasonable
+time.
+References
+Breslau, L.; Cao, P.; Fan, L.; Phillips, G.; and Shenker, S.
+1999.
+Web caching and Zipf-like distributions: evidence
+and implications.
+IEEE INFOCOM ’99. Conference on
+Computer Communications. Proceedings. Eighteenth An-
+nual Joint Conference of the IEEE Computer and Communi-
+cations Societies. The Future is Now (Cat. No.99CH36320),
+1: 126–134.
+Camacho, J.; and Sol´e, R. V. 2001. Scaling in ecological
+size spectra. EPL, 55: 774–780.
+Cristelli, M.; Batty, M.; and Pietronero, L. 2012. There is
+More than a Power Law in Zipf. Scientiﬁc reports, 2: 812.
+de Wit, G. 2005. Zipf’s Law in Economics. Scales research
+reports.
+
+Egghe, L. 2005. The exact place of Zipf’s and Pareto’s law
+amongst the classical informetric laws. Scientometrics, 20:
+93–106.
+Ferrer-i Cancho, R.; and Sol´e, R. 2002. Zipf’s Law and Ran-
+dom Texts. Adv. Complex Syst., 5: 1–6.
+Ferrer-i Cancho, R.; and Vitevitch, M. S. 2018. The origins
+of Zipf’s meaning-frequency law. Journal of the Associa-
+tion for Information Science and Technology, 69(11): 1369–
+1379.
+Gage, P. 1994. A New Algorithm for Data Compression. C
+Users J., 12(2): 23–38.
+Gamow, G.; and Y˘cas, M. 1955. Statistical Correlation of
+Protein and Ribonucleic Acid Composition. In Proceedings
+of the National Academy of Sciences of the United States of
+America, volume 41, issue 12, 1011–1019.
+Harremo¨es, P.; and Topsoe, F. 2006. Zipf’s Law, Hyperbolic
+Distributions and Entropy Loss. In Electronic Notes in Dis-
+crete Mathematics, volume 21, 788–792. ISBN 978-3-540-
+46244-6.
+Harris, Z. 1954. Distributional Hypothesis. Word, 10(23):
+146–162.
+Kostenetskiy, P.; Chulkevich, R.; and Kozyrev, V. 2021.
+HPC Resources of the Higher School of Economics. In Jour-
+nal of Physics: Conference Series, volume 1740, 012050.
+IOP Publishing.
+Kudo, T. 2018. Subword Regularization: Improving Neural
+Network Translation Models with Multiple Subword Candi-
+dates. CoRR, abs/1804.10959.
+Montemurro, M. 2001. Beyond the Zipf–Mandelbrot law
+in quantitative linguistics. Physica A: Statistical Mechanics
+and its Applications, 300: 567–578.
+Nikkarinen, I.; Pimentel, T.; Blasi, D.; and Cotterell, R.
+2021. Modeling the Unigram Distribution. In Findings of the
+Association for Computational Linguistics: ACL-IJCNLP
+2021, 3721–3729.
+Pimentel, T.; Nikkarinen, I.; Mahowald, K.; Cotterell, R.;
+and Blasi, D. 2021. How (Non-) Optimal is the Lexicon? In
+Proceedings of the 2021 Conference of the North American
+Chapter of the Association for Computational Linguistics:
+Human Language Technologies, 4426–4438.
+Reed, W. J. 2002. On the Rank-Size Distribution for Human
+Settlements. Environmental Economics.
+Takahashi, S.; and Tanaka-Ishii, K. 2017. Do neural nets
+learn statistical laws behind natural language?
+PloS one,
+12(12): e0189326.
+Wang, D.; and Wang, P. 2016. On the Implications of Zipf’s
+Law in Passwords. In ESORICS 2016, volume 9878. ISBN
+978-3-319-45743-7.
+Wu, Y.; Schuster, M.; Chen, Z.; Le, Q. V.; Norouzi, M.;
+Macherey, W.; Krikun, M.; Cao, Y.; Gao, Q.; Macherey, K.;
+et al. 2016.
+Google’s neural machine translation system:
+Bridging the gap between human and machine translation.
+arXiv preprint arXiv:1609.08144.
+Yang, C. 2013. Who’s afraid of George Kingsley Zipf? Or:
+Do children and chimps have language? Signiﬁcance, 10(6):
+29–34.
+Zhang, H. 2008. Exploring regularity in source code: Soft-
+ware science and Zipf’s law. In 2008 15th Working Confer-
+ence on Reverse Engineering, 101–110. IEEE.
+Zipf, G. K. 1932. Selected Studies of the Principle of Rel-
+ative Frequency in Language. Cambridge, Massachusetts:
+Harvard University Press.
+
+Appendix
+Below are ﬁgures representing experiment results referred to
+in the article.
+Figures 3–4 illustrate Zipf’s law behavior for different to-
+kenization algorithms.
+Figure 3: Rank-Frequency distribution: WordPiece tokeniza-
+tion, vocabulary size 30 000 (rare tokens excluded)
+Figure 4: Rank-Frequency distribution: BPE tokenization,
+vocabulary size 30 000 (rare tokens excluded)
+Figures 5–8 illustrate Zipf’s law behavior for different vo-
+cabulary sizes and, hence, different maximum token lengths.
+Figure 5: Rank-Frequency distribution: vocabulary size
+5 000
+Figure 6: Rank-Frequency distribution: vocabulary size
+10 000
+
+Figure 7: Rank-Frequency distribution: vocabulary size
+30 000
+Figure 8: Rank-Frequency distribution: vocabulary size
+100 000
+Figures 9–10 represents token lengths distribution for vo-
+cabulary size 1 000 000.
+Figure 9: Rank-Frequency distribution and token lengths
+distribution: BPE tokenization algorithm, vocabulary size
+1 000 000
+Figure 10: Token Lengths frequency: vocabulary size 1 mil-
+lion, logarithmic scale
+Figures 11–13 illustrate poll results: average Levenstein
+distance between original token and token after restate-
+ment for different token lengths, percentage of audience that
+could place the token in context for different token lengths,
+and normalized Levenstein distance between original token
+placed in context for different token lengths.
+
+Figure 11: Poll results: token length vs. Levenstein distance
+between original token and token after restatement
+Figure 12: Poll results: token length vs. percentage of token
+placed in context
+Figure 13: Poll results: token length vs. normalized Leven-
+stein distance between original token and token placed in
+context. ”Head” tokens can be placed in various contexts
+that differ signiﬁcantly. ”Tail” tokens tend to be embedded
+in the similar contexts that are comparable with the size of
+the token itself.

@@ -1,0 +1,10 @@
+{
+  "fig1": {
+    "title": "Order-5 tokenizer difference by subset",
+    "caption": "Each point shows d (Spearman rho under BPE minus Spearman rho under unigram) at order 5 for one combination of vocabulary size (8k, 16k) and frequency subset (all types, count at least 2, below median, above median). Bars extend by the half-width of the 95% paired bootstrap interval in each direction, with asymmetry below 0.0002 in every row. The dashed line marks zero, the 0.02 threshold is not drawn, and exact intervals appear in Table 1."
+  },
+  "fig2": {
+    "title": "Piece-count R squared by tokenizer",
+    "caption": "Each point shows R squared of ln(count) on piece count for one tokenizer at one vocabulary size, with the length-only baseline included. Bars extend by the half-width of the 95% bootstrap interval in each direction. The dashed line marks zero, and exact intervals appear in Table 8."
+  }
+}

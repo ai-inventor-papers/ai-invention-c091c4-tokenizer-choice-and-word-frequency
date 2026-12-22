@@ -1,0 +1,1549 @@
+Tokenization Is More Than Compression
+Craig W. Schmidt†
+Varshini Reddy†
+Haoran Zhang†,‡
+Alec Alameddine†
+Omri Uzan§
+Yuval Pinter§
+Chris Tanner†,¶
+†Kensho Technologies
+‡Harvard Univ
+§Ben-Gurion University
+¶MIT
+Cambridge, MA
+Cambridge, MA
+Beer Sheva, Israel
+Cambridge, MA
+{craig.schmidt,varshini.reddy,alec.alameddine,chris.tanner}@kensho.com
+haoran_zhang@g.harvard.edu
+{omriuz@post,uvp@cs}.bgu.ac.il
+Abstract
+Tokenization is a foundational step in natural
+language processing (NLP) tasks, bridging raw
+text and language models. Existing tokeniza-
+tion approaches like Byte-Pair Encoding (BPE)
+originate from the field of data compression,
+and it has been suggested that the effectiveness
+of BPE stems from its ability to condense text
+into a relatively small number of tokens. We
+test the hypothesis that fewer tokens lead to
+better downstream performance by introducing
+PathPiece, a new tokenizer that segments a doc-
+ument’s text into the minimum number of to-
+kens for a given vocabulary. Through extensive
+experimentation we find this hypothesis not to
+be the case, casting doubt on the understanding
+of the reasons for effective tokenization. To ex-
+amine which other factors play a role, we eval-
+uate design decisions across all three phases
+of tokenization: pre-tokenization, vocabulary
+construction, and segmentation, offering new
+insights into the design of effective tokenizers.
+Specifically, we illustrate the importance of pre-
+tokenization and the benefits of using BPE to
+initialize vocabulary construction. We train
+64 language models with varying tokenization,
+ranging in size from 350M to 2.4B parameters,
+all of which are made publicly available.
+1
+Introduction
+Tokenization is an essential step in NLP that trans-
+lates human-readable text into a sequence of dis-
+tinct tokens that can be subsequently used by statis-
+tical models (Grefenstette, 1999). Recently, a grow-
+ing number of studies have researched the effects
+of tokenization, both in an intrinsic manner and as
+it affects downstream model performance (Singh
+et al., 2019; Bostrom and Durrett, 2020; Hofmann
+et al., 2021, 2022; Limisiewicz et al., 2023; Zouhar
+et al., 2023b). To rigorously inspect the impact
+of tokenization, we consider tokenization as three
+distinct, sequential stages:
+1. Pre-tokenization: an optional set of initial
+rules that restricts or enforces the creation
+of certain tokens (e.g., splitting a corpus on
+whitespace, thus preventing any tokens from
+containing whitespace).
+2. Vocabulary Construction: the core algo-
+rithm that, given a text corpus C and desired
+vocabulary size m, constructs a vocabulary
+of tokens tk ∈V, such that |V| = m, while
+adhering to the pre-tokenization rules.
+3. Segmentation: given a vocabulary V and
+a document d, segmentation determines
+how to split d into a series of Kd tokens
+t1, . . . , tk, . . . , tKd, with all tk ∈V, such that
+the concatenation of the tokens strictly equals
+d. Given a corpus of documents C, we will de-
+fine the corpus token count (CTC) as the total
+number of tokens used in each segmentation,
+CTC(C) = P
+d∈C Kd.
+As an example, segmentation might decide
+to split the text intractable into “int
+ract able”, “in trac table”, “in
+tractable”, or “int r act able”.
+We will refer to this step as segmentation, al-
+though in other works it is also called “infer-
+ence” or even “tokenization”.
+The widely used Byte-Pair Encoding (BPE) tok-
+enizer (Sennrich et al., 2016) originated in the field
+of data compression (Gage, 1994). Gallé (2019)
+argues that it is effective because it compresses
+text to a short sequence of tokens. Goldman et al.
+(2024) varied the number of documents in the tok-
+enizer training data for BPE, and found a correla-
+tion between CTC and downstream performance.
+To investigate the hypothesis that having fewer to-
+kens necessarily leads to better downstream perfor-
+mance, we design a novel tokenizer, PATHPIECE,
+that, for a given document d and vocabulary V,
+finds a segmentation with the minimum possible
+arXiv:2402.18376v2  [cs.CL]  7 Oct 2024
+
+Kd. The PATHPIECE vocabulary construction rou-
+tine is a top-down procedure that heuristically min-
+imizes CTC on a training corpus. PATHPIECE is
+ideal for studying the effect of CTC on downstream
+performance, as we can vary decisions at each tok-
+enization stage.
+We extend these experiments to the most com-
+monly used tokenizers, focusing on how down-
+stream task performance is impacted by the ma-
+jor stages of tokenization and vocabulary sizes.
+Toward this aim, we conducted experiments by
+training 64 language models (LMs): 54 LMs with
+350M parameters; 6 LMs with 1.3B parameters;
+and 4 LMs with 2.4B parameters. We provide
+open-source, public access to PATHPIECE,1 and
+our trained vocabularies and LMs.2
+2
+Preliminaries
+Ali et al. (2024) and Goldman et al. (2024) ex-
+amined the effect of tokenization on downstream
+performance of LLM tasks, reaching opposite con-
+clusions on the importance of CTC. Zouhar et al.
+(2023a) also find that low token count alone does
+not necessarily improve performance. Mielke et al.
+(2021) give a survey of subword tokenization.
+2.1
+Pre-tokenization Methods
+Pre-tokenization is a process of breaking text into
+chunks, which are then tokenized independently. A
+token is not allowed to cross these pre-tokenization
+boundaries. BPE, WordPiece, and Unigram all re-
+quire new chunks to begin whenever a space is
+encountered. If a space appears in a chunk, it
+must be the first character; hence, we will call
+this “FirstSpace”. Thus “ New” is allowed but
+“New York” is not. Gow-Smith et al. (2022) ex-
+amine treating spaces as individual tokens, which
+we will call “Space” pre-tokenization, while Jacobs
+and Pinter (2022) suggest marking spaces at the
+end of tokens, and Gow-Smith et al. (2024) pro-
+pose dispensing them altogether in some settings.
+Llama (Touvron et al., 2023) popularized the idea
+of having each digit always be an individual token,
+which we call “Digit” pre-tokenization.
+2.2
+Vocabulary Construction
+We focus on byte-level, lossless subword tok-
+enization. Subword tokenization algorithms split
+1https://github.com/
+kensho-technologies/pathpiece
+2https://github.com/
+kensho-technologies/timtc_vocabs_models
+text into word and subword units based on their
+frequency and co-occurrence patterns from their
+“training” data, effectively capturing morphologi-
+cal and semantic nuances in the tokenization pro-
+cess (Mikolov et al., 2011).
+We analyze BPE, WordPiece, and Unigram as
+baseline subword tokenizers, using the implemen-
+tations from HuggingFace3 with ByteLevel pre-
+tokenization enabled. We additionally study SaGe,
+a context-sensitive subword tokenizer, using ver-
+sion 2.0.4
+Byte-Pair Encoding
+Sennrich et al. (2016) in-
+troduced Byte-Pair Encoding (BPE), a bottom-up
+method where the vocabulary construction starts
+with single bytes as tokens. It then merges the most
+commonly occurring pair of adjacent tokens in a
+training corpus into a single new token in the vocab-
+ulary. This process repeats until the desired vocab-
+ulary size is reached. Issues with BPE and analyses
+of its properties are discussed in Bostrom and Dur-
+rett (2020); Klein and Tsarfaty (2020); Gutierrez-
+Vasques et al. (2021); Yehezkel and Pinter (2023);
+Saleva and Lignos (2023); Liang et al. (2023); Lian
+et al. (2024); Chizhov et al. (2024); Bauwens and
+Delobelle (2024). Zouhar et al. (2023b) build an
+“exact” algorithm which optimizes compression for
+BPE-constructed vocabularies.
+WordPiece
+WordPiece is similar to BPE, ex-
+cept that it uses Pointwise Mutual Information
+(PMI) (Bouma, 2009) as the criteria to identify
+candidates to merge, rather than a count (Wu et al.,
+2016; Schuster and Nakajima, 2012). PMI prior-
+itizes merging pairs that occur together more fre-
+quently than expected, relative to the individual
+token frequencies.
+Unigram Language Model
+Unigram works in
+a top-down manner, starting from a large initial
+vocabulary and progressively pruning groups of to-
+kens that induce the minimum likelihood decrease
+of the corpus (Kudo, 2018). This selects tokens to
+maximize the likelihood of the corpus, according
+to a simple unigram language model.
+SaGe
+Yehezkel and Pinter (2023) proposed SaGe,
+a subword tokenization algorithm incorporating
+contextual information into an ablation loss via a
+skipgram objective. SaGe also operates top-down,
+pruning from an initial vocabulary to a desired size.
+3https://github.com/huggingface/
+tokenizers
+4https://github.com/MeLeLBGU/SaGe
+
+2.3
+Segmentation Methods
+Given a tokenizer and a vocabulary of tokens, seg-
+mentation converts text into a series of tokens. We
+included all 256 single-byte tokens in the vocabu-
+lary of all our experiments, ensuring any text can
+be segmented without out-of-vocabulary issues.
+Certain segmentation methods are tightly cou-
+pled to the vocabulary construction step, such as
+merge rules for BPE or the maximum likelihood ap-
+proach for Unigram. Others, such as the WordPiece
+approach of greedily taking the longest prefix token
+in the vocabulary at each point, can be applied to
+any vocabulary; indeed, there is no guarantee that
+a vocabulary will perform best downstream with
+the segmentation method used to train it (Uzan
+et al., 2024). Additional segmentation schemes
+include Dynamic Programming BPE (He et al.,
+2020), BPE-Dropout (Provilkov et al., 2020), and
+FLOTA (Hofmann et al., 2022).
+3
+PATHPIECE
+Several efforts over the last few years (Gallé, 2019;
+Zouhar et al., 2023a, inter alia) have suggested that
+the empirical advantage of BPE as a tokenizer in
+many NLP applications, despite its unawareness
+of language structure, can be traced to its superior
+compression abilities, providing models with over-
+all shorter sequences during learning and inference.
+Inspired by this claim we introduce PATHPIECE,
+a lossless subword tokenizer that, given a vocabu-
+lary V and document d, produces a segmentation
+minimizing the total number of tokens needed to
+split d. We additionally provide a vocabulary con-
+struction procedure that, using this segmentation,
+attempts to find a V minimizing the corpus token
+count (CTC).5 PATHPIECE provides an ideal test-
+ing laboratory for the compression hypothesis by
+virtue of its maximally efficient segmentation.
+3.1
+Segmentation
+PATHPIECE requires that all single-byte tokens are
+included in vocabulary V to run correctly. PATH-
+PIECE works by finding a shortest path through
+a directed acyclic graph (DAG), where each byte
+i of training data forms a node in the graph, and
+two nodes j and i contain a directed edge if the
+byte segment [j, i] is a token in V. We describe
+PATHPIECE segmentation in Algorithm 1, where
+L is a limit on the maximum width of a token in
+bytes, which we set to 16. It has a complexity of
+5An extended description is given in Appendix A.
+O(nL), which follows directly from the two nested
+for-loops. For each byte i in d, it computes the
+shortest path length pl[i] in tokens up to and includ-
+ing byte i, and the width wid[i] of a token with that
+shortest path length. In choosing wid[i], ties be-
+tween multiple tokens with the same shortest path
+length pl[i] can be broken randomly, or the one
+with the longest wid[i] can be chosen, as shown
+here.6 Then, a backward pass constructs the short-
+est possible segmentation from the wid[i] values
+computed in the forward pass.
+Algorithm 1 PATHPIECE segmentation.
+1: procedure PATHPIECE(d, V, L)
+2:
+n ←len(d)
+▷document length
+3:
+pl[1 : n] ←∞
+▷shortest path length
+4:
+wid[1 : n] ←0
+▷shortest path tok width
+5:
+for e ←1, n do
+▷token end
+6:
+for w ←1, L do
+▷token width
+7:
+s ←e −w + 1
+▷token start
+8:
+if s ≥1 then
+▷s in range
+9:
+if d[s : e] ∈V then
+10:
+if s = 1 then
+▷1 tok path
+11:
+pl[e] ←1
+12:
+wid[e] ←w
+13:
+else
+14:
+nl ←pl[s −1] + 1
+15:
+if nl ≤pl[e] then
+16:
+pl[e] ←nl
+17:
+wid[e] ←w
+18:
+T ←[ ]
+▷output token list
+19:
+e ←n
+▷start at end of d
+20:
+while e ≥1 do
+21:
+s ←e −wid[e] + 1
+▷token start
+22:
+T. append(d[s : e])
+▷append token
+23:
+e ←e −wid[e]
+▷back up a token
+24:
+return reversed(T)
+▷reverse order
+3.2
+Vocabulary Construction
+PATHPIECE’s vocabulary is built in a top-down
+manner, attempting to minimize the corpus token
+count (CTC), by starting from a large initial vocab-
+ulary V0 and iteratively omitting batches of tokens.
+The V0 may be initialized from the most frequently
+occurring byte n-grams in the corpus, or from a
+large vocabulary trained by BPE or Unigram. We
+enforce that all single-byte tokens remain in the vo-
+cabulary and that all tokens are L bytes or shorter.
+For a PATHPIECE segmentation t1, . . . , tKd of a
+document d in the training corpus C, we would like
+to know the increase in the overall length of the
+segmentation Kd after omitting each token t from
+our vocabulary and then recomputing the segmen-
+6Random tie-breaking, which can be viewed as a form of
+subword regularization, is presented in Appendix A. Some
+motivation for selecting the longest token is due to the success
+of FLOTA (Hofmann et al., 2022).
+
+tation. Tokens with a low overall increase are good
+candidates to remove from the vocabulary.
+To avoid the very expensive O(nL|V|) computa-
+tion of each segmentation from scratch, we make a
+simplifying assumption that allows us to compute
+these increases more efficiently: we omit a specific
+token tk, for k ∈[1, . . . , Kd] in the segmentation
+of a particular document d, and compute the min-
+imum increase MIkd ≥0 in the total tokens Kd
+from not having that token tk in the segmentation
+of d. We then aggregate these token count increases
+MIkd for each token t ∈V. We can compute the
+MIkd without actually re-segmenting any docu-
+ments, by reusing the shortest path information
+computed by Algorithm 1 during segmentation.
+Any segmentation not containing tk must either
+contain a token boundary somewhere inside of tk
+breaking it in two, or it must contain a token that
+entirely contains tk as a superset. We enumerate
+all occurrences for these two cases, and we find the
+minimum increase MIkd among them. Let tk start
+at index s and end at index e, inclusive. Path length
+pl[j] represents the number of tokens required for
+the shortest path up to and including byte j. We
+also run Algorithm 1 backwards on d, computing
+a similar vector of backwards path lengths bpl[j],
+representing the number of tokens on a path from
+the end of the data up to and including byte j. The
+minimum length of a segmentation with a token
+boundary after byte j is thus:
+Kb
+j = pl[j] + bpl[j + 1].
+(1)
+We have added an extra constraint on the shortest
+path, that there is a break at j, so clearly Kb
+j ≥Kd.
+The minimum increase for the case of having a
+token boundary within tk is thus:
+MIb
+kd =
+min
+j=s,...,e−1
+Kb
+j −Kd.
+(2)
+The minimum increase from omitting tk could
+also be from a segmentation containing a strict
+superset of tk. Let this superset token be t′
+k, with
+start s′ and end e′ inclusive. To be a strict superset
+entirely containing tk, then either s′ < s and e′ ≥
+e, or s′ ≤s and e′ > e, subject to the constraint
+that the width w′ = e′ −s′ + 1 ≤L. In this case,
+the minimum length when using the superset token
+t′
+k would be:
+Ks
+t′
+k
+= pl[s′ −1] + bpl[e′ + 1] + 1,
+(3)
+which is the path length to get to the byte before
+t′
+k, plus the path length from the end of the data
+backwards to the byte after t′
+k, plus 1 for the token
+t′
+k itself.
+We retain a list of the widths of the tokens end-
+ing at each byte.7 The set of superset tokens S
+can be found by examining the potential e′, and
+then seeing if the tokens ending at e′ form a strict
+superset. Similar to the previous case, we can com-
+pute the minimum increase from replacing tk with
+a superset token by taking the minimum increase
+over the superset tokens S:
+MIs
+kd = min
+t′
+k∈S
+Ks
+t′
+k
+−Kd.
+(4)
+We then aggregate over the documents to get the
+overall increase for each t ∈V:
+MIt =
+X
+d∈C
+Kd
+X
+k=1|tk=t
+min(MIb
+kd, MIs
+kd).
+(5)
+One iteration of this vocabulary construction pro-
+cedure will have complexity O(nL2).7
+3.3
+Connecting PATHPIECE and Unigram
+We note a connection between PATHPIECE and
+Unigram. In Unigram, the probability of a segmen-
+tation t1, . . . , tKd is the product of the unigram
+token probabilities p(tk):
+P(t1, . . . , tKd) =
+Kd
+Y
+k=1
+p(tk).
+(6)
+Taking the negative log of this product converts
+the objective from maximizing the likelihood to
+minimizing the sum of −log(p(tk)) terms. While
+Unigram is solved by the Viterbi (1967) algorithm,
+it can also be solved by a weighted version of PATH-
+PIECE with weights of −log(p(tk)). Conversely,
+a solution minimizing the number of tokens can be
+found in Unigram by taking all p(tk) := 1/|V|.
+4
+Experiments
+We used the Pile corpus (Gao et al., 2020; Bider-
+man et al., 2022) for language model pre-training,
+which contains 825GB of English text data from 22
+high-quality datasets. We constructed the tokenizer
+vocabularies over the MiniPile dataset (Kaddour,
+2023), a 6GB subset of the Pile. We use the Mo-
+saicML Pretrained Transformers (MPT) decoder-
+only language model architecture.8 Appendix B
+gives the full set of model parameters, and Ap-
+pendix D discusses model convergence.
+7See the expanded explanation in Appendix A for details.
+8https://github.com/mosaicml/
+llm-foundry
+
+4.1
+Downstream Evaluation Tasks
+To evaluate and analyze the performance of
+our tokenization process, we select 10 bench-
+marks from lm-evaluation-harness (Gao
+et al., 2023).9
+These are all multiple-choice
+tasks with 2, 4, or 5 options, and were run
+with 5-shot prompting. We use arc_easy (Clark
+et al., 2018),
+copa (Brassard et al., 2022),
+hendrycksTests-marketing (Hendrycks et al., 2021),
+hendrycksTests-sociology (Hendrycks et al., 2021),
+mathqa (Amini et al., 2019), piqa (Bisk et al.,
+2019), qa4mre_2013 (Peñas et al., 2013), race (Lai
+et al., 2017), sciq (Welbl et al., 2017), and
+wsc273 (Levesque et al., 2012). Appendix C gives
+a full description of these tasks.
+4.2
+Tokenization Stage Variants
+We conduct the 18 experimental variants listed in
+Table 1, each repeated at the vocabulary sizes of
+32,768, 40,960, and 49,152.10 For baseline vo-
+cabulary creation methods, we used BPE, Uni-
+gram, WordPiece, and SaGe. We also consider
+two variants of PATHPIECE where ties in the short-
+est path are broken either by the longest token
+(PATHPIECEL), or randomly (PATHPIECER). For
+the vocabulary initialization required by PATH-
+PIECE and SaGe, we experimented with the most
+common n-grams, as well as with a large initial
+vocabulary trained with BPE or Unigram.
+We
+also varied the pre-tokenization schemes for PATH-
+PIECE and SaGe, using either no pre-tokenization
+or combinations of “FirstSpace”, “Space”, and
+“Digit” described in §2.1. Tokenizers usually use
+the same segmentation approach used in vocabulary
+construction. PATHPIECEL’s shortest path segmen-
+tation can be used with any vocabulary, so we apply
+it to vocabularies trained by BPE and Unigram. We
+also apply a Greedy left-to-right longest-token seg-
+mentation approach to these vocabularies.
+9https://github.com/EleutherAI/
+lm-evaluation-harness
+10These sizes were selected because vocabularies in the 30k
+to 50k range are the most common amongst language models
+within the HuggingFace Transformers library, https://
+huggingface.co/docs/transformers/. Ali et al.
+(2024) recently examined the effect of vocabulary sizes and
+found 33k and 50k sizes performed better on English language
+tasks than larger sizes.
+5
+Results
+Table 1 reports the downstream performance across
+all our experimental settings.11 A random baseline
+for these 10 tasks yields 32%. The OVERALL AVG
+column indicates the average results over the three
+vocabulary sizes. The RANK column refers to the
+rank of each variant with respect to the OVERALL
+AVG column (Rank 1 is best), which we will some-
+times use as a succinct way to refer to a variant.
+5.1
+Vocabulary Size
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10 11 12 13 14 15 16 17 18
+Rank
+0.40
+0.42
+0.44
+0.46
+0.48
+0.50
+0.52
+Average Accuracy
+Overall Avg
+32,768 Avg
+40,960 Avg
+49,152 Avg
+Figure 1: Effect of vocabulary size on downstream per-
+formance. For each tokenizer variant, we show the
+overall average, along with the three averages by vocab-
+ulary size, labeled according to the ranks in Table 1.
+Figure 1 gives the overall average, along with the
+individual averages, for each of the three vocabu-
+lary sizes for each variant, labeled according to the
+rank from Table 1. We observe that there is a high
+correlation between downstream performance at
+different vocabulary sizes. The pairwise R2 values
+for the accuracy of the 32,768 and 40,960 runs was
+0.750; between 40,960 and 49,152 it was 0.801;
+and between 32,768 and 49,152 it was 0.834. This
+corroborates the effect shown graphically in Fig-
+ure 1 that vocabulary size is not a crucial decision
+over this range of sizes. Given this high degree of
+correlation, we focus our analysis on the overall
+average accuracy. This averaging removes some of
+the variance amongst individual language model
+runs. Thus, unless specified otherwise, our analy-
+ses present performance averaged over vocabulary
+sizes.
+11The same table sorted by rank is in Table 10 of Ap-
+pendix G. The comprehensive results for the ten downstream
+tasks, for each of the 350M parameter models, are given in
+Appendix G.
+
+Rank
+Vocab Constr
+Init Voc
+Pre-tok
+Segment
+Overall
+32,768
+40,960
+49,152
+1
+PathPieceL
+BPE
+FirstSpace
+PathPieceL
+49.4
+49.3
+49.4
+49.4
+9
+Unigram
+FirstSpace
+48.0
+47.0
+48.5
+48.4
+15
+n-gram
+FirstSpDigit
+44.8
+44.6
+44.9
+45.0
+16
+n-gram
+FirstSpace
+44.7
+44.8
+45.5
+43.9
+2
+Unigram
+FirstSpace
+Likelihood
+49.0
+49.2
+49.1
+48.8
+7
+Greedy
+48.3
+47.9
+48.5
+48.6
+17
+PathPieceL
+43.6
+43.6
+43.1
+44.0
+3
+BPE
+FirstSpace
+Merge
+49.0
+49.0
+50.0
+48.1
+4
+Greedy
+49.0
+48.3
+49.1
+49.5
+13
+PathPieceL
+46.5
+45.6
+46.7
+47.2
+5
+WordPiece
+FirstSpace
+Greedy
+48.8
+48.5
+49.1
+48.8
+6
+SaGe
+BPE
+FirstSpace
+Greedy
+48.6
+48.0
+49.2
+48.8
+8
+n-gram
+FirstSpace
+48.0
+47.5
+48.5
+48.0
+10
+Unigram
+FirstSpace
+47.7
+48.4
+46.9
+47.8
+11
+n-gram
+FirstSpDigit
+47.5
+48.4
+46.9
+47.2
+12
+PathPieceR
+n-gram
+SpaceDigit
+PathPieceR
+46.7
+47.5
+45.4
+47.3
+14
+FirstSpDigit
+45.5
+45.3
+45.8
+45.5
+18
+None
+43.2
+43.5
+44.0
+42.2
+Random
+32.0
+32.0
+32.0
+32.0
+Table 1: Summary of 350M parameter model downstream accuracy (%) across 10 tasks. The “Overall” column
+averages across the three vocabulary sizes. The “Rank” column refers to the Overall column, best to worst.
+5.2
+Overall performance
+To determine which of the differences in the overall
+average accuracy in Table 1 are statistically signifi-
+cant, we conduct a one-sided Wilcoxon signed-rank
+test (Wilcoxon, 1945) on the paired differences of
+the 30 accuracy scores (three vocabulary sizes over
+ten tasks), for each pair of variants. All p-values
+reported in this paper use this test.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10 11 12 13 14 15 16 17 18
+Tokenizer Rank
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+p-value vs. Lower Ranked Tokenizers
+0.00
+0.01
+0.02
+0.03
+0.04
+0.05
+0.10
+0.20
+0.30
+0.40
+0.50
+0.60
+0.70
+0.80
+0.90
+1.00
+p-value
+Figure 2: Pairwise p-values for 350M model results.
+Boxes outlined in black represent p > 0.05. The top 6
+tokenizers are all competitive, and there is no statisti-
+cally significantly best approach.
+Figure 2 displays all pairwise p-values in a color
+map. Each column designates a tokenization vari-
+ant by its rank in Table 1, compared to all the ranks
+below it. A box is outlined in black if p > 0.05,
+where we cannot reject the null. While PATHPIE-
+CEL-BPE had the highest overall average on these
+tasks, the top five tokenizers, PATHPIECEL-BPE,
+Unigram, BPE, BPE-Greedy, and WordPiece do
+not have any other row in Figure 2 significantly dif-
+ferent from them. Additionally, SaGe-BPE (rank
+6) is only barely worse than PATHPIECEL-BPE
+(p = 0.047), and should probably be included in the
+list of competitive tokenizers. Thus, our first key
+result is that there is no tokenizer algorithm better
+than all others to a statistically significant degree.
+All the results reported thus far are for language
+models with identical architectures and 350M pa-
+rameters. To examine the dependency on model
+size, we trained larger models of 1.3B parameters
+for six of our experiments, and 2.4B parameters for
+four of them. In the interest of computational time,
+these larger models were only trained with a single
+vocabulary size of 40,960. In Figure 6 in subsec-
+tion 6.4, we report models’ average performance
+across 10 tasks. See Figure 7 in Appendix D for an
+example checkpoint graph at each model size. The
+main result from these models is that the relative
+performance of the tokenizers does vary by model
+size, and that there is a group of high performing to-
+
+1.0
+1.2
+1.4
+1.6
+1.8
+2.0
+2.2
+2.4
+Corpus Token Count (CTC), in Billions
+42
+44
+46
+48
+50
+Average Accuracy (%)
+4
+4
+4
+7
+7
+7
+15
+15
+15
+14
+14
+14
+16
+16
+16
+1
+1
+1
+9
+9
+9
+13
+13
+13
+17
+17
+17
+18
+18
+18
+12
+12
+12
+11
+11
+11
+8
+8
+8
+6
+6
+6
+10
+10
+10
+2
+2
+2
+5
+5
+53
+3
+3
+BPE WordPiece SaGe Unigram PathPiece
+Figure 3: Effect of corpus token count (CTC) vs average
+accuracy of individual vocabulary sizes.
+kenizers that yield comparable results. This aligns
+with our finding that the top six tokenizers are not
+statistically better than one another at the 350M
+model size.
+5.3
+Corpus Token Count vs Accuracy
+Figure 3 shows the corpus token count (CTC) ver-
+sus the accuracy of each vocabulary size, given in
+Table 11. We do not find a straightforward rela-
+tionship between the two. Ali et al. (2024) recently
+examined the relationship between CTC and down-
+stream performance for three different tokenizers,
+and also found it was not correlated on English
+language tasks.
+The two models with the highest CTC are PATH-
+PIECE with Space pre-tokenization (12), which is
+to be expected given each space is its own token,
+and SaGe with an initial Unigram vocabulary (10).
+The Huggingface Unigram models in Figure 3 had
+significantly higher CTC than the corresponding
+BPE models, unlike Bostrom and Durrett (2020)
+and Gow-Smith et al. (2022), which report a dif-
+ference of only a few percent with SentencePiece
+Unigram. Ali et al. (2024) point out that due to
+differences in pre-processing, the Huggingface Un-
+igram tokenizer behaves quite differently than the
+SentencePiece Unigram tokenizer, which may ex-
+plain this discrepancy.
+In terms of accuracy, PATHPIECE with no pre-
+tokenization (18) and Unigram with PATHPIECE
+segmentation (17) both did quite poorly. Notably,
+Comparison
+Pearson Correlation
+CTC and Ave Acc
+0.241
+Rényi Eff and Ave Acc (α=1.5)
+−0.221
+Rényi Eff and Ave Acc (α=2.0)
+−0.169
+Rényi Eff and Ave Acc (α=2.5)
+−0.151
+Rényi Eff and Ave Acc (α=3.0)
+−0.144
+Rényi Eff and Ave Acc (α=3.5)
+−0.141
+CTC and Rényi Eff (α=2.5)
+−0.891
+Table 2: Pearson Correlation of CTC and Average Accu-
+racy, or Rényi efficiency for various orders α with Aver-
+age Accuracy, or CTC and Rényi efficiency at α = 2.5.
+the range of CTC is quite narrow within each vo-
+cabulary construction method, even while changes
+in pre-tokenization and segmentation lead to sig-
+nificant accuracy differences. While there are con-
+founding factors present in this chart (e.g., pre-
+tokenization, vocabulary initialization, and that
+more tokens allow for additional computations by
+the downstream model) it is difficult to discern any
+trend that lower CTC leads to improved perfor-
+mance. If anything, there seems to be an inverted
+U-shaped curve with respect to the CTC and down-
+stream performance. The Pearson correlation co-
+efficient between CTC and average accuracy was
+found to be 0.241. Given that a lower CTC value
+signifies greater compression, this result suggests a
+weak negative relationship between the amount of
+compression and average accuracy.
+Zouhar et al. (2023a) introduced an information-
+theoretic measure based on Rényi efficiency that
+correlates with downstream performance for their
+application.12 It has an order parameter α, with a
+recommended value of 2.5. We present the Rényi
+efficiencies and CTC for all models in Table 11 in
+Appendix G, and summarize their Pearson corre-
+lation with average accuracy in Table 2. For the
+data of Figure 3, all the correlations for various α
+also have a weak negative association. They are
+slightly less negative than the association for CTC,
+although it is not nearly as large as the benefit they
+saw over sequence length in their application. We
+note the strong relationship between compression
+and Rényi efficiency, as the Pearson correlation of
+CTC and Rényi efficiency with α=2.5 is −0.891.
+By varying aspects of BPE, Gallé (2019) and
+Goldman et al. (2024) suggests we should expect
+downstream performance to decrease with CTC,
+while in contrast Ali et al. (2024) did not find a
+12Except, so far, for a family of adversarially-created tok-
+enizers (Cognetta et al., 2024).
+
+strong relation when varying the tokenizer. Our
+extensive results varying a number of stages of
+tokenization suggest it is not inherently beneficial
+to use fewer tokens. Rather, the particular way that
+the CTC is varied can lead to different conclusions.
+6
+Analysis
+We now analyze the results across the various ex-
+periments in a more controlled manner. Our exper-
+iments allow us to examine changes in each stage
+of tokenization, holding the rest constant, revealing
+design decisions making a significant difference.13
+6.1
+Pre-tokenization
+For PATHPIECER with an n-gram initial vocabu-
+lary, we can isolate pre-tokenization. PATHPIECE
+is efficient enough to process entire documents with
+no pre-tokenization, giving it full freedom to mini-
+mize the corpus token count (CTC).
+Adding
+pre-tokenization
+constrains
+PATH-
+PIECE’s ability to minimize tokens, giving a nat-
+ural way to vary the number of tokens. Figure 4
+shows that PATHPIECE minimizes the number of
+tokens used over a corpus when trained with no
+pre-tokenization (18). The other variants restrict
+spaces to either be the first character of a token (14),
+or their own token (12).14 Consider the example
+PATHPIECE tokenization in Table 3 for the three
+pre-tokenization methods. The NONE mode uses
+the word-boundary-spanning tokens “ation is”,
+“ to b”, and “e $”. The lack of morphological
+alignment demonstrated in this example is likely
+more important to downstream model performance
+than a simple token count.
+In Figure 4 we observe a statistically signifi-
+cant increase in overall accuracy for our down-
+stream tasks, as a function of CTC. Gow-Smith
+et al. (2022) found that Space pre-tokenization lead
+to worse performance, while removing the spaces
+entirely helps15. Thus, this particular result may be
+specific to PATHPIECER.
+6.2
+Vocabulary Construction
+One way to examine the effects of vocabulary con-
+struction is to compare the resulting vocabularies
+of top-down methods trained using an initial vo-
+cabulary to the method itself. Figure 5 presents an
+13Appendix E contains additional analysis
+14These two runs also used Digit pre-tokenization where
+each digit is its own token.
+15Although omitting the spaces entirely does not lead to a
+reversible tokenization as we have been considering.
+1.4
+1.6
+1.8
+2.0
+2.2
+Corpus Token Count (CTC), in Billions
+40.0
+42.5
+45.0
+47.5
+50.0
+Overall Acc (%)
+SpaceDigits (12)
+FirstSpDigits (14)
+None (18)
+Figure 4: The impact of pre-tokenization on Corpus
+Token Count (CTC) and Overall Accuracy. Ranks in
+parentheses refer to performance in Table 1.
+6273
+4847
+12158
+15726
+1279
+2705
+21250
+BPE
+PathPiece-initBPE
+SaGe-initBPE
+Figure 5: Venn diagram comparing 40,960 token vocab-
+ularies of BPE, PathPieceL and SaGe – the latter two
+were both initialized from a BPE vocabulary of 262,144.
+area-proportional Venn diagram of the overlap in
+40,960-sized vocabularies between BPE (6) and
+variants of PATHPIECEL (1) and SaGe (6) that
+were trained using an initial BPE vocabulary of
+size 218 = 262, 144.16 While BPE and PATHPIE-
+CEL overlap considerably, SaGe produces a more
+distinct set of tokens.
+6.3
+Initial Vocabulary
+PATHPIECE, SaGe, and Unigram all require an
+initial vocabulary.17 For PATHPIECE and SaGe,
+we experimented with initial vocabularies of size
+262,144 constructed from either the most frequent
+n-grams, or trained using either BPE or Unigram.
+For PATHPIECEL, using a BPE initial vocabulary
+(1) is statistically better than both Unigram (9) and
+n-grams (16), with p ≤0.01. Using an n-gram
+16See Figure 12 in Appendix E.3 for analogous results for
+Unigram, which behaves similarly.
+17The HuggingFace Unigram implementation starts with
+the one millionp n-grams, but sorted according to the count
+times the length of the token, introducing a bias toward longer
+tokens.
+
+Rank
+Pre-tokenization
+Example
+12
+SpaceDigit
+The
+valuation
+is
+estimated
+to
+be
+$ 2 1 3 M
+14
+FirstSpDigit
+The
+valuation
+is
+estimated
+to
+be
+$ 2 1 3 M
+18
+None
+The
+valu ation is
+estimated
+to b e $ 2 1 3 M
+Table 3: Example PATHPIECE tokenizations of “The valuation is estimated to be $213M”; vocabulary size of 32,768.
+initial vocabulary leads to the lowest performance,
+with statistical significance. Comparing ranks 6, 8,
+and 10 reveals the same pattern for SaGe, although
+the difference between 8 and 10 is not significant.
+6.4
+Effect of Model Size
+To examine the dependency on model size, we
+build larger models of 1.3B parameters for 6 of our
+experiments, and 2.4B parameters for 4 of them.
+These models were trained over the same 200 bil-
+lion tokens. In the interest of computational time,
+these larger models were only run at a single vo-
+cabulary size of 40,960. The average results over
+the 10 task accuracies for these models is given
+in Figure 6. See Table 14 in Appendix G for the
+numerical values.
+350M
+1.3B
+2.4B
+Model Size (Not to Scale)
+42
+44
+46
+48
+50
+52
+54
+56
+40,960 Vocab Accuracy
+bpe
+unigram
+pathpl_bpe
+sage_bpe
+sage_ngram
+pathpl_ngram
+Figure 6: 40,960 vocab average accuracy at various
+models sizes
+It is noteworthy from the prevalence of crossing
+lines in Figure 6 that the relative performance of the
+tokenizers do vary by model size, and that there is
+a group of tokenizers that are trading places being
+at the top for various model sizes. This aligns
+with our observation that the top 6 tokenizers were
+within the noise, and not significantly better than
+each other in the 350M models.
+7
+Conclusion
+We investigate the hypothesis that reducing the cor-
+pus token count (CTC) would improve downstream
+performance, as suggested by Gallé (2019) and
+Goldman et al. (2024) when they varied aspects of
+BPE. When comparing CTC and downstream accu-
+racy across all our experimental settings in Figure 3,
+we do not find a clear relationship between the two.
+We expand on the findings of Ali et al. (2024) who
+did not find a strong relation when comparing 3
+tokenizers, as we run 18 experiments varying the
+tokenizer, initial vocabulary, pre-tokenizer, and in-
+ference method. Our results suggest compression
+is not a straightforward explanation of what makes
+a tokenizer effective.
+Finally, this work makes several practical con-
+tributions: (1) vocabulary size has little impact on
+downstream performance over the range of sizes
+we examined (§5.1); (2) five different tokenizers
+all perform comparably, with none outperforming
+at statistical significance (§5.2); (3) BPE initial
+vocabularies work best for top-down vocabulary
+construction (§6.3). To further encourage research
+in this direction, we make all of our trained vo-
+cabularies publicly available, along with the model
+weights from our 64 language models.
+Limitations
+The objective of this work is to offer a comprehen-
+sive analysis of the tokenization process. However,
+our findings were constrained to particular tasks
+and models. Given the degrees of freedom, such
+as choice of downstream tasks, model, vocabulary
+size, etc., there is a potential risk of inadvertently
+considering our results as universally applicable to
+all NLP tasks; results may not generalize to other
+domains of tasks.
+Additionally, our experiments were exclusively
+with English language text, and it is not clear how
+these results will extend to other languages. In par-
+ticular, our finding that pre-tokenization is crucial
+for effective downstream accuracy is not applicable
+to languages without space-delimited words.
+We conducted experiments for three district vo-
+cabulary sizes, and we reported averaged results
+across these experiments. With additional compute
+resources and time, it could be beneficial to con-
+
+duct further experiments to gain a better estimate
+of any potential noise. For example, in Figure 7
+of Appendix D, the 100k checkpoint at the 1.3B
+model size is worse than expected, indicating that
+noise could be an issue.
+Finally, the selection of downstream tasks can
+have a strong impact on results. To allow for mean-
+ingful results, we attempted to select tasks that
+were neither too difficult nor too easy for the 350M
+parameter models, but other choices could lead to
+different outcomes. There does not seem to be a
+good, objective criteria for selecting a finite set of
+task to well-represent global performance.
+Ethics Statement
+We have used the commonly used public dataset
+The Pile, which has not undergone a formal ethics
+review (Biderman et al., 2022). Our models may
+include biases from the training data.
+Our experimentation has used considerable en-
+ergy.
+Each 350M parameter run took approxi-
+mately 48 hours on (4) p4de nodes, each containing
+8 NVIDIA A100 GPUs. We trained 62 models, in-
+cluding the 8 RandTrain runs in Appendix F. The
+(6) 1.3B parameters models took approximately 69
+hours to train on (4) p4de nodes, while the (4) 2.4B
+models took approximately 117 hours to train on
+(8) p4de nodes. In total, training required 17,304
+hours of p4de usage (138,432 GPU hours).
+Acknowledgments
+Thanks to Charles Lovering at Kensho for his in-
+sightful suggestions, and to Michael Krumdick,
+Mike Arov, and Brian Chen at Kensho for their
+help with the language model development process.
+This research was supported in part by the Israel
+Science Foundation (grant No. 1166/23). Thanks
+to an anonymous reviewer who pointed out the
+large change in CTC when comparing Hugging-
+face BPE and Unigram, in contrast to the previous
+literature using the SentencePiece implementations
+(Kudo and Richardson, 2018).
+References
+Mehdi Ali, Michael Fromm, Klaudia Thellmann,
+Richard Rutmann,
+Max Lübbering,
+Johannes
+Leveling, Katrin Klug, Jan Ebert, Niclas Doll,
+Jasper Schulze Buschhoff, Charvi Jain, Alexan-
+der Arno Weber, Lena Jurkschat, Hammam Abdel-
+wahab, Chelsea John, Pedro Ortiz Suarez, Malte
+Ostendorff, Samuel Weinbach, Rafet Sifa, Stefan
+Kesselheim, and Nicolas Flores-Herr. 2024. Tok-
+enizer choice for llm training: Negligible or crucial?
+Aida Amini, Saadia Gabriel, Peter Lin, Rik Koncel-
+Kedziorski, Yejin Choi, and Hannaneh Hajishirzi.
+2019. Mathqa: Towards interpretable math word
+problem solving with operation-based formalisms.
+Thomas Bauwens and Pieter Delobelle. 2024. BPE-
+knockout:
+Pruning pre-existing BPE tokenisers
+with backwards-compatible morphological semi-
+supervision. In Proceedings of the 2024 Conference
+of the North American Chapter of the Association for
+Computational Linguistics: Human Language Tech-
+nologies (Volume 1: Long Papers), pages 5810–5832,
+Mexico City, Mexico. Association for Computational
+Linguistics.
+Stella Biderman, Kieran Bicheno, and Leo Gao. 2022.
+Datasheet for the pile. CoRR, abs/2201.07311.
+Yonatan Bisk, Rowan Zellers, Ronan Le Bras, Jianfeng
+Gao, and Yejin Choi. 2019. Piqa: Reasoning about
+physical commonsense in natural language.
+Kaj Bostrom and Greg Durrett. 2020. Byte pair encod-
+ing is suboptimal for language model pretraining. In
+Findings of the Association for Computational Lin-
+guistics: EMNLP 2020, pages 4617–4624, Online.
+Association for Computational Linguistics.
+Gerlof Bouma. 2009. Normalized (pointwise) mutual
+information in collocation extraction. Proceedings
+of GSCL, 30:31–40.
+Ana Brassard, Benjamin Heinzerling, Pride Kavumba,
+and Kentaro Inui. 2022. Copa-sse: Semi-structured
+explanations for commonsense reasoning.
+Pavel Chizhov, Catherine Arnett, Elizaveta Korotkova,
+and Ivan P. Yamshchikov. 2024. Bpe gets picky: Ef-
+ficient vocabulary refinement during tokenizer train-
+ing.
+Peter Clark, Isaac Cowhey, Oren Etzioni, Tushar Khot,
+Ashish Sabharwal, Carissa Schoenick, and Oyvind
+Tafjord. 2018. Think you have solved question an-
+swering? try arc, the ai2 reasoning challenge. ArXiv,
+abs/1803.05457.
+Marco Cognetta, Vilém Zouhar, Sangwhan Moon, and
+Naoaki Okazaki. 2024. Two counterexamples to tok-
+enization and the noiseless channel. In Proceedings
+of the 2024 Joint International Conference on Compu-
+tational Linguistics, Language Resources and Evalu-
+ation (LREC-COLING 2024), pages 16897–16906,
+Torino, Italia. ELRA and ICCL.
+Pavlos S. Efraimidis. 2010. Weighted random sampling
+over data streams. CoRR, abs/1012.0256.
+Philip Gage. 1994. A new algorithm for data compres-
+sion. C Users J., 12(2):23–38.
+
+Matthias Gallé. 2019. Investigating the effectiveness of
+BPE: The power of shorter sequences. In Proceed-
+ings of the 2019 Conference on Empirical Methods
+in Natural Language Processing and the 9th Inter-
+national Joint Conference on Natural Language Pro-
+cessing (EMNLP-IJCNLP), pages 1375–1381, Hong
+Kong, China. Association for Computational Linguis-
+tics.
+Leo Gao, Stella Biderman, Sid Black, Laurence Gold-
+ing, Travis Hoppe, Charles Foster, Jason Phang,
+Horace He, Anish Thite, Noa Nabeshima, Shawn
+Presser, and Connor Leahy. 2020.
+The pile: An
+800gb dataset of diverse text for language modeling.
+Leo Gao, Jonathan Tow, Baber Abbasi, Stella Biderman,
+Sid Black, Anthony DiPofi, Charles Foster, Laurence
+Golding, Jeffrey Hsu, Alain Le Noac’h, Haonan Li,
+Kyle McDonell, Niklas Muennighoff, Chris Ociepa,
+Jason Phang, Laria Reynolds, Hailey Schoelkopf,
+Aviya Skowron, Lintang Sutawika, Eric Tang, An-
+ish Thite, Ben Wang, Kevin Wang, and Andy Zou.
+2023. A framework for few-shot language model
+evaluation.
+Omer Goldman, Avi Caciularu, Matan Eyal, Kris Cao,
+Idan Szpektor, and Reut Tsarfaty. 2024. Unpacking
+tokenization: Evaluating text compression and its
+correlation with model performance.
+Edward Gow-Smith, Dylan Phelps, Harish Tayyar Mad-
+abushi, Carolina Scarton, and Aline Villavicencio.
+2024. Word boundary information isn’t useful for
+encoder language models. In Proceedings of the
+9th Workshop on Representation Learning for NLP
+(RepL4NLP-2024), pages 118–135, Bangkok, Thai-
+land. Association for Computational Linguistics.
+Edward Gow-Smith, Harish Tayyar Madabushi, Car-
+olina Scarton, and Aline Villavicencio. 2022. Improv-
+ing tokenisation by alternative treatment of spaces.
+In Proceedings of the 2022 Conference on Empiri-
+cal Methods in Natural Language Processing, pages
+11430–11443, Abu Dhabi, United Arab Emirates. As-
+sociation for Computational Linguistics.
+Gregory Grefenstette. 1999. Tokenization, pages 117–
+133. Springer Netherlands, Dordrecht.
+Ximena Gutierrez-Vasques, Christian Bentz, Olga Sozi-
+nova, and Tanja Samardzic. 2021. From characters
+to words: the turning point of BPE merges. In Pro-
+ceedings of the 16th Conference of the European
+Chapter of the Association for Computational Lin-
+guistics: Main Volume, pages 3454–3468, Online.
+Association for Computational Linguistics.
+Xuanli He, Gholamreza Haffari, and Mohammad
+Norouzi. 2020. Dynamic programming encoding
+for subword segmentation in neural machine transla-
+tion. In Proceedings of the 58th Annual Meeting of
+the Association for Computational Linguistics, pages
+3042–3051, Online. Association for Computational
+Linguistics.
+Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou,
+Mantas Mazeika, Dawn Song, and Jacob Steinhardt.
+2021. Measuring massive multitask language under-
+standing.
+Valentin Hofmann, Janet Pierrehumbert, and Hinrich
+Schütze. 2021. Superbizarre is not superb: Deriva-
+tional morphology improves BERT’s interpretation
+of complex words. In Proceedings of the 59th Annual
+Meeting of the Association for Computational Lin-
+guistics and the 11th International Joint Conference
+on Natural Language Processing (Volume 1: Long
+Papers), pages 3594–3608, Online. Association for
+Computational Linguistics.
+Valentin Hofmann, Hinrich Schuetze, and Janet Pierre-
+humbert. 2022. An embarrassingly simple method
+to mitigate undesirable properties of pretrained lan-
+guage model tokenizers. In Proceedings of the 60th
+Annual Meeting of the Association for Computational
+Linguistics (Volume 2: Short Papers), pages 385–393,
+Dublin, Ireland. Association for Computational Lin-
+guistics.
+Cassandra L Jacobs and Yuval Pinter. 2022. Lost in
+space marking. arXiv preprint arXiv:2208.01561.
+Jean Kaddour. 2023. The minipile challenge for data-
+efficient language models.
+Stav Klein and Reut Tsarfaty. 2020. Getting the ##life
+out of living: How adequate are word-pieces for mod-
+elling complex morphology? In Proceedings of the
+17th SIGMORPHON Workshop on Computational
+Research in Phonetics, Phonology, and Morphology,
+pages 204–209, Online. Association for Computa-
+tional Linguistics.
+Taku Kudo. 2018. Subword regularization: Improv-
+ing neural network translation models with multiple
+subword candidates. In Proceedings of the 56th An-
+nual Meeting of the Association for Computational
+Linguistics (Volume 1: Long Papers), pages 66–75,
+Melbourne, Australia. Association for Computational
+Linguistics.
+Taku Kudo and John Richardson. 2018. SentencePiece:
+A simple and language independent subword tok-
+enizer and detokenizer for neural text processing. In
+Proceedings of the 2018 Conference on Empirical
+Methods in Natural Language Processing: System
+Demonstrations, pages 66–71, Brussels, Belgium.
+Association for Computational Linguistics.
+Guokun Lai, Qizhe Xie, Hanxiao Liu, Yiming Yang,
+and Eduard Hovy. 2017. Race: Large-scale reading
+comprehension dataset from examinations.
+Hector J. Levesque, Ernest Davis, and Leora Morgen-
+stern. 2012. The winograd schema challenge. In 13th
+International Conference on the Principles of Knowl-
+edge Representation and Reasoning, KR 2012, Pro-
+ceedings of the International Conference on Knowl-
+edge Representation and Reasoning, pages 552–561.
+Institute of Electrical and Electronics Engineers Inc.
+13th International Conference on the Principles of
+
+Knowledge Representation and Reasoning, KR 2012
+; Conference date: 10-06-2012 Through 14-06-2012.
+Haoran Lian, Yizhe Xiong, Jianwei Niu, Shasha Mo,
+Zhenpeng Su, Zijia Lin, Peng Liu, Hui Chen, and
+Guiguang Ding. 2024. Scaffold-bpe: Enhancing byte
+pair encoding with simple and effective scaffold to-
+ken removal.
+Davis Liang, Hila Gonen, Yuning Mao, Rui Hou, Na-
+man Goyal, Marjan Ghazvininejad, Luke Zettle-
+moyer, and Madian Khabsa. 2023. XLM-V: Over-
+coming the vocabulary bottleneck in multilingual
+masked language models. In Proceedings of the 2023
+Conference on Empirical Methods in Natural Lan-
+guage Processing, pages 13142–13152, Singapore.
+Association for Computational Linguistics.
+Tomasz Limisiewicz, Jiˇrí Balhar, and David Mareˇcek.
+2023. Tokenization impacts multilingual language
+modeling: Assessing vocabulary allocation and over-
+lap across languages. In Findings of the Association
+for Computational Linguistics: ACL 2023, pages
+5661–5681, Toronto, Canada. Association for Com-
+putational Linguistics.
+Sabrina J. Mielke, Zaid Alyafeai, Elizabeth Salesky,
+Colin Raffel, Manan Dey, Matthias Gallé, Arun Raja,
+Chenglei Si, Wilson Y. Lee, Benoît Sagot, and Sam-
+son Tan. 2021. Between words and characters: A
+brief history of open-vocabulary modeling and tok-
+enization in nlp.
+Tomas Mikolov,
+Ilya Sutskever,
+Anoop Deoras,
+Hai Son Le, Stefan Kombrink, and Jan Honza
+ˇCernocký. 2011.
+Subword language model-
+ing with neural networks.
+Preprint available
+at: https://api.semanticscholar.org/
+CorpusID:46542477.
+Anselmo Peñas, Eduard Hovy, Pamela Forner, Álvaro
+Rodrigo, Richard Sutcliffe, and Roser Morante. 2013.
+Qa4mre 2011-2013: Overview of question answer-
+ing for machine reading evaluation. In CLEF 2013,
+LNCS 8138, pages 303–320.
+Ivan Provilkov, Dmitrii Emelianenko, and Elena Voita.
+2020. BPE-dropout: Simple and effective subword
+regularization. In Proceedings of the 58th Annual
+Meeting of the Association for Computational Lin-
+guistics, pages 1882–1892, Online. Association for
+Computational Linguistics.
+Jonne Saleva and Constantine Lignos. 2023.
+What
+changes when you randomly choose BPE merge op-
+erations? not much. In Proceedings of the Fourth
+Workshop on Insights from Negative Results in NLP,
+pages 59–66, Dubrovnik, Croatia. Association for
+Computational Linguistics.
+Mike Schuster and Kaisuke Nakajima. 2012. Japanese
+and korean voice search. In 2012 IEEE International
+Conference on Acoustics, Speech and Signal Process-
+ing (ICASSP), pages 5149–5152.
+Rico Sennrich, Barry Haddow, and Alexandra Birch.
+2016. Neural machine translation of rare words with
+subword units. In Proceedings of the 54th Annual
+Meeting of the Association for Computational Lin-
+guistics (Volume 1: Long Papers), pages 1715–1725,
+Berlin, Germany. Association for Computational Lin-
+guistics.
+Jasdeep Singh, Bryan McCann, Richard Socher, and
+Caiming Xiong. 2019. BERT is not an interlingua
+and the bias of tokenization. In Proceedings of the
+2nd Workshop on Deep Learning Approaches for
+Low-Resource NLP (DeepLo 2019), pages 47–55,
+Hong Kong, China. Association for Computational
+Linguistics.
+Hugo Touvron, Thibaut Lavril, Gautier Izacard, Xavier
+Martinet, Marie-Anne Lachaux, Timothée Lacroix,
+Baptiste Rozière, Naman Goyal, Eric Hambro, Faisal
+Azhar, Aurelien Rodriguez, Armand Joulin, Edouard
+Grave, and Guillaume Lample. 2023. Llama: Open
+and efficient foundation language models.
+Omri Uzan, Craig W. Schmidt, Chris Tanner, and Yuval
+Pinter. 2024. Greed is all you need: An evaluation of
+tokenizer inference methods. In Proceedings of the
+62nd Annual Meeting of the Association for Compu-
+tational Linguistics (Volume 2: Short Papers), pages
+813–822, Bangkok, Thailand. Association for Com-
+putational Linguistics.
+A. Viterbi. 1967.
+Error bounds for convolutional
+codes and an asymptotically optimum decoding al-
+gorithm. IEEE Transactions on Information Theory,
+13(2):260–269.
+Jeffrey S. Vitter. 1985. Random sampling with a reser-
+voir. ACM Transactions on Mathematical Software,
+11(1):37–57.
+Johannes Welbl, Nelson F. Liu, and Matt Gardner. 2017.
+Crowdsourcing multiple choice science questions.
+ArXiv, abs/1

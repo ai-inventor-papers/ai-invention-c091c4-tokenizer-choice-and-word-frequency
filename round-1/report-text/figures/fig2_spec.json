@@ -1,0 +1,33 @@
+{
+ "type": "forest",
+ "title": "Frequency signal in piece counts (R squared)",
+ "xlabel": "R squared of ln(count) on pieces",
+ "aspect": "4:3",
+ "null_line": 0.0,
+ "categories": [
+  "BPE 8k",
+  "Unigram 8k",
+  "BPE 16k",
+  "Unigram 16k",
+  "Length only"
+ ],
+ "series": [
+  {
+   "label": "R2",
+   "values": [
+    0.24977218449512628,
+    0.13311840686342416,
+    0.18084029399491958,
+    0.0879911895722673,
+    0.041941856736946836
+   ],
+   "errors": [
+    0.010676241598461034,
+    0.007501254172790461,
+    0.008630577624903019,
+    0.006544636197732288,
+    0.005872139959908835
+   ]
+  }
+ ]
+}

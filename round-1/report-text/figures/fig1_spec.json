@@ -1,0 +1,42 @@
+{
+ "type": "forest",
+ "title": "Order-5 difference d, BPE minus unigram",
+ "xlabel": "d = rho(BPE) minus rho(unigram)",
+ "aspect": "4:3",
+ "null_line": 0.0,
+ "categories": [
+  "8k, all types",
+  "8k, count at least 2",
+  "8k, count at or below median (2)",
+  "8k, count above median (2)",
+  "16k, all types",
+  "16k, count at least 2",
+  "16k, count at or below median (2)",
+  "16k, count above median (2)"
+ ],
+ "series": [
+  {
+   "label": "d",
+   "values": [
+    -0.013905960780237259,
+    -0.028849727448213902,
+    0.003423658540217575,
+    -0.03583635631071325,
+    -0.028085552020549742,
+    -0.027371114663919727,
+    -0.004684680175893574,
+    -0.020752523883281193
+   ],
+   "errors": [
+    0.0023040031973544867,
+    0.0029790555964076936,
+    0.0036869990201968887,
+    0.003399250934031678,
+    0.002227288265120855,
+    0.002823369966892645,
+    0.0038232165121720634,
+    0.003202279532143349
+   ]
+  }
+ ]
+}
