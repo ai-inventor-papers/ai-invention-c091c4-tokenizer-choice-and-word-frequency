@@ -1,0 +1,746 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subword tokenizer choice changes character n-gram frequency prediction: interactive results</title>
+<style>
+:root{--ink:#1b1f24;--muted:#56606b;--line:#d9dee4;--bg:#ffffff;--wash:#f5f7f9;--accent:#1f4e79;--bpe:#2b6cb0;--uni:#c27c0e;--grey:#7b8590;--focus:#ffb000;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.6}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;color:var(--ink);padding:10px 14px;z-index:10}
+.skip:focus{left:8px;top:8px;outline:3px solid var(--focus)}
+main,header,footer,nav{max-width:1040px;margin:0 auto;padding:0 18px}
+header{padding-top:28px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .3em;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.5rem;margin:2.2em 0 .5em;line-height:1.25;border-top:1px solid var(--line);padding-top:1.1em}
+h3{font-size:1.2rem;margin:1.6em 0 .35em;line-height:1.3}
+h4{font-size:1.02rem;margin:.9em 0 .3em}
+p{margin:.5em 0;max-width:70ch}
+.note{color:var(--muted);font-size:.95rem}
+.kicker{font-size:.95rem;color:var(--muted);margin:0}
+nav.sections{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding-top:8px;padding-bottom:8px;z-index:5;overflow-x:auto;white-space:nowrap;margin-top:12px}
+nav.sections a{display:inline-block;min-height:40px;line-height:40px;padding:0 10px;color:var(--accent);text-decoration:none;border-bottom:3px solid transparent}
+nav.sections a[aria-current="true"]{border-bottom-color:var(--accent);font-weight:600}
+a{color:var(--accent)}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--accent);border-radius:6px;text-decoration:none;color:var(--accent);background:#fff;font-weight:500}
+.btn.primary{background:var(--accent);color:#fff}
+.btn:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bignum{font-size:2.4rem;font-weight:700;margin:.3em 0 0;line-height:1.1}
+.bignum small{font-size:1rem;font-weight:400;color:var(--muted);display:block;margin-top:.3em}
+.view{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:18px 0;background:#fff}
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;margin:10px 0 14px;align-items:flex-start}
+fieldset{border:0;margin:0;padding:0}
+legend{font-size:.9rem;color:var(--muted);padding:0;margin-bottom:4px}
+.opts{display:flex;flex-wrap:wrap;gap:4px 6px}
+.opts label{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer;background:#fff;font-size:.95rem}
+.opts label:has(input:checked){border-color:var(--accent);background:#eaf1f8;font-weight:600}
+.opts input{margin:0 6px 0 0;width:18px;height:18px;accent-color:var(--accent)}
+.opts input:disabled + span{color:var(--grey)}
+select,input[type=search]{min-height:40px;font:inherit;padding:6px 10px;border:1px solid #9aa4ae;border-radius:6px;background:#fff;color:var(--ink);max-width:100%}
+input[type=range]{width:min(280px,100%);min-height:40px;accent-color:var(--accent)}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:.95rem;min-width:0;max-width:100%}
+.ctl select{max-width:100%;width:min(100%,320px)}
+.ctl output{font-weight:600}
+.chart{width:100%;min-height:120px;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:inherit}
+.readout{min-height:2.4em;font-size:.95rem;margin:8px 0 2px;color:var(--ink);background:var(--wash);border-radius:6px;padding:6px 10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;margin:8px 0}
+.legend span.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.takeaway{font-size:1.05rem;font-weight:500;border-left:4px solid var(--accent);padding:6px 0 6px 12px;margin:14px 0 4px;max-width:70ch}
+.tablewrap{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pipe{width:100%;height:auto;display:block;margin:6px 0}
+.stepper .stagebox{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:10px}
+.stagebox dl{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:6px 14px;margin:0}
+.stagebox dt{font-weight:600}
+.stagebox dd{margin:0}
+.stepctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.markers{display:flex;gap:8px;flex-wrap:wrap}
+.markers button{min-width:44px;min-height:44px;border-radius:22px;border:1px solid var(--accent);background:#fff;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.markers button[aria-current="step"]{background:var(--accent);color:#fff}
+button.stepbtn{min-height:44px;padding:0 14px;font:inherit;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:6px;cursor:pointer}
+button.stepbtn:disabled{opacity:.45;cursor:not-allowed;border-color:var(--grey);color:var(--grey)}
+.livestage{font-weight:600;margin:4px 0}
+.termrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.termwrap{position:relative;display:inline-block}
+button.term{min-height:40px;font:inherit;font-size:.95rem;padding:4px 10px;border:1px dashed var(--accent);border-radius:6px;background:#fff;color:var(--accent);cursor:help}
+.tip{position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:min(320px,80vw);background:#fff;border:1px solid #9aa4ae;border-radius:6px;padding:10px 12px;box-shadow:0 4px 14px rgba(0,0,0,.14);font-size:.92rem;line-height:1.45;color:var(--ink)}
+.tip[hidden]{display:none}
+.itemlayout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:760px){.itemlayout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ul.itemlist{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+ul.itemlist li{border-bottom:1px solid var(--line)}
+ul.itemlist button{width:100%;min-height:44px;display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fff;border:0;padding:6px 10px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+ul.itemlist button[aria-pressed="true"]{background:#eaf1f8;font-weight:600}
+ul.itemlist .meta{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.detail{border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-height:200px}
+.ba{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:520px){.ba{grid-template-columns:1fr 1fr}}
+.ba > div{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--wash)}
+.ba h5{margin:0 0 4px;font-size:.98rem}
+.ba .pieces{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;word-break:break-all}
+ul.bullets{padding-left:1.2em;max-width:70ch}
+ul.bullets li{margin:.3em 0}
+dl.gloss{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:8px 16px;margin:0}
+dl.gloss dt{font-weight:600}
+dl.gloss dd{margin:0}
+@media (max-width:560px){dl.gloss{grid-template-columns:1fr}dl.gloss dd{margin-bottom:6px}}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-bottom:40px}
+footer,footer *{overflow-wrap:anywhere;min-width:0}
+.bullets li{overflow-wrap:anywhere}
+.stagebox,.view,.detail,.ba > div{min-width:0}
+ul.itemlist button span{min-width:0;overflow-wrap:anywhere}
+footer h2{border:0;padding-top:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header id="top">
+  <p class="kicker">Interactive results</p>
+  <h1>Subword tokenizer choice changes character n-gram frequency prediction</h1>
+  <p class="note" data-tpl="title_note"></p>
+  <div class="btnrow">
+    <a class="btn primary" href="https://cdn.jsdelivr.net/gh/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency@main/paper.pdf">Read the paper (PDF)</a>
+    <a class="btn" href="https://cdn.jsdelivr.net/gh/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency@main/report.pdf">Read the full research report</a>
+    <a class="btn" href="https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency" data-tpl="link_repo"></a>
+  </div>
+  <nav class="sections" aria-label="Page sections" id="sectionnav"></nav>
+</header>
+
+<main id="main">
+  <section id="finding" aria-labelledby="h-finding">
+    <h2 id="h-finding" data-tpl="section_finding"></h2>
+    <p class="question" data-tpl="lede_q" style="font-weight:600"></p>
+    <p data-tpl="lede_a"></p>
+    <p class="bignum"><span id="bigd"></span></p>
+    <p class="note" data-tpl="lede_caveat"></p>
+    <h3 data-tpl="terms_heading"></h3>
+    <div class="termrow" id="terms-row"></div>
+
+    <h3 id="h-headline" data-tpl="headline_title"></h3>
+    <p data-tpl="headline_q"></p>
+    <div class="view" id="view-headline">
+      <div class="controls">
+        <fieldset><legend data-tpl="headline_controls_legend.vocabulary_size"></legend><div class="opts" id="hv"></div></fieldset>
+        <fieldset><legend data-tpl="headline_controls_legend.scoring_variant"></legend><div class="opts" id="hs"></div></fieldset>
+      </div>
+      <figure style="margin:0"><div class="chart" id="headline-chart" role="group" aria-describedby="headline-desc"></div>
+      <figcaption id="headline-desc" class="sr" data-tpl="chart_alt_headline"></figcaption></figure>
+      <p class="readout" id="headline-readout" aria-live="off" data-tpl="readout_hint"></p>
+      <p class="takeaway" id="headline-takeaway" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="h-how">
+    <h2 id="h-how" data-tpl="section_how"></h2>
+    <h3 data-tpl="stepper_title"></h3>
+    <p data-tpl="stepper_q"></p>
+    <div class="stepper view" id="stepper" tabindex="-1">
+      <svg class="pipe" id="pipeline" viewBox="0 0 600 80" role="img" aria-label=""></svg>
+      <div class="markers" id="markers"></div>
+      <div class="stepctl">
+        <button class="stepbtn" type="button" id="prev"></button>
+        <button class="stepbtn" type="button" id="next"></button>
+      </div>
+      <p class="livestage" id="livestage" aria-live="polite"></p>
+      <div class="stagebox"><h4 id="stage-title"></h4>
+        <dl>
+          <dt data-tpl="stage_labels.in"></dt><dd id="st-in"></dd>
+          <dt data-tpl="stage_labels.do"></dt><dd id="st-do"></dd>
+          <dt data-tpl="stage_labels.out"></dt><dd id="st-out"></dd>
+          <dt data-tpl="stage_labels.why"></dt><dd id="st-why"></dd>
+        </dl>
+      </div>
+      <p class="note" data-tpl="stepper_example_note"></p>
+    </div>
+  </section>
+
+  <section id="evidence" aria-labelledby="h-evidence">
+    <h2 id="h-evidence" data-tpl="section_evidence"></h2>
+
+    <h3 id="h-orders" data-tpl="orders_title"></h3>
+    <p data-tpl="orders_q"></p>
+    <div class="view" id="view-orders">
+      <div class="controls">
+        <fieldset><legend data-tpl="orders_controls.model_order.label"></legend><div class="opts" id="ov"></div></fieldset>
+        <fieldset><legend data-tpl="orders_controls.vocabulary_size.label"></legend><div class="opts" id="ovv"></div></fieldset>
+        <div class="ctl"><label for="osub" data-tpl="orders_controls.word_types.label"></label><select id="osub"></select></div>
+      </div>
+      <div class="chart" id="orders-chart"></div>
+      <div class="legend" id="orders-legend"></div>
+      <p class="readout" id="orders-readout" aria-live="off" data-tpl="readout_hint"></p>
+      <div class="tablewrap"><table id="orders-table"></table></div>
+      <p class="takeaway" id="orders-takeaway" aria-live="polite"></p>
+      <p class="note" data-tpl="orders_note"></p>
+    </div>
+
+    <h3 id="h-items" data-tpl="items_title"></h3>
+    <p data-tpl="items_q"></p>
+    <div class="view" id="view-items">
+      <div class="controls">
+        <fieldset><legend data-tpl="items_controls.vocabulary_size"></legend><div class="opts" id="iv"></div></fieldset>
+        <div class="ctl"><label for="isearch" data-tpl="items_controls.search"></label><input type="search" id="isearch" autocomplete="off"></div>
+        <div class="ctl"><label for="isort" data-tpl="items_controls.sort_by.label"></label><select id="isort"></select></div>
+        <div class="ctl"><label><input type="checkbox" id="ifilter"> <span data-tpl="items_controls.filter"></span></label></div>
+      </div>
+      <div class="itemlayout">
+        <div>
+          <h4 data-tpl="list_heading"></h4>
+          <p class="note" data-tpl="items_note"></p>
+          <p class="note"><span data-tpl="words_shown"></span>: <span id="ishown"></span></p>
+          <ul class="itemlist" id="ilist" role="list"></ul>
+        </div>
+        <div>
+          <h4 data-tpl="detail_heading"></h4>
+          <div class="detail" id="idetail" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="takeaway" id="items-takeaway" aria-live="polite"></p>
+    </div>
+
+    <h3 id="h-mech" data-tpl="mech_title"></h3>
+    <p data-tpl="mech_q"></p>
+    <div class="view" id="view-mech">
+      <div class="controls">
+        <fieldset><legend data-tpl="mech_controls.statistic.label"></legend><div class="opts" id="ms"></div></fieldset>
+        <fieldset><legend data-tpl="mech_controls.population.label"></legend><div class="opts" id="mp"></div></fieldset>
+        <fieldset><legend data-tpl="mech_controls.vocabulary_size"></legend><div class="opts" id="mv"></div></fieldset>
+      </div>
+      <div class="chart" id="mech-chart"></div>
+      <div class="legend" id="mech-legend"></div>
+      <p class="readout" id="mech-readout" aria-live="off" data-tpl="readout_hint"></p>
+      <p class="takeaway" id="mech-takeaway" aria-live="polite"></p>
+      <p class="note" data-tpl="mech_note"></p>
+    </div>
+  </section>
+
+  <section id="try" aria-labelledby="h-try">
+    <h2 id="h-try" data-tpl="try_title"></h2>
+    <p data-tpl="tryit_intro"></p>
+
+    <h3 id="h-k" data-tpl="k_title"></h3>
+    <p data-tpl="k_q"></p>
+    <div class="view" id="view-k">
+      <div class="controls">
+        <div class="ctl"><label for="krange" data-tpl="k_controls.min_count"></label>
+          <span><input type="range" id="krange" min="0" max="7" step="1" value="0"> <output id="kout" for="krange"></output></span></div>
+        <fieldset><legend data-tpl="k_controls.vocabulary_size"></legend><div class="opts" id="kv"></div></fieldset>
+      </div>
+      <div class="chart" id="k-chart"></div>
+      <p class="readout" id="k-readout" aria-live="off" data-tpl="readout_hint"></p>
+      <p class="takeaway" id="k-takeaway" aria-live="polite"></p>
+      <p class="note" data-tpl="k_note"></p>
+    </div>
+
+    <h3 id="h-thr" data-tpl="thr_title"></h3>
+    <p data-tpl="thr_q"></p>
+    <div class="view" id="view-thr">
+      <div class="controls">
+        <div class="ctl"><label for="trange" data-tpl="thr_controls.threshold"></label>
+          <span><input type="range" id="trange" min="0" max="0.04" step="0.001" value="0.02"> <output id="tout" for="trange"></output></span></div>
+      </div>
+      <div class="tablewrap"><table id="thr-table"></table></div>
+      <p class="takeaway" id="thr-takeaway" aria-live="polite"></p>
+      <p class="note" data-tpl="thr_note"></p>
+    </div>
+  </section>
+
+  <section id="fail" aria-labelledby="h-fail">
+    <h2 id="h-fail" data-tpl="section_fail"></h2>
+    <h3 id="h-failv" data-tpl="fail_title"></h3>
+    <p data-tpl="fail_q"></p>
+    <div class="view" id="view-fail">
+      <div class="controls">
+        <fieldset><legend data-tpl="fail_controls.vocabulary_size"></legend><div class="opts" id="fv"></div></fieldset>
+        <fieldset><legend data-tpl="fail_controls.group.label"></legend><div class="opts" id="fg"></div></fieldset>
+      </div>
+      <div class="chart" id="fail-chart"></div>
+      <p class="readout" id="fail-readout" aria-live="off" data-tpl="readout_hint"></p>
+      <div class="tablewrap"><table id="fail-table"></table></div>
+      <p class="takeaway" id="fail-takeaway" aria-live="polite"></p>
+      <p class="note" data-tpl="bar_group_labels_note"></p>
+    </div>
+    <h3 data-tpl="fail_not_shown_title"></h3>
+    <ul class="bullets" id="notshown"></ul>
+  </section>
+</main>
+
+<footer id="footer" aria-labelledby="h-footer">
+  <h2 id="h-footer" data-tpl="section_footer"></h2>
+  <div class="btnrow">
+    <a class="btn primary" href="https://cdn.jsdelivr.net/gh/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency@main/paper.pdf">Read the paper (PDF)</a>
+    <a class="btn" href="https://cdn.jsdelivr.net/gh/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency@main/report.pdf" data-tpl="link_report"></a>
+    <a class="btn" href="https://github.com/ai-inventor-papers/ai-invention-c091c4-tokenizer-choice-and-word-frequency" data-tpl="link_repo"></a>
+  </div>
+  <h3 data-tpl="prov_title"></h3>
+  <p class="note" data-tpl="prov_intro"></p>
+  <ul class="bullets" id="prov"></ul>
+  <h3 data-tpl="gloss_title"></h3>
+  <dl class="gloss" id="gloss"></dl>
+</footer>
+
+<script type="application/json" id="data-text" data-source="page-copy">{"title_note":"Operate the views below to examine the study's real per-word results across vocabulary sizes, model orders, and scoring variants.","lede_q":"Does the choice of subword tokenizer, BPE or unigram, change how well a character n-gram model predicts English word frequencies?","lede_a":"In a single draw at sixteen thousand pieces, d (BPE minus unigram correlation) is {d16} with a ninety-five percent bootstrap interval of {ci16}, so the unigram tokenizer yields the higher correlation. At eight thousand pieces d is {d8}, below the pre-registered threshold of two hundredths.","lede_caveat":"The gap depends on the scoring method and the frequency range of the word types included.","headline_title":"Estimates by vocabulary and scoring variant","headline_q":"How large is the gap between tokenizers across vocabulary sizes and scoring variants?","headline_takeaway_template":"At {vocab} pieces with {stat_label} scoring, d values are {d_list}, where negative means unigram correlates higher, against a pre-registered threshold of two hundredths on absolute d.","headline_controls_legend":{"vocabulary_size":"Vocabulary size","scoring_variant":"Scoring variant","total":"Total score","partial":"Partial control (piece count and word length)","persym":"Per-symbol score"},"stepper_title":"How one word is scored","stepper_q":"The stepper walks through the five stages that turn a held-out word into a score and then a rank correlation.","stage_1":{"title":"Input word","in":"The held-out word type '1920s' with held-out count {count}.","do":"Select one word type from the held-out set.","out":"The string '1920s'.","why":"Each word type receives a score under each tokenizer's character model."},"stage_2":{"title":"Segmentation into pieces","in":"The word '1920s' and two tokenizers at two vocabulary sizes.","do":"Each tokenizer segments the word into subword pieces joined by a vertical-bar boundary marker.","out":"At eight thousand pieces BPE gives {bpe8_pieces} piece and unigram gives {uni8_pieces} pieces. At sixteen thousand pieces BPE gives {bpe16_pieces} and unigram {uni16_pieces}.","why":"Different segmentations place boundary markers at different positions, changing the character sequence the model scores."},"stage_3":{"title":"Character model scoring","in":"The segmented piece sequences from each tokenizer.","do":"An order-five interpolated Kneser-Ney character model assigns a total log-probability to each segmented word.","out":"At eight thousand pieces BPE scores {bpe8_o5} and unigram {uni8_o5}. At sixteen thousand BPE scores {bpe16_o5} and unigram {uni16_o5}. Without the boundary marker the score is {nosub_o5}.","why":"Higher (less negative) log-probability means the character model finds the segmented word more expected."},"stage_4":{"title":"Rank correlation over all types","in":"Scores for all {n} held-out word types and their log held-out counts.","do":"Compute the Spearman rank correlation between scores and log counts across all types.","out":"At eight thousand pieces, order five, BPE reaches {rho_bpe8_all} and unigram {rho_uni8_all}.","why":"The correlation shows how well the character model's ordering of words tracks actual word frequency."},"stage_5":{"title":"The difference d and the verdict","in":"The two correlations from the previous stage.","do":"Compute d as BPE correlation minus unigram correlation, with a bootstrap interval.","out":"d = {d8}, interval {ci8}, below the pre-registered threshold of two hundredths.","why":"A negative d means the unigram tokenizer yields a higher correlation, and the threshold rule confirms a difference only when |d| exceeds two hundredths with the interval excluding zero."},"stepper_example_note":"This one word is an illustration, not evidence, as a single word's score ordering does not decide the correlation across all types.","stepper_buttons":["Previous stage","Next stage"],"stepper_live_prefix":"Stage","explore_title":"Explore the evidence","orders_title":"Gap across orders and subsets","orders_q":"Does the gap between tokenizers hold across n-gram orders and word frequency ranges?","orders_controls":{"model_order":{"label":"Model order","options":["Order 1","Order 3","Order 5"]},"vocabulary_size":{"label":"Vocabulary size"},"word_types":{"label":"Word types included","options":["All word types","Types seen at least twice","Seen once or twice (at or below the median)","Seen more than twice (above the median)"]}},"orders_takeaway_template":"At {vocab} pieces, order {order} on {subset}, BPE reaches {rho_bpe} and unigram {rho_uni}, giving d = {d} with interval {ci}, where negative d means unigram correlates higher.","orders_note":"Each bar starts at zero, and the d value shown is BPE minus unigram, so a negative d means the unigram tokenizer has the higher correlation.","items_title":"Per-word scores and segmentation","items_q":"What does the segmentation do to one word's character-model score?","items_note":"The table shows a seeded random sample of six hundred held-out word types (seed zero), and the aggregate statistics elsewhere use the full set.","items_controls":{"search":"Search by word","sort_by":{"label":"Sort by","options":["Held-out count (high to low)","Word (A to Z)","Word length","BPE minus unigram score (8,000)"]},"vocabulary_size":"Vocabulary size","filter":"Only words where BPE scores higher"},"items_detail_labels":{"word":"Word","held_out_count":"Held-out count","length":"Length (characters)","pieces":"Pieces","score":"Total log-probability","tokenizer_bpe":"BPE","tokenizer_unigram":"Unigram","before_after":"Before and after segmentation","verdict_higher":"{tokenizer} scores higher for this word (held-out count {count}).","verdict_equal":"Both tokenizers give the same score for this word.","no_selection":"Select a word from the table to see its segmentation and scores."},"items_takeaway_template":"Of the {shown} words displayed at {vocab} pieces, {bpe_n} score higher under BPE and {uni_n} under unigram.","mech_title":"Piece count and frequency","mech_q":"Does a tokenizer's piece count carry frequency information, and does the relationship hold on both the validation and held-out word populations?","mech_controls":{"statistic":{"label":"Statistic","options":["Spearman correlation","Variance explained (R-squared)"]},"population":{"label":"Word population","options":["Validation types (16,432)","Held-out types (129,438)"]},"vocabulary_size":"Vocabulary size"},"mech_takeaway_template":"On the {population} at {vocab} pieces, {stat} for piece count against log frequency is {bpe_v} (BPE) and {uni_v} (unigram), and the ordering reverses on the held-out population.","mech_note":"R-squared is computed on the validation population only, and the held-out population reports Spearman correlation only.","try_title":"Try it: what if","tryit_intro":"The what-if views recompute from recorded numbers or from the per-word file and do not run a new experiment.","k_title":"Frequency range and the gap","k_q":"How does restricting word types by their minimum held-out count change the gap between tokenizers?","k_controls":{"min_count":"Minimum held-out count","vocabulary_size":"Vocabulary size"},"k_takeaway_template":"With a minimum held-out count of {k}, {n} types remain at {vocab} pieces, giving BPE {rho_bpe} and unigram {rho_uni} for d = {d}, where negative d means unigram correlates higher.","k_note":"These values are computed from the paper's per-type file and do not appear in the paper. With k of one the numbers match the paper's all-types values, k of two matches the types seen at least twice, and k of three matches the seen-more-than-twice subset; at 16,000 pieces d is near zero at k of five and reverses sign from k of ten upward, a range-restriction effect the paper does not analyze.","thr_title":"Sensitivity to the threshold choice","thr_q":"Which recorded estimates clear a chosen threshold on the absolute value of d?","thr_controls":{"threshold":"Threshold on |d|"},"thr_takeaway_template":"{count} of {total} recorded estimates have |d| at least {thr} with a bootstrap interval excluding zero.","thr_note":"The table lists each recorded estimate with its interval as the run wrote it, and the verdict uses only those recorded numbers.","fail_title":"Where it fails","fail_q":"For which words does the unigram tokenizer not produce a higher character-model score?","fail_controls":{"vocabulary_size":"Vocabulary size","group":{"options":["Words where BPE's score is higher","Words where unigram's score is higher"]}},"fail_takeaway_template":"At {vocab} pieces, {count_group} words score higher under {group} (median count {median_count}, {share_once} once), yet at sixteen thousand pieces more words score higher under BPE while unigram has the larger rank correlation.","fail_not_shown_title":"What the study does not show","fail_not_shown":["One corpus and one language (English WikiText-103).","No neural character-model baseline was tested.","The two-hundredths threshold comes from the analysis plan, not from a power analysis.","The mechanism (piece-count variance explained) reverses on the held-out population, and the cause was not isolated.","The difference depends on scoring variant, reversing under per-symbol normalization and falling under partial control for piece count and word length.","The selected discount sits at the top of its candidate grid, and a wider grid did not pass its calibration check."],"prov_title":"Data behind each view","prov_intro":"Each view's source data file is named beside it in the list below.","gloss_title":"Glossary","gloss":{"Byte pair encoding (BPE)":"A subword tokenization algorithm that iteratively merges the most frequent pair of adjacent symbols in the training corpus until the vocabulary reaches a set size.","Unigram tokenizer":"A subword tokenization algorithm that starts with a large candidate vocabulary and iteratively drops the piece whose removal decreases the training likelihood least, until the target size is reached.","Piece":"A subword unit produced by the tokenizer. A word is split into one or more pieces at segmentation time.","Word type":"A distinct word form in the corpus. The same string appearing many times is one type with a count equal to its occurrences.","Boundary marker":"A vertical-bar character inserted between pieces after segmentation, so the character model distinguishes piece boundaries from positions within a piece.","Character 5-gram model":"A character-level language model of order five that estimates the probability of each character given its four preceding characters in the segmented stream.","Kneser-Ney smoothing":"An interpolated smoothing method for n-gram models that redistributes probability mass using lower-order continuation counts, controlled by a single absolute discount parameter.","Spearman rank correlation":"A nonparametric measure of monotonic association between two ranked variables, ranging from negative one to positive one.","d":"The BPE Spearman correlation minus the unigram Spearman correlation. A negative d means the unigram tokenizer yields the higher correlation with log word frequency.","Bootstrap interval":"A confidence interval estimated by resampling word types with replacement over two thousand draws, taking the central ninety-five percent of the resulting d values.","Pre-registered threshold":"The analysis plan declared a difference confirmed when |d| exceeds two hundredths and the bootstrap interval excludes zero.","Partial control":"A scoring variant that adjusts for piece count and word length, so the remaining correlation reflects information beyond those two predictors.","Per-symbol score":"The total log-probability divided by the number of scored symbols, measuring average rather than total surprisal per character position.","R-squared":"The fraction of variance in log word frequency explained by a linear predictor, here the number of pieces a tokenizer produces.","Absolute discount":"A single non-negative value subtracted from each observed n-gram count during Kneser-Ney smoothing, chosen by grid search on the validation split."},"links_title":"Links","skip":"Skip to main content","nav_label":"Page sections","section_finding":"The finding","section_how":"How it works","section_evidence":"Explore the evidence","section_try":"Try it","section_fail":"Where it fails","section_footer":"Data and terms","chart_alt_headline":"Grouped bar chart showing d values at two vocabulary sizes for three scoring variants, with a reference line at the pre-registered threshold.","chart_alt_orders":"Paired bars showing BPE and unigram Spearman correlations side by side for the selected model order, vocabulary size, and word-type subset, with the d value labeled.","chart_alt_mech":"Paired bars comparing how closely BPE and unigram piece counts track log word frequency on the selected population, measured by the chosen statistic.","chart_alt_k":"Line chart showing d as a function of minimum held-out count, with the sign changing from negative to positive as low-frequency types are excluded.","chart_alt_fail":"Distribution of per-word score differences between tokenizers, split into groups where BPE scores higher and where unigram scores higher.","stage_labels":{"in":"Input","do":"Operation","out":"Output","why":"Purpose"},"stepper_aria":"Stage navigation for scoring walkthrough","terms_heading":"Terms used on this page","readout_hint":"Point at, focus, or tap a mark to read its record.","no_interval":"No interval recorded","zero_label":"No difference","threshold_label":"Pre-registered threshold","axis_d":"d (BPE minus unigram, negative means unigram higher)","axis_rho":"Spearman correlation with log held-out count","axis_r2":"Variance explained in log held-out count (R-squared)","axis_count":"Number of word types","axis_k":"Minimum held-out count (k)","bpe_name":"BPE","unigram_name":"unigram","stat_spearman":"Spearman correlation","stat_r2":"R-squared","population_validation":"validation types (16,432)","population_heldout":"held-out types (129,438)","table_headers":{"estimate":"Estimate","d":"d","interval":"95% interval","clears":"|d| reaches threshold","excludes":"Interval excludes zero"},"row_labels":{"single":"Single draw, seed 0","controlled":"Controlled run, primary draw","replicate":"Replicate draw","total":"Total score","partial":"Partial control","persym":"Per-symbol score"},"subset_table_headers":{"subset":"Word types","n":"Types","d":"d","interval":"95% interval"},"list_heading":"Sampled words","detail_heading":"Word detail","search_placeholder":"1920s","words_shown":"Words shown","group_bpe":"BPE","group_unigram":"unigram","bar_group_labels_note":"Each bar counts all 129,438 held-out word types at the chosen vocabulary size where that tokenizer's total score is higher.","prov_label":"Data file","link_report":"Read the full research report","link_repo":"View the code repository","link_paper":"Read the paper (PDF)","not_applicable":"Not applicable"}</script>
+<script type="application/json" id="data-single" data-source="gen_art_experiment_1/results/method_out.json">{"source_orders":"gen_art_experiment_1/results/method_out.json","orders":{"8000":{"1":{"all":{"n":129438,"rho_bpe":0.197039,"rho_uni":0.229429,"d":-0.032389,"ci":[-0.033861,-0.030948]},"ge2":{"n":78313,"rho_bpe":0.193879,"rho_uni":0.232818,"d":-0.03894,"ci":null},"low":{"n":69224,"rho_bpe":0.048329,"rho_uni":0.050354,"d":-0.002025,"ci":null},"high":{"n":60214,"rho_bpe":0.199641,"rho_uni":0.239649,"d":-0.040007,"ci":null}},"3":{"all":{"n":129438,"rho_bpe":0.265734,"rho_uni":0.286266,"d":-0.020532,"ci":[-0.022275,-0.018734]},"ge2":{"n":78313,"rho_bpe":0.254256,"rho_uni":0.285637,"d":-0.031381,"ci":null},"low":{"n":69224,"rho_bpe":0.066911,"rho_uni":0.066335,"d":0.000576,"ci":null},"high":{"n":60214,"rho_bpe":0.253522,"rho_uni":0.290655,"d":-0.037134,"ci":null}},"5":{"all":{"n":129438,"rho_bpe":0.436839,"rho_uni":0.450745,"d":-0.013906,"ci":[-0.016248,-0.01164]},"ge2":{"n":78313,"rho_bpe":0.441893,"rho_uni":0.470743,"d":-0.02885,"ci":[-0.031904,-0.025946]},"low":{"n":69224,"rho_bpe":0.102198,"rho_uni":0.098774,"d":0.003424,"ci":[-0.000377,0.006997]},"high":{"n":60214,"rho_bpe":0.446798,"rho_uni":0.482634,"d":-0.035836,"ci":[-0.039218,-0.032419]}}},"16000":{"1":{"all":{"n":129438,"rho_bpe":0.205228,"rho_uni":0.237303,"d":-0.032075,"ci":[-0.033493,-0.030572]},"ge2":{"n":78313,"rho_bpe":0.207423,"rho_uni":0.231107,"d":-0.023684,"ci":null},"low":{"n":69224,"rho_bpe":0.046753,"rho_uni":0.054312,"d":-0.007559,"ci":null},"high":{"n":60214,"rho_bpe":0.215488,"rho_uni":0.228832,"d":-0.013345,"ci":null}},"3":{"all":{"n":129438,"rho_bpe":0.293037,"rho_uni":0.325356,"d":-0.032319,"ci":[-0.034161,-0.03043]},"ge2":{"n":78313,"rho_bpe":0.292335,"rho_uni":0.32047,"d":-0.028135,"ci":null},"low":{"n":69224,"rho_bpe":0.068194,"rho_uni":0.074637,"d":-0.006443,"ci":null},"high":{"n":60214,"rho_bpe":0.296976,"rho_uni":0.317444,"d":-0.020468,"ci":null}},"5":{"all":{"n":129438,"rho_bpe":0.456878,"rho_uni":0.484964,"d":-0.028086,"ci":[-0.030348,-0.025894]},"ge2":{"n":78313,"rho_bpe":0.471044,"rho_uni":0.498415,"d":-0.027371,"ci":[-0.030264,-0.024617]},"low":{"n":69224,"rho_bpe":0.10449,"rho_uni":0.109175,"d":-0.004685,"ci":[-0.008653,-0.001006]},"high":{"n":60214,"rho_bpe":0.48118,"rho_uni":0.501932,"d":-0.020753,"ci":[-0.024057,-0.017653]}}}},"concentration":{"d_low_minus_d_high":0.016068,"ci":[0.010795,0.020961]},"length_only_rho":0.101126,"nosubword_rho":0.494544,"piece_count_mech":{"8000":{"bpe":-0.356037,"uni":-0.380708},"16000":{"bpe":-0.419709,"uni":-0.44052}},"replicates":{"8000":{"per_draw":[-0.009098,-0.008392,-0.008336],"mean":-0.008609,"sd":0.000424},"16000":{"per_draw":[-0.021428,-0.022456,-0.022617],"mean":-0.022167,"sd":0.000645}},"sd8":"0.001","sd16":"0.0004","n_types":129438}</script>
+<script type="application/json" id="data-controls" data-source="gen_art_experiment_3/results/method_out.json">{"source":"gen_art_experiment_3/results/method_out.json","configs":{"lm_A|tail_A|v8000|o5":{"draw":["lm_A","tail_A"],"vocab":8000,"n":127271,"rho_bpe":0.448733,"rho_uni":0.460748,"total":{"d":-0.012014,"ci":[-0.014138,-0.009724]},"partial":{"d":-0.005466,"ci":[-0.009588,-0.001291]},"persym":{"d":0.021118,"ci":[0.018465,0.024095]},"placebo_ci_total":[-0.002059,0.002021],"median_split":{"lower_half":0.00046,"upper_half":-0.033988}},"lm_A|tail_A|v16000|o5":{"draw":["lm_A","tail_A"],"vocab":16000,"n":127271,"rho_bpe":0.470323,"rho_uni":0.497446,"total":{"d":-0.027123,"ci":[-0.029245,-0.025002]},"partial":{"d":-0.018779,"ci":[-0.02331,-0.014109]},"persym":{"d":0.005241,"ci":[0.002505,0.008026]},"placebo_ci_total":[-0.002433,0.00238],"median_split":{"lower_half":-0.003784,"upper_half":-0.024375}},"lm_B|tail_A|v8000|o5":{"draw":["lm_B","tail_A"],"vocab":8000,"n":127191,"rho_bpe":0.449474,"rho_uni":0.462152,"total":{"d":-0.012678,"ci":[-0.014957,-0.010415]},"partial":{"d":-0.006248,"ci":[-0.0107,-0.002066]},"persym":{"d":0.018137,"ci":[0.015443,0.020865]},"placebo_ci_total":[-0.002007,0.002429],"median_split":{"lower_half":0.002206,"upper_half":-0.03524}},"lm_B|tail_A|v16000|o5":{"draw":["lm_B","tail_A"],"vocab":16000,"n":127191,"rho_bpe":0.471987,"rho_uni":0.499495,"total":{"d":-0.027507,"ci":[-0.029744,-0.02537]},"partial":{"d":-0.019593,"ci":[-0.02424,-0.015059]},"persym":{"d":0.003082,"ci":[0.000235,0.005844]},"placebo_ci_total":[-0.002782,0.002164],"median_split":{"lower_half":-0.002323,"upper_half":-0.02315}},"lm_A|tail_B|v8000|o5":{"draw":["lm_A","tail_B"],"vocab":8000,"n":132998,"rho_bpe":0.44271,"rho_uni":0.454161,"total":{"d":-0.011451,"ci":[-0.01365,-0.009229]},"partial":{"d":-0.004847,"ci":[-0.008842,-0.000704]},"persym":{"d":0.019158,"ci":[0.016479,0.021877]},"placebo_ci_total":[-0.002539,0.002398],"median_split":{"lower_half":0.004133,"upper_half":-0.033953}},"lm_A|tail_B|v16000|o5":{"draw":["lm_A","tail_B"],"vocab":16000,"n":132998,"rho_bpe":0.463729,"rho_uni":0.489237,"total":{"d":-0.025508,"ci":[-0.027614,-0.023393]},"partial":{"d":-0.015811,"ci":[-0.02031,-0.011453]},"persym":{"d":0.004857,"ci":[0.002012,0.007577]},"placebo_ci_total":[-0.001963,0.002493],"median_split":{"lower_half":0.001468,"upper_half":-0.023232}}}}</script>
+<script type="application/json" id="data-replicates" data-source="gen_art_experiment_5/results/aggregate.json">{"8000":{"per_draw":[-0.009098,-0.008392,-0.008336],"mean":-0.008609,"sd":0.000424},"16000":{"per_draw":[-0.021428,-0.022456,-0.022617],"mean":-0.022167,"sd":0.000645}}</script>
+<script type="application/json" id="data-mechanism" data-source="gen_art_experiment_2/results/method_out.json">{"source":"gen_art_experiment_2/results/method_out.json","bpe_8k":{"r2":0.249772,"rho":-0.553482},"uni_8k":{"r2":0.133118,"rho":-0.431712},"bpe_16k":{"r2":0.18084,"rho":-0.51336},"uni_16k":{"r2":0.087991,"rho":-0.346971},"length_only":{"r2":0.041942,"rho":-0.167232},"n_types":16432,"held_out_piece_spearman":{"8000":{"bpe":-0.356037,"uni":-0.380708},"16000":{"bpe":-0.419709,"uni":-0.44052}}}</script>
+<script type="application/json" id="data-sweep" data-source="gen_art_experiment_1/results/per_type_scores.csv (computed for this page)">{"rule":"Computed for this page from per_type_scores.csv: word types with held-out count at least k, order 5, Spearman against the natural log of held-out count.","rows":[{"k":1,"n":129438,"d8":-0.01391,"rho_bpe8":0.4368,"rho_uni8":0.4507,"d16":-0.02809,"rho_bpe16":0.4569,"rho_uni16":0.485},{"k":2,"n":78313,"d8":-0.02885,"rho_bpe8":0.4419,"rho_uni8":0.4707,"d16":-0.02737,"rho_bpe16":0.471,"rho_uni16":0.4984},{"k":3,"n":60214,"d8":-0.03584,"rho_bpe8":0.4468,"rho_uni8":0.4826,"d16":-0.02075,"rho_bpe16":0.4812,"rho_uni16":0.5019},{"k":5,"n":43906,"d8":-0.04347,"rho_bpe8":0.4524,"rho_uni8":0.4959,"d16":-0.00227,"rho_bpe16":0.4953,"rho_uni16":0.4976},{"k":10,"n":28375,"d8":-0.03604,"rho_bpe8":0.4809,"rho_uni8":0.517,"d16":0.03528,"rho_bpe16":0.5233,"rho_uni16":0.488},{"k":20,"n":17976,"d8":0.00206,"rho_bpe8":0.5336,"rho_uni8":0.5315,"d16":0.06637,"rho_bpe16":0.55,"rho_uni16":0.4836},{"k":50,"n":9421,"d8":0.087,"rho_bpe8":0.5919,"rho_uni8":0.5049,"d16":0.02607,"rho_bpe16":0.4991,"rho_uni16":0.4731},{"k":100,"n":5494,"d8":0.07856,"rho_bpe8":0.5381,"rho_uni8":0.4596,"d16":-0.0108,"rho_bpe16":0.4472,"rho_uni16":0.458}]}</script>
+<script type="application/json" id="data-items" data-source="gen_art_experiment_1/results/per_type_scores.csv (seeded sample)">{"rule":"seeded random sample (random.Random(0)) of 600 of the 129,438 held-out word types in per_type_scores.csv; aggregates elsewhere on this page use the full file","rows":[{"w":"0007","c":1,"t":0,"L":4,"p8":[2,2],"p16":[2,2],"s8":[-15.698,-16.894],"s16":[-15.972,-17.768]},{"w":"06","c":136,"t":6,"L":2,"p8":[2,1],"p16":[1,1],"s8":[-8.569,-7.789],"s16":[-7.496,-7.838]},{"w":"085088","c":1,"t":0,"L":6,"p8":[3,3],"p16":[3,3],"s8":[-23.976,-24.425],"s16":[-24.906,-25.588]},{"w":"105V","c":1,"t":0,"L":4,"p8":[3,2],"p16":[2,2],"s8":[-21.072,-18.787],"s16":[-20.054,-18.888]},{"w":"1142","c":5,"t":0,"L":4,"p8":[3,2],"p16":[2,2],"s8":[-14.072,-13.29],"s16":[-13.274,-13.342]},{"w":"1659","c":8,"t":0,"L":4,"p8":[2,2],"p16":[2,2],"s8":[-13.166,-13.134],"s16":[-13.263,-13.412]},{"w":"1977","c":221,"t":7,"L":4,"p8":[1,2],"p16":[1,2],"s8":[-11.42,-11.359],"s16":[-11.416,-11.365]},{"w":"2007","c":1340,"t":53,"L":4,"p8":[1,1],"p16":[1,1],"s8":[-9.599,-9.459],"s16":[-9.661,-9.528]},{"w":"2173","c":1,"t":0,"L":4,"p8":[3,2],"p16":[3,2],"s8":[-20.089,-17.213],"s16":[-19.591,-17.442]},{"w":"225","c":39,"t":4,"L":3,"p8":[2,2],"p16":[2,2],"s8":[-9.739,-10.417],"s16":[-8.558,-9.501]},{"w":"239PuNO3","c":1,"t":0,"L":8,"p8":[5,5],"p16":[5,5],"s8":[-44.973,-44.154],"s16":[-44.265,-44.787]},{"w":"29541","c":1,"t":0,"L":5,"p8":[3,3],"p16":[3,3],"s8":[-19.492,-21.091],"s16":[-19.965,-22.377]},{"w":"389","c":8,"t":0,"L":3,"p8":[2,2],"p16":[2,2],"s8":[-11.137,-10.884],"s16":[-11.187,-10.917]},{"w":"533","c":14,"t":0,"L":3,"p8":[2,2],"p16":[2,2],"s8":[-10.847,-10.827],"s16":[-10.747,-10.737]},{"w":"551","c":9,"t":0,"L":3,"p8":[2,2],"p16":[2,2],"s8":[-9.857,-9.637],"s16":[-10.073,-9.869]},{"w":"5million","c":1,"t":0,"L":8,"p8":[2,2],"p16":[2,2],"s8":[-18.65,-18.937],"s16":[-18.823,-19.165]},{"w":"836","c":4,"t":0,"L":3,"p8":[2,2],"p16":[2,2],"s8":[-12.836,-12.684],"s16":[-12.987,-12.226]},{"w":"AONBs","c":4,"t":0,"L":5,"p8":[5,5],"p16":[5,4],"s8":[-27.817,-26.986],"s16":[-27.367,-27.947]},{"w":"Abbeville","c":1,"t":0,"L":9,"p8":[3,3],"p16":[3,3],"s8":[-26.586,-26.509],"s16":[-29.133,-23.805]},{"w":"Adana","c":1,"t":0,"L":5,"p8":[2,4],"p16":[2,4],"s8":[-18.188,-17.601],"s16":[-18.103,-18.717]},{"w":"Administration","c":97,"t":11,"L":14,"p8":[1,1],"p16":[1,1],"s8":[-15.946,-16.182],"s16":[-16.645,-16.508]},{"w":"Affirmative","c":1,"t":0,"L":11,"p8":[3,4],"p16":[3,4],"s8":[-23.38,-23.919],"s16":[-23.526,-29.061]},{"w":"Agility","c":1,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-18.167,-19.301],"s16":[-17.998,-19.028]},{"w":"Agriculture","c":27,"t":3,"L":11,"p8":[3,2],"p16":[1,2],"s8":[-18.468,-15.929],"s16":[-12.742,-16.156]},{"w":"Ahtisaari","c":1,"t":0,"L":9,"p8":[5,7],"p16":[4,7],"s8":[-47.133,-40.234],"s16":[-38.758,-41.248]},{"w":"Akershus","c":11,"t":0,"L":8,"p8":[3,5],"p16":[3,5],"s8":[-29.357,-28.686],"s16":[-28.363,-28.957]},{"w":"Akizuki","c":1,"t":0,"L":7,"p8":[4,4],"p16":[3,3],"s8":[-21.295,-28.51],"s16":[-20.958,-22.326]},{"w":"Alarmed","c":6,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-20.196,-19.43],"s16":[-19.079,-20.769]},{"w":"Aldis","c":4,"t":0,"L":5,"p8":[2,3],"p16":[2,3],"s8":[-20.395,-19.621],"s16":[-19.521,-19.487]},{"w":"Alessandra","c":2,"t":0,"L":10,"p8":[4,5],"p16":[4,2],"s8":[-27.51,-28.446],"s16":[-27.73,-26.292]},{"w":"Always","c":15,"t":0,"L":6,"p8":[2,3],"p16":[2,3],"s8":[-15.228,-16.6],"s16":[-14.982,-17.082]},{"w":"Amarak","c":2,"t":0,"L":6,"p8":[3,3],"p16":[3,3],"s8":[-23.176,-20.149],"s16":[-23.114,-20.44]},{"w":"Amina","c":5,"t":0,"L":5,"p8":[3,3],"p16":[3,3],"s8":[-19.206,-16.441],"s16":[-18.634,-16.74]},{"w":"Andala","c":1,"t":0,"L":6,"p8":[2,3],"p16":[2,3],"s8":[-19.582,-19.557],"s16":[-19.425,-19.921]},{"w":"Anko","c":1,"t":0,"L":4,"p8":[2,3],"p16":[2,3],"s8":[-18.269,-17.681],"s16":[-17.902,-17.364]},{"w":"Ashbaugh","c":1,"t":0,"L":8,"p8":[3,3],"p16":[3,3],"s8":[-27.756,-27.426],"s16":[-27.135,-26.99]},{"w":"Attarintiki","c":1,"t":0,"L":11,"p8":[5,8],"p16":[4,8],"s8":[-35.478,-38.788],"s16":[-35.867,-40.047]},{"w":"Attenborough","c":3,"t":0,"L":12,"p8":[3,4],"p16":[3,4],"s8":[-25.659,-29.208],"s16":[-23.34,-29.981]},{"w":"Aush0k","c":1,"t":0,"L":6,"p8":[4,5],"p16":[4,5],"s8":[-40.197,-40.79],"s16":[-39.894,-40.264]},{"w":"Austens","c":1,"t":0,"L":7,"p8":[2,4],"p16":[2,3],"s8":[-16.694,-21.138],"s16":[-19.764,-19.989]},{"w":"Avar","c":4,"t":0,"L":4,"p8":[2,2],"p16":[2,2],"s8":[-16.285,-16.264],"s16":[-15.056,-15.41]},{"w":"Awesome","c":2,"t":0,"L":7,"p8":[4,4],"p16":[4,2],"s8":[-24.985,-23.96],"s16":[-23.316,-16.99]},{"w":"Balkanised","c":1,"t":0,"L":10,"p8":[4,3],"p16":[3,3],"s8":[-24.383,-23.711],"s16":[-22.737,-24.027]},{"w":"Bandung","c":12,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-21.775,-20.604],"s16":[-21.332,-20.182]},{"w":"Barabajan","c":1,"t":0,"L":9,"p8":[4,6],"p16":[4,4],"s8":[-28.1,-27.624],"s16":[-28.199,-34.122]},{"w":"Barnesauger","c":1,"t":0,"L":11,"p8":[4,6],"p16":[4,5],"s8":[-32.045,-30.426],"s16":[-33.592,-31.489]},{"w":"Batavians","c":1,"t":0,"L":9,"p8":[3,3],"p16":[3,3],"s8":[-20.895,-18.265],"s16":[-25.283,-18.842]},{"w":"Baton","c":6,"t":0,"L":5,"p8":[2,2],"p16":[2,2],"s8":[-16.736,-15.66],"s16":[-17.171,-15.686]},{"w":"Berdi","c":1,"t":0,"L":5,"p8":[2,4],"p16":[2,3],"s8":[-17.006,-19.176],"s16":[-17.258,-17.658]},{"w":"Beside","c":5,"t":0,"L":6,"p8":[3,2],"p16":[2,1],"s8":[-14.959,-12.717],"s16":[-17.019,-12.745]},{"w":"Beth","c":26,"t":21,"L":4,"p8":[2,2],"p16":[1,1],"s8":[-12.984,-13.594],"s16":[-12.359,-11.724]},{"w":"Beumers","c":1,"t":0,"L":7,"p8":[3,4],"p16":[3,4],"s8":[-22.78,-22.851],"s16":[-22.695,-26.349]},{"w":"Bhatiari","c":3,"t":0,"L":8,"p8":[4,5],"p16":[4,5],"s8":[-31.481,-28.962],"s16":[-31.22,-30.024]},{"w":"Bigelow","c":16,"t":0,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-21.912,-21.378],"s16":[-20.158,-21.286]},{"w":"Biondo","c":1,"t":0,"L":6,"p8":[3,4],"p16":[3,4],"s8":[-29.217,-30.785],"s16":[-27.127,-29.853]},{"w":"Bordurian","c":3,"t":0,"L":9,"p8":[4,5],"p16":[4,5],"s8":[-30.487,-27.535],"s16":[-28.789,-29.294]},{"w":"Boullion","c":11,"t":0,"L":8,"p8":[4,3],"p16":[3,3],"s8":[-27.617,-27.142],"s16":[-27.826,-26.43]},{"w":"Boutonnat","c":3,"t":0,"L":9,"p8":[4,6],"p16":[4,6],"s8":[-36.781,-38.167],"s16":[-37.138,-38.046]},{"w":"Bovis","c":2,"t":0,"L":5,"p8":[3,3],"p16":[3,3],"s8":[-21.229,-23.343],"s16":[-21.27,-21.407]},{"w":"Brassica","c":1,"t":0,"L":8,"p8":[3,3],"p16":[3,3],"s8":[-21.256,-22.962],"s16":[-21.691,-21.343]},{"w":"Breaker","c":1,"t":0,"L":7,"p8":[2,2],"p16":[2,2],"s8":[-14.931,-13.585],"s16":[-17.062,-15.106]},{"w":"Brickfields","c":1,"t":0,"L":11,"p8":[3,4],"p16":[3,4],"s8":[-25.827,-26.593],"s16":[-25.203,-25.533]},{"w":"Buch","c":2,"t":0,"L":4,"p8":[2,2],"p16":[1,1],"s8":[-12.547,-13.12],"s16":[-15.44,-15.644]},{"w":"Bukhara","c":2,"t":0,"L":7,"p8":[4,4],"p16":[4,3],"s8":[-24.045,-21.243],"s16":[-24.713,-26.22]},{"w":"Bumstead","c":1,"t":0,"L":8,"p8":[3,3],"p16":[3,3],"s8":[-22.739,-25.879],"s16":[-24.894,-23.668]},{"w":"Burkholder","c":2,"t":0,"L":10,"p8":[4,3],"p16":[3,3],"s8":[-22.596,-22.267],"s16":[-23.207,-23.928]},{"w":"Burros","c":1,"t":0,"L":6,"p8":[2,4],"p16":[2,4],"s8":[-19.092,-17.294],"s16":[-18.605,-18.266]},{"w":"Bursuker","c":1,"t":0,"L":8,"p8":[3,4],"p16":[3,4],"s8":[-26.159,-27.105],"s16":[-26.335,-27.627]},{"w":"Bushes","c":2,"t":0,"L":6,"p8":[2,3],"p16":[2,3],"s8":[-15.373,-15.137],"s16":[-14.931,-15.762]},{"w":"Buvette","c":2,"t":0,"L":7,"p8":[3,5],"p16":[3,5],"s8":[-25.466,-26.119],"s16":[-24.565,-25.077]},{"w":"Cap","c":15,"t":0,"L":3,"p8":[1,1],"p16":[1,1],"s8":[-12.399,-12.442],"s16":[-12.737,-12.747]},{"w":"Caprivi","c":1,"t":0,"L":7,"p8":[4,3],"p16":[3,3],"s8":[-25.137,-29.171],"s16":[-29.882,-29.531]},{"w":"Ceyk","c":1,"t":0,"L":4,"p8":[3,4],"p16":[3,4],"s8":[-20.776,-22.091],"s16":[-21.252,-21.542]},{"w":"Chadwick","c":5,"t":0,"L":8,"p8":[3,3],"p16":[2,3],"s8":[-18.579,-18.86],"s16":[-19.335,-18.997]},{"w":"Chaitra","c":2,"t":0,"L":7,"p8":[4,5],"p16":[4,2],"s8":[-24.75,-22.11],"s16":[-23.66,-21.555]},{"w":"Chameleon","c":1,"t":0,"L":9,"p8":[4,5],"p16":[4,4],"s8":[-27.241,-28.502],"s16":[-26.105,-27.882]},{"w":"Chancellorsville","c":4,"t":0,"L":16,"p8":[5,3],"p16":[4,3],"s8":[-31.97,-32.694],"s16":[-36.426,-31.928]},{"w":"Chandalini","c":4,"t":0,"L":10,"p8":[4,5],"p16":[3,5],"s8":[-27.969,-27.525],"s16":[-26.809,-28.55]},{"w":"Charlottenburg","c":3,"t":0,"L":14,"p8":[4,3],"p16":[4,3],"s8":[-25.564,-34.551],"s16":[-32.231,-34.498]},{"w":"Charmian","c":1,"t":0,"L":8,"p8":[3,4],"p16":[3,4],"s8":[-21.879,-20.796],"s16":[-22.701,-22.036]},{"w":"Cheryl","c":9,"t":0,"L":6,"p8":[2,4],"p16":[2,3],"s8":[-18.6,-24.443],"s16":[-18.475,-22.886]},{"w":"Childs","c":6,"t":0,"L":6,"p8":[2,2],"p16":[2,2],"s8":[-16.726,-14.682],"s16":[-16.377,-14.761]},{"w":"Clarence","c":34,"t":2,"L":8,"p8":[2,2],"p16":[2,1],"s8":[-15.753,-17.03],"s16":[-16.974,-17.885]},{"w":"Claustroneuburgensis","c":1,"t":0,"L":20,"p8":[9,8],"p16":[8,8],"s8":[-61.524,-61.849],"s16":[-67.914,-65.53]},{"w":"Cleaner","c":2,"t":0,"L":7,"p8":[3,4],"p16":[3,4],"s8":[-22.647,-24.045],"s16":[-22.446,-23.358]},{"w":"Clergy","c":5,"t":1,"L":6,"p8":[3,4],"p16":[2,4],"s8":[-19.098,-24.529],"s16":[-18.126,-29.077]},{"w":"Committees","c":14,"t":0,"L":10,"p8":[3,2],"p16":[3,2],"s8":[-22.86,-17.468],"s16":[-22.833,-17.717]},{"w":"Complexes","c":1,"t":0,"L":9,"p8":[4,5],"p16":[3,3],"s8":[-22.544,-20.683],"s16":[-22.978,-18.993]},{"w":"Computing","c":10,"t":0,"L":9,"p8":[3,3],"p16":[3,3],"s8":[-21.766,-18.805],"s16":[-21.047,-19.102]},{"w":"Consorts","c":2,"t":0,"L":8,"p8":[3,3],"p16":[3,2],"s8":[-19.005,-19.814],"s16":[-20.932,-18.916]},{"w":"Convict","c":2,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-20.668,-23.141],"s16":[-25.636,-23.932]},{"w":"Coroner","c":4,"t":0,"L":7,"p8":[3,3],"p16":[2,3],"s8":[-19.224,-22.254],"s16":[-20.228,-23.487]},{"w":"Crewe","c":6,"t":4,"L":5,"p8":[2,3],"p16":[2,2],"s8":[-16.22,-18.758],"s16":[-15.648,-17.901]},{"w":"Cronin","c":3,"t":0,"L":6,"p8":[3,3],"p16":[3,3],"s8":[-22.109,-22.008],"s16":[-21.726,-22.349]},{"w":"Crowninshield","c":2,"t":0,"L":13,"p8":[4,3],"p16":[3,3],"s8":[-36.071,-32.376],"s16":[-33.274,-33.273]},{"w":"Cymbopogon","c":1,"t":0,"L":10,"p8":[6,9],"p16":[6,5],"s8":[-34.629,-36.558],"s16":[-33.124,-32.726]},{"w":"Dansk","c":2,"t":0,"L":5,"p8":[3,3],"p16":[3,3],"s8":[-23.436,-23.09],"s16":[-23.349,-23.958]},{"w":"Darlot","c":1,"t":0,"L":6,"p8":[2,2],"p16":[2,2],"s8":[-15.792,-19.608],"s16":[-17.988,-21.842]},{"w":"Declaration","c":37,"t":0,"L":11,"p8":[4,2],"p16":[3,2],"s8":[-21.038,-26.931],"s16":[-22.278,-24.498]},{"w":"Decorum","c":1,"t":0,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-24.067,-23.558],"s16":[-22.907,-24.043]},{"w":"Dells","c":1,"t":0,"L":5,"p8":[3,3],"p16":[3,2],"s8":[-15.84,-16.834],"s16":[-15.407,-16.434]},{"w":"Det","c":19,"t":0,"L":3,"p8":[1,2],"p16":[1,2],"s8":[-12.927,-14.158],"s16":[-13.392,-13.501]},{"w":"Dhabi","c":20,"t":0,"L":5,"p8":[3,4],"p16":[3,4],"s8":[-19.385,-20.753],"s16":[-18.648,-20.11]},{"w":"Didrik","c":1,"t":0,"L":6,"p8":[4,3],"p16":[2,3],"s8":[-25.381,-25.133],"s16":[-21.276,-24.333]},{"w":"Discharged","c":1,"t":0,"L":10,"p8":[2,3],"p16":[2,3],"s8":[-19.584,-21.706],"s16":[-20.013,-21.78]},{"w":"Displacement","c":1,"t":0,"L":12,"p8":[3,3],"p16":[2,2],"s8":[-20.052,-22.731],"s16":[-19.771,-20.213]},{"w":"Doesn","c":3,"t":0,"L":5,"p8":[3,5],"p16":[3,5],"s8":[-22.178,-23.469],"s16":[-25.055,-23.231]},{"w":"Dorken","c":2,"t":0,"L":6,"p8":[3,2],"p16":[3,2],"s8":[-21.638,-18.448],"s16":[-20.847,-18.548]},{"w":"Dress","c":49,"t":0,"L":5,"p8":[2,4],"p16":[2,3],"s8":[-13.571,-18.037],"s16":[-13.654,-18.942]},{"w":"Duhalde","c":4,"t":0,"L":7,"p8":[3,4],"p16":[3,4],"s8":[-26.129,-26.984],"s16":[-24.751,-27.602]},{"w":"Dunlop","c":5,"t":0,"L":6,"p8":[3,2],"p16":[3,2],"s8":[-24.507,-21.854],"s16":[-22.455,-21.348]},{"w":"Each","c":351,"t":19,"L":4,"p8":[1,1],"p16":[1,1],"s8":[-7.893,-8.14],"s16":[-8.392,-8.418]},{"w":"Echevarr","c":1,"t":0,"L":8,"p8":[4,4],"p16":[4,4],"s8":[-31.874,-28.426],"s16":[-30.317,-28.594]},{"w":"Ellora","c":3,"t":0,"L":6,"p8":[3,4],"p16":[3,3],"s8":[-24.897,-18.195],"s16":[-24.463,-21.948]},{"w":"Envelopment","c":1,"t":0,"L":11,"p8":[4,4],"p16":[4,4],"s8":[-28.922,-34.496],"s16":[-30.658,-42.223]},{"w":"Erika","c":18,"t":0,"L":5,"p8":[3,2],"p16":[2,2],"s8":[-16.098,-14.156],"s16":[-12.555,-13.371]},{"w":"Escalante","c":1,"t":0,"L":9,"p8":[4,6],"p16":[4,5],"s8":[-30.39,-28.356],"s16":[-28.481,-28.354]},{"w":"Eukaryotic","c":2,"t":0,"L":10,"p8":[4,5],"p16":[4,5],"s8":[-29.227,-35.998],"s16":[-29.414,-44.185]},{"w":"Excellence","c":10,"t":0,"L":10,"p8":[3,3],"p16":[3,2],"s8":[-18.928,-18.962],"s16":[-19.01,-18.61]},{"w":"Extending","c":4,"t":0,"L":9,"p8":[3,3],"p16":[3,2],"s8":[-14.871,-20.063],"s16":[-18.021,-13.756]},{"w":"FREEHOLD","c":1,"t":0,"L":8,"p8":[8,8],"p16":[6,6],"s8":[-43.147,-42.38],"s16":[-42.858,-40.501]},{"w":"Fakhruddin","c":1,"t":0,"L":10,"p8":[5,8],"p16":[5,4],"s8":[-39.412,-35.482],"s16":[-37.618,-32.987]},{"w":"FanFiction","c":1,"t":0,"L":10,"p8":[3,3],"p16":[3,2],"s8":[-32.592,-30.915],"s16":[-33.827,-30.794]},{"w":"Farr","c":11,"t":1,"L":4,"p8":[2,2],"p16":[2,2],"s8":[-15.398,-13.119],"s16":[-14.172,-13.528]},{"w":"Fazenda","c":2,"t":0,"L":7,"p8":[4,5],"p16":[3,5],"s8":[-26.195,-25.677],"s16":[-23.938,-24.99]},{"w":"Feare","c":1,"t":0,"L":5,"p8":[3,3],"p16":[2,2],"s8":[-18.898,-21.441],"s16":[-16.297,-14.274]},{"w":"Fejervarya","c":1,"t":0,"L":10,"p8":[5,6],"p16":[5,6],"s8":[-50.159,-38.604],"s16":[-46.13,-37.332]},{"w":"Festa","c":5,"t":0,"L":5,"p8":[3,3],"p16":[3,3],"s8":[-18.594,-19.491],"s16":[-17.785,-20.358]},{"w":"Firehouse","c":2,"t":0,"L":9,"p8":[2,2],"p16":[2,2],"s8":[-20.756,-21.923],"s16":[-19.62,-22.742]},{"w":"Formation","c":108,"t":2,"L":9,"p8":[1,1],"p16":[1,1],"s8":[-12.618,-13.248],"s16":[-13.337,-13.508]},{"w":"Fountaine","c":1,"t":0,"L":9,"p8":[3,2],"p16":[3,2],"s8":[-22.744,-16.77],"s16":[-22.644,-17.017]},{"w":"Funniest","c":2,"t":0,"L":8,"p8":[4,4],"p16":[3,4],"s8":[-20.848,-23.76],"s16":[-18.484,-25.062]},{"w":"Furnishing","c":1,"t":0,"L":10,"p8":[3,5],"p16":[3,4],"s8":[-20.551,-24.163],"s16":[-22.323,-24.418]},{"w":"GIUK","c":1,"t":0,"L":4,"p8":[3,3],"p16":[3,3],"s8":[-24.551,-24.381],"s16":[-24.344,-24.319]},{"w":"Gaiety","c":4,"t":0,"L":6,"p8":[3,6],"p16":[2,6],"s8":[-24.17,-25.753],"s16":[-19.604,-26.755]},{"w":"Gao","c":2,"t":0,"L":3,"p8":[3,3],"p16":[2,3],"s8":[-14.425,-13.391],"s16":[-12.764,-12.734]},{"w":"Genealogy","c":1,"t":0,"L":9,"p8":[4,4],"p16":[3,4],"s8":[-22.42,-24.631],"s16":[-26.584,-25.957]},{"w":"Gideon","c":16,"t":2,"L":6,"p8":[3,3],"p16":[3,1],"s8":[-20.048,-19.256],"s16":[-18.793,-15.266]},{"w":"Givenchy","c":1,"t":0,"L":8,"p8":[4,3],"p16":[2,3],"s8":[-27.076,-25.923],"s16":[-24.924,-30.485]},{"w":"Goodale","c":1,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-20.926,-23.625],"s16":[-20.667,-23.951]},{"w":"Gopalan","c":1,"t":0,"L":7,"p8":[4,3],"p16":[2,2],"s8":[-23.521,-17.56],"s16":[-24.245,-15.837]},{"w":"Graduates","c":1,"t":0,"L":9,"p8":[4,5],"p16":[3,2],"s8":[-20.887,-24.78],"s16":[-17.833,-15.106]},{"w":"Grana","c":1,"t":0,"L":5,"p8":[3,3],"p16":[2,2],"s8":[-17.62,-13.632],"s16":[-17.065,-14.748]},{"w":"Grease","c":2,"t":0,"L":6,"p8":[2,2],"p16":[2,2],"s8":[-14.773,-16.206],"s16":[-17.368,-16.463]},{"w":"Grindhouse","c":2,"t":0,"L":10,"p8":[3,4],"p16":[3,4],"s8":[-26.997,-28.223],"s16":[-25.248,-28.523]},{"w":"Hawkesworth","c":1,"t":0,"L":11,"p8":[3,4],"p16":[3,2],"s8":[-20.862,-23.897],"s16":[-20.982,-19.651]},{"w":"Hendler","c":9,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-17.595,-19.368],"s16":[-17.913,-20.998]},{"w":"Hereafter","c":1,"t":0,"L":9,"p8":[2,2],"p16":[2,2],"s8":[-21.633,-17.175],"s16":[-22.046,-17.304]},{"w":"Hermione","c":22,"t":0,"L":8,"p8":[3,4],"p16":[3,4],"s8":[-23.764,-25.799],"s16":[-26.059,-27.752]},{"w":"Hertz","c":4,"t":0,"L":5,"p8":[3,2],"p16":[2,2],"s8":[-19.474,-19.128],"s16":[-18.5,-21.762]},{"w":"Himmelstein","c":1,"t":0,"L":11,"p8":[4,4],"p16":[4,2],"s8":[-28.22,-28.707],"s16":[-25.598,-27.622]},{"w":"Hispaniola","c":12,"t":0,"L":10,"p8":[4,5],"p16":[4,5],"s8":[-25.973,-30.758],"s16":[-27.11,-33.079]},{"w":"Hodeida","c":7,"t":0,"L":7,"p8":[3,6],"p16":[3,6],"s8":[-33.873,-24.173],"s16":[-32.238,-26.092]},{"w":"Hvap","c":3,"t":0,"L":4,"p8":[3,4],"p16":[3,4],"s8":[-28.22,-23.271],"s16":[-27.049,-22.539]},{"w":"Hyden","c":2,"t":0,"L":5,"p8":[2,2],"p16":[2,2],"s8":[-10.347,-16.371],"s16":[-11.984,-15.956]},{"w":"Hyllie","c":7,"t":0,"L":6,"p8":[3,4],"p16":[3,4],"s8":[-22.99,-22.527],"s16":[-21.788,-21.756]},{"w":"Incidents","c":4,"t":0,"L":9,"p8":[2,6],"p16":[2,2],"s8":[-16.312,-25.888],"s16":[-17.769,-14.975]},{"w":"Inskip","c":3,"t":1,"L":6,"p8":[3,3],"p16":[3,3],"s8":[-25.271,-22.862],"s16":[-24.833,-23.36]},{"w":"Instrumental","c":15,"t":0,"L":12,"p8":[4,2],"p16":[1,1],"s8":[-27.122,-18.524],"s16":[-17.481,-17.036]},{"w":"Interchange","c":25,"t":0,"L":11,"p8":[2,2],"p16":[2,2],"s8":[-18.137,-20.722],"s16":[-20.121,-21.319]},{"w":"Intermission","c":1,"t":0,"L":12,"p8":[2,2],"p16":[2,2],"s8":[-18.091,-19.578],"s16":[-19.35,-19.692]},{"w":"Interplay","c":7,"t":0,"L":9,"p8":[2,2],"p16":[2,2],"s8":[-17.925,-18.422],"s16":[-18.517,-18.538]},{"w":"Interregnum","c":1,"t":0,"L":11,"p8":[3,5],"p16":[3,5],"s8":[-24.039,-29.471],"s16":[-25.658,-31.411]},{"w":"Intricate","c":1,"t":0,"L":9,"p8":[3,4],"p16":[3,3],"s8":[-20.94,-24.466],"s16":[-22.658,-26.361]},{"w":"Jihei","c":1,"t":0,"L":5,"p8":[4,4],"p16":[4,4],"s8":[-22.632,-23.386],"s16":[-20.494,-23.751]},{"w":"Jongkind","c":1,"t":0,"L":8,"p8":[3,3],"p16":[3,3],"s8":[-30.007,-29.448],"s16":[-28.78,-32.635]},{"w":"Jos","c":107,"t":8,"L":3,"p8":[1,2],"p16":[1,1],"s8":[-9.868,-9.695],"s16":[-9.974,-9.936]},{"w":"Kaafjord","c":1,"t":0,"L":8,"p8":[5,6],"p16":[4,3],"s8":[-25.967,-26.169],"s16":[-24.88,-22.322]},{"w":"Kagayaki","c":1,"t":0,"L":8,"p8":[5,4],"p16":[4,3],"s8":[-33.478,-34.85],"s16":[-32.379,-37.899]},{"w":"Kaitlin","c":1,"t":0,"L":7,"p8":[4,4],"p16":[3,4],"s8":[-29.43,-27.727],"s16":[-26.175,-27.618]},{"w":"Karel","c":6,"t":0,"L":5,"p8":[2,3],"p16":[2,3],"s8":[-14.51,-18.231],"s16":[-15.086,-17.846]},{"w":"Katselas","c":1,"t":0,"L":8,"p8":[4,7],"p16":[4,6],"s8":[-33.374,-28.426],"s16":[-30.444,-29.352]},{"w":"Kazuko","c":3,"t":0,"L":6,"p8":[3,4],"p16":[3,3],"s8":[-19.648,-21.674],"s16":[-20.173,-19.879]},{"w":"Kelso","c":3,"t":0,"L":5,"p8":[2,4],"p16":[2,3],"s8":[-14.365,-16.442],"s16":[-14.407,-17.381]},{"w":"Kiyotsugu","c":1,"t":0,"L":9,"p8":[5,7],"p16":[5,7],"s8":[-34.573,-34.146],"s16":[-38.451,-36.965]},{"w":"KleinSmid","c":1,"t":0,"L":9,"p8":[5,5],"p16":[4,3],"s8":[-43.857,-43.66],"s16":[-39.134,-36.711]},{"w":"Kojima","c":7,"t":0,"L":6,"p8":[3,4],"p16":[3,2],"s8":[-15.426,-17.553],"s16":[-15.881,-15.314]},{"w":"Kond","c":2,"t":0,"L":4,"p8":[2,3],"p16":[2,2],"s8":[-14.162,-12.788],"s16":[-13.842,-13.31]},{"w":"Koreas","c":1,"t":0,"L":6,"p8":[2,2],"p16":[2,2],"s8":[-17.004,-16.513],"s16":[-16.738,-17.273]},{"w":"Korin","c":3,"t":0,"L":5,"p8":[3,3],"p16":[2,2],"s8":[-18.646,-17.044],"s16":[-17.236,-17.311]},{"w":"Krommespruit","c":1,"t":0,"L":12,"p8":[6,7],"p16":[6,7],"s8":[-45.613,-44.786],"s16":[-42.23,-47.384]},{"w":"Lamberk","c":1,"t":0,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-26.367,-19.617],"s16":[-28.291,-22.773]},{"w":"Larvacea","c":3,"t":0,"L":8,"p8":[4,5],"p16":[4,5],"s8":[-31.26,-35.752],"s16":[-30.284,-34.844]},{"w":"Latent","c":2,"t":0,"L":6,"p8":[3,3],"p16":[2,3],"s8":[-18.36,-24.241],"s16":[-17.395,-25.399]},{"w":"Launch","c":5,"t":0,"L":6,"p8":[2,2],"p16":[2,1],"s8":[-14.591,-15.5],"s16":[-14.888,-13.199]},{"w":"Lavoisier","c":20,"t":0,"L":9,"p8":[4,6],"p16":[4,6],"s8":[-34.578,-29.521],"s16":[-32.877,-31.137]},{"w":"Layard","c":2,"t":0,"L":6,"p8":[3,2],"p16":[2,2],"s8":[-19.705,-20.702],"s16":[-20.066,-22.074]},{"w":"Leaking","c":1,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-14.544,-15.479],"s16":[-15.133,-18.572]},{"w":"Lied","c":10,"t":0,"L":4,"p8":[2,2],"p16":[2,2],"s8":[-13.651,-13.09],"s16":[-12.997,-12.912]},{"w":"Lise","c":2,"t":0,"L":4,"p8":[2,3],"p16":[2,3],"s8":[-14.931,-14.348],"s16":[-14.472,-14.554]},{"w":"Listrophoridae","c":1,"t":0,"L":14,"p8":[7,9],"p16":[4,9],"s8":[-40.338,-44.338],"s16":[-34.798,-46.4]},{"w":"Lobaria","c":1,"t":0,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-23.024,-27.388],"s16":[-21.987,-27.88]},{"w":"Loew","c":2,"t":0,"L":4,"p8":[2,3],"p16":[2,3],"s8":[-16.307,-20.063],"s16":[-16.54,-20.094]},{"w":"Lubar","c":1,"t":0,"L":5,"p8":[3,2],"p16":[3,2],"s8":[-21.122,-19.162],"s16":[-19.331,-18.911]},{"w":"Lurie","c":7,"t":0,"L":5,"p8":[3,2],"p16":[3,2],"s8":[-17.985,-14.293],"s16":[-16.726,-15.337]},{"w":"Lusatia","c":4,"t":0,"L":7,"p8":[4,6],"p16":[4,6],"s8":[-24.001,-24.166],"s16":[-23.993,-22.91]},{"w":"Lynn","c":27,"t":1,"L":4,"p8":[2,4],"p16":[1,1],"s8":[-8.674,-13.279],"s16":[-9.38,-9.737]},{"w":"MacIains","c":1,"t":0,"L":8,"p8":[3,5],"p16":[3,5],"s8":[-30.899,-34.337],"s16":[-31.49,-35.212]},{"w":"Malaparte","c":1,"t":0,"L":9,"p8":[3,5],"p16":[3,3],"s8":[-30.001,-29.451],"s16":[-30.744,-24.693]},{"w":"Malplaquet","c":1,"t":0,"L":10,"p8":[5,4],"p16":[5,3],"s8":[-35.635,-38.852],"s16":[-37.616,-40.07]},{"w":"Manchu","c":2,"t":8,"L":6,"p8":[3,2],"p16":[3,2],"s8":[-20.832,-17.516],"s16":[-22.042,-17.098]},{"w":"Mardela","c":1,"t":0,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-24.3,-29.767],"s16":[-24.983,-31.247]},{"w":"Marple","c":1,"t":0,"L":6,"p8":[2,2],"p16":[2,2],"s8":[-23.218,-23.67],"s16":[-24.709,-25.825]},{"w":"Maternity","c":2,"t":0,"L":9,"p8":[4,4],"p16":[3,3],"s8":[-28.228,-24.844],"s16":[-24.915,-28.731]},{"w":"Mathis","c":4,"t":0,"L":6,"p8":[2,2],"p16":[2,2],"s8":[-14.705,-17.123],"s16":[-14.68,-18.518]},{"w":"Matsuno","c":2,"t":0,"L":7,"p8":[4,4],"p16":[4,3],"s8":[-27.446,-25.894],"s16":[-24.271,-27.421]},{"w":"Matushenko","c":5,"t":0,"L":10,"p8":[4,4],"p16":[4,4],"s8":[-34.734,-28.128],"s16":[-32.331,-28.734]},{"w":"Maylunas","c":1,"t":0,"L":8,"p8":[4,5],"p16":[4,5],"s8":[-30.045,-30.028],"s16":[-30.149,-32.932]},{"w":"McChesney","c":3,"t":0,"L":9,"p8":[4,5],"p16":[3,5],"s8":[-35.856,-35.657],"s16":[-36.613,-33.836]},{"w":"McCorkindale","c":1,"t":0,"L":12,"p8":[4,5],"p16":[4,5],"s8":[-35.65,-36.411],"s16":[-34.695,-38.38]},{"w":"McInnes","c":2,"t":0,"L":7,"p8":[3,5],"p16":[3,5],"s8":[-21.224,-20.554],"s16":[-23.059,-22.828]},{"w":"Meccan","c":32,"t":0,"L":6,"p8":[3,3],"p16":[3,3],"s8":[-22.719,-23.794],"s16":[-21.448,-25.046]},{"w":"Medicaid","c":3,"t":0,"L":8,"p8":[3,3],"p16":[2,3],"s8":[-21.109,-21.973],"s16":[-19.635,-21.473]},{"w":"Meichtry","c":2,"t":0,"L":8,"p8":[3,3],"p16":[3,3],"s8":[-26.231,-23.909],"s16":[-25.97,-24.47]},{"w":"Meurig","c":2,"t":0,"L":6,"p8":[3,3],"p16":[3,3],"s8":[-29.018,-31.06],"s16":[-29.086,-29.619]},{"w":"Midseason","c":1,"t":0,"L":9,"p8":[2,2],"p16":[2,2],"s8":[-19.576,-18.025],"s16":[-19.516,-17.69]},{"w":"Missouri","c":123,"t":2,"L":8,"p8":[3,2],"p16":[1,2],"s8":[-18.518,-18.242],"s16":[-15.625,-17.093]},{"w":"Monique","c":3,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-18.785,-18.646],"s16":[-19.901,-18.705]},{"w":"Moris","c":1,"t":0,"L":5,"p8":[2,2],"p16":[2,2],"s8":[-16.405,-16.051],"s16":[-16.33,-17.323]},{"w":"Moukalaba","c":1,"t":0,"L":9,"p8":[5,7],"p16":[5,5],"s8":[-34.385,-35.792],"s16":[-31.967,-33.11]},{"w":"Musicus","c":1,"t":0,"L":7,"p8":[2,2],"p16":[2,2],"s8":[-21.021,-20.005],"s16":[-18.916,-20.677]},{"w":"Mussolini","c":6,"t":0,"L":9,"p8":[3,5],"p16":[3,3],"s8":[-24.551,-26.307],"s16":[-23.705,-27.669]},{"w":"Mycelial","c":1,"t":0,"L":8,"p8":[3,3],"p16":[3,5],"s8":[-27.963,-28.553],"s16":[-27.523,-27.616]},{"w":"Mysteriously","c":1,"t":0,"L":12,"p8":[4,3],"p16":[2,3],"s8":[-22.978,-33.916],"s16":[-22.425,-33.947]},{"w":"NCC","c":12,"t":0,"L":3,"p8":[3,2],"p16":[2,2],"s8":[-13.736,-13.016],"s16":[-14.249,-13.12]},{"w":"Nada","c":3,"t":0,"L":4,"p8":[2,1],"p16":[2,1],"s8":[-16.754,-15.1],"s16":[-15.72,-15.694]},{"w":"Neuburg","c":2,"t":0,"L":7,"p8":[4,3],"p16":[3,2],"s8":[-28.168,-20.724],"s16":[-28.416,-19.497]},{"w":"Neve","c":4,"t":2,"L":4,"p8":[2,1],"p16":[2,1],"s8":[-14.026,-13.292],"s16":[-15.084,-13.7]},{"w":"Nissle","c":1,"t":0,"L":6,"p8":[3,4],"p16":[3,4],"s8":[-24.091,-21.816],"s16":[-23.232,-22.822]},{"w":"Northern","c":319,"t":23,"L":8,"p8":[1,1],"p16":[1,1],"s8":[-12.506,-12.631],"s16":[-13.034,-12.822]},{"w":"Notation","c":1,"t":0,"L":8,"p8":[2,2],"p16":[2,2],"s8":[-12.45,-17.469],"s16":[-15.347,-17.622]},{"w":"Obama","c":82,"t":2,"L":5,"p8":[2,5],"p16":[2,3],"s8":[-9.822,-17.368],"s16":[-10.38,-10.667]},{"w":"Oban","c":1,"t":0,"L":4,"p8":[2,2],"p16":[2,2],"s8":[-15.379,-15.042],"s16":[-15.214,-11.761]},{"w":"Oliveira","c":4,"t":0,"L":8,"p8":[4,5],"p16":[3,5],"s8":[-30.054,-27.247],"s16":[-24.843,-27.494]},{"w":"Oxen","c":2,"t":0,"L":4,"p8":[2,4],"p16":[2,2],"s8":[-10.062,-14.912],"s16":[-10.237,-12.312]},{"w":"P2P","c":1,"t":0,"L":3,"p8":[3,3],"p16":[3,3],"s8":[-23.497,-23.774],"s16":[-23.749,-24.106]},{"w":"Pak","c":6,"t":2,"L":3,"p8":[1,2],"p16":[1,2],"s8":[-15.947,-16.023],"s16":[-16.091,-16.055]},{"w":"Paley","c":5,"t":0,"L":5,"p8":[3,2],"p16":[2,2],"s8":[-16.6,-15.725],"s16":[-13.602,-13.401]},{"w":"Pare","c":2,"t":0,"L":4,"p8":[2,2],"p16":[2,2],"s8":[-16.214,-13.345],"s16":[-16.086,-12.594]},{"w":"Parenting","c":1,"t":0,"L":9,"p8":[3,3],"p16":[3,2],"s8":[-19.691,-22.084],"s16":[-20.898,-18.062]},{"w":"Parenzo","c":1,"t":0,"L":7,"p8":[3,4],"p16":[3,2],"s8":[-21.218,-24.268],"s16":[-21.369,-29.888]},{"w":"Peaches","c":4,"t":0,"L":7,"p8":[3,4],"p16":[2,3],"s8":[-16.971,-15.093],"s16":[-17.827,-14.942]},{"w":"Pentjoeri","c":3,"t":0,"L":9,"p8":[5,5],"p16":[5,5],"s8":[-39.018,-38.193],"s16":[-37.452,-38.89]},{"w":"Petersburg","c":82,"t":1,"L":10,"p8":[3,2],"p16":[2,2],"s8":[-20.502,-17.183],"s16":[-19.325,-17.382]},{"w":"Piggy","c":2,"t":0,"L":5,"p8":[3,4],"p16":[3,3],"s8":[-19.157,-17.617],"s16":[-18.516,-15.516]},{"w":"Pimpinela","c":1,"t":0,"L":9,"p8":[4,6],"p16":[4,6],"s8":[-34.919,-33.428],"s16":[-33.881,-35.06]},{"w":"Piru","c":1,"t":0,"L":4,"p8":[3,2],"p16":[2,2],"s8":[-18.329,-17.009],"s16":[-18.181,-19.652]},{"w":"Pleavin","c":1,"t":0,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-22.269,-18.449],"s16":[-22.712,-17.187]},{"w":"Poulin","c":2,"t":0,"L":6,"p8":[3,3],"p16":[3,3],"s8":[-19.728,-18.832],"s16":[-18.173,-19.46]},{"w":"Progressives","c":7,"t":0,"L":12,"p8":[3,3],"p16":[2,2],"s8":[-21.163,-19.583],"s16":[-18.993,-18.383]},{"w":"Prohibido","c":1,"t":0,"L":9,"p8":[3,4],"p16":[3,3],"s8":[-19.542,-24.062],"s16":[-20.362,-21.178]},{"w":"Promises","c":1,"t":0,"L":8,"p8":[3,5],"p16":[2,2],"s8":[-15.893,-25.653],"s16":[-18.059,-16.258]},{"w":"Prosefhi","c":1,"t":0,"L":8,"p8":[4,5],"p16":[4,5],"s8":[-39.175,-33.45],"s16":[-36.88,-36.225]},{"w":"Punjabi","c":11,"t":0,"L":7,"p8":[5,2],"p16":[2,2],"s8":[-25.032,-13.76],"s16":[-14.518,-13.878]},{"w":"Put","c":14,"t":0,"L":3,"p8":[1,2],"p16":[1,2],"s8":[-11.632,-12.04],"s16":[-11.857,-12.279]},{"w":"Qigang","c":1,"t":0,"L":6,"p8":[3,4],"p16":[3,3],"s8":[-21.449,-21.485],"s16":[-23.499,-20.676]},{"w":"Quezon","c":11,"t":11,"L":6,"p8":[3,3],"p16":[2,3],"s8":[-20.281,-17.847],"s16":[-17.083,-15.693]},{"w":"Ramesh","c":4,"t":0,"L":6,"p8":[3,4],"p16":[3,4],"s8":[-20.871,-19.426],"s16":[-20.893,-19.414]},{"w":"Randa","c":1,"t":0,"L":5,"p8":[2,3],"p16":[2,3],"s8":[-14.006,-14.46],"s16":[-18.52,-14.611]},{"w":"Ransford","c":1,"t":0,"L":8,"p8":[3,5],"p16":[3,5],"s8":[-19.019,-23.763],"s16":[-18.91,-23.778]},{"w":"Resa","c":2,"t":0,"L":4,"p8":[2,3],"p16":[2,3],"s8":[-15.901,-16.366],"s16":[-15.79,-16.899]},{"w":"Reverse","c":3,"t":0,"L":7,"p8":[3,2],"p16":[3,2],"s8":[-18.547,-18.655],"s16":[-19.661,-18.686]},{"w":"Rhineland","c":8,"t":0,"L":9,"p8":[3,2],"p16":[3,2],"s8":[-21.608,-16.614],"s16":[-23.226,-16.706]},{"w":"Rossa","c":1,"t":0,"L":5,"p8":[2,2],"p16":[2,2],"s8":[-15.844,-16.917],"s16":[-15.557,-16.468]},{"w":"Rotman","c":1,"t":0,"L":6,"p8":[3,3],"p16":[2,3],"s8":[-18.842,-20.634],"s16":[-19.604,-20.09]},{"w":"Ruslan","c":1,"t":0,"L":6,"p8":[3,3],"p16":[2,3],"s8":[-25.315,-20.978],"s16":[-22.45,-21.532]},{"w":"Ruthyn","c":1,"t":0,"L":6,"p8":[3,4],"p16":[2,3],"s8":[-21.144,-21.082],"s16":[-21.663,-22.593]},{"w":"SDG","c":1,"t":0,"L":3,"p8":[3,3],"p16":[3,3],"s8":[-17.507,-16.984],"s16":[-16.533,-15.988]},{"w":"ST225152","c":1,"t":0,"L":8,"p8":[6,6],"p16":[4,5],"s8":[-41.587,-42.389],"s16":[-39.13,-41.23]},{"w":"STORE","c":1,"t":0,"L":5,"p8":[5,5],"p16":[3,3],"s8":[-20.391,-21.427],"s16":[-17.195,-19.93]},{"w":"Salaries","c":1,"t":0,"L":8,"p8":[2,3],"p16":[2,2],"s8":[-17.639,-18.931],"s16":[-18.528,-21.3]},{"w":"Sangstha","c":1,"t":0,"L":8,"p8":[5,5],"p16":[4,5],"s8":[-28.538,-29.952],"s16":[-28.685,-28.309]},{"w":"Schmid","c":2,"t":0,"L":6,"p8":[2,2],"p16":[2,1],"s8":[-17.038,-15.902],"s16":[-17.041,-17.979]},{"w":"Schumpeter","c":6,"t":0,"L":10,"p8":[4,5],"p16":[4,5],"s8":[-23.983,-28.727],"s16":[-24.003,-32.225]},{"w":"Shamsher","c":1,"t":0,"L":8,"p8":[3,4],"p16":[3,4],"s8":[-26.279,-27.427],"s16":[-26.692,-27.146]},{"w":"Shantung","c":1,"t":0,"L":8,"p8":[3,4],"p16":[3,3],"s8":[-26.563,-23.627],"s16":[-24.82,-24.244]},{"w":"Shoalhaven","c":1,"t":0,"L":10,"p8":[5,5],"p16":[4,5],"s8":[-30.533,-36.204],"s16":[-39.506,-36.453]},{"w":"Shuttle","c":10,"t":0,"L":7,"p8":[3,2],"p16":[3,2],"s8":[-18.845,-14.059],"s16":[-18.494,-13.879]},{"w":"Siddhartha","c":4,"t":0,"L":10,"p8":[6,7],"p16":[4,5],"s8":[-33.268,-31.824],"s16":[-30.484,-28.972]},{"w":"Simudzai","c":1,"t":0,"L":8,"p8":[3,4],"p16":[3,4],"s8":[-32.122,-38.35],"s16":[-36.189,-37.303]},{"w":"Sixties","c":2,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-14.06,-16.01],"s16":[-13.915,-17.243]},{"w":"Skrzynno","c":1,"t":0,"L":8,"p8":[5,7],"p16":[5,7],"s8":[-40.969,-33.67],"s16":[-38.674,-31.605]},{"w":"Sky1","c":6,"t":0,"L":4,"p8":[2,2],"p16":[2,2],"s8":[-12.612,-12.658],"s16":[-12.942,-13.072]},{"w":"Slatina","c":2,"t":0,"L":7,"p8":[3,4],"p16":[3,2],"s8":[-21.884,-20.58],"s16":[-21.19,-19.752]},{"w":"Smack","c":2,"t":0,"L":5,"p8":[2,1],"p16":[1,1],"s8":[-12.274,-13.093],"s16":[-13.553,-12.707]},{"w":"Snuka","c":1,"t":0,"L":5,"p8":[3,4],"p16":[3,3],"s8":[-19.121,-22.036],"s16":[-17.747,-21.124]},{"w":"Socarr","c":1,"t":0,"L":6,"p8":[2,4],"p16":[2,4],"s8":[-24.478,-23.186],"s16":[-24.723,-24.192]},{"w":"Songbirds","c":1,"t":0,"L":9,"p8":[2,2],"p16":[2,2],"s8":[-20.594,-21.024],"s16":[-20.748,-21.53]},{"w":"Sorriso","c":1,"t":0,"L":7,"p8":[4,5],"p16":[3,5],"s8":[-30.197,-27.13],"s16":[-25.522,-26.912]},{"w":"Srikalahasti","c":2,"t":0,"L":12,"p8":[7,7],"p16":[6,7],"s8":[-46.844,-41.233],"s16":[-43.618,-36.202]},{"w":"Stafford","c":28,"t":2,"L":8,"p8":[2,2],"p16":[1,1],"s8":[-16.058,-14.821],"s16":[-16.226,-16.466]},{"w":"Stapylton","c":1,"t":0,"L":9,"p8":[4,7],"p16":[4,5],"s8":[-31.554,-32.802],"s16":[-30.941,-33.849]},{"w":"Steynings","c":5,"t":0,"L":9,"p8":[4,6],"p16":[4,6],"s8":[-34.557,-30.549],"s16":[-33.942,-32.108]},{"w":"Stuever","c":1,"t":0,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-30.151,-25.212],"s16":[-28.634,-26.657]},{"w":"Subramanyam","c":2,"t":0,"L":11,"p8":[5,5],"p16":[5,6],"s8":[-37.383,-47.944],"s16":[-36.68,-46.917]},{"w":"Suikoden","c":1,"t":0,"L":8,"p8":[4,5],"p16":[4,5],"s8":[-31.204,-31.854],"s16":[-31.799,-31.787]},{"w":"Sukarno","c":14,"t":0,"L":7,"p8":[4,5],"p16":[3,3],"s8":[-24.218,-24.672],"s16":[-25.165,-18.227]},{"w":"Sverdlovsk","c":3,"t":0,"L":10,"p8":[5,6],"p16":[5,6],"s8":[-40.506,-38.074],"s16":[-36.919,-38.011]},{"w":"Talwinder","c":1,"t":0,"L":9,"p8":[3,4],"p16":[3,4],"s8":[-29.05,-28.738],"s16":[-28.74,-29.143]},{"w":"Taoism","c":3,"t":0,"L":6,"p8":[3,4],"p16":[3,4],"s8":[-26.094,-24.69],"s16":[-24.237,-23.69]},{"w":"Telfan","c":1,"t":0,"L":6,"p8":[3,3],"p16":[3,3],"s8":[-26.962,-18.218],"s16":[-25.318,-17.845]},{"w":"Tenerife","c":2,"t":0,"L":8,"p8":[3,5],"p16":[3,3],"s8":[-26.828,-26.59],"s16":[-26.538,-27.736]},{"w":"Thenna","c":1,"t":0,"L":6,"p8":[2,4],"p16":[2,4],"s8":[-16.065,-22.843],"s16":[-19.522,-23.105]},{"w":"Transloy","c":1,"t":0,"L":8,"p8":[3,4],"p16":[3,4],"s8":[-28.598,-21.661],"s16":[-27.429,-29.684]},{"w":"Trax","c":7,"t":0,"L":4,"p8":[3,3],"p16":[3,2],"s8":[-16.76,-16.783],"s16":[-15.235,-20.696]},{"w":"Trenggalek","c":1,"t":0,"L":10,"p8":[5,6],"p16":[4,4],"s8":[-32.231,-38.364],"s16":[-36.246,-41.367]},{"w":"Trivial","c":1,"t":0,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-21.753,-20.131],"s16":[-20.808,-19.415]},{"w":"Tsuga","c":1,"t":0,"L":5,"p8":[3,4],"p16":[3,3],"s8":[-15.695,-19.239],"s16":[-15.116,-14.776]},{"w":"Tzachas","c":24,"t":0,"L":7,"p8":[4,4],"p16":[4,3],"s8":[-32.332,-32.655],"s16":[-30.298,-36.523]},{"w":"UNSCOM","c":1,"t":0,"L":6,"p8":[4,3],"p16":[3,3],"s8":[-21.471,-18.761],"s16":[-20.49,-18.781]},{"w":"Ugandans","c":2,"t":0,"L":8,"p8":[4,5],"p16":[4,3],"s8":[-24.425,-24.546],"s16":[-24.011,-22.418]},{"w":"Upfront","c":1,"t":0,"L":7,"p8":[2,2],"p16":[2,2],"s8":[-17.233,-18.468],"s16":[-17.262,-17.144]},{"w":"V2","c":2,"t":0,"L":2,"p8":[2,2],"p16":[2,2],"s8":[-11.422,-11.588],"s16":[-11.487,-11.546]},{"w":"Vedanta","c":4,"t":0,"L":7,"p8":[3,5],"p16":[2,4],"s8":[-21.868,-20.382],"s16":[-17.619,-16.209]},{"w":"Vettuva","c":1,"t":0,"L":7,"p8":[4,7],"p16":[4,4],"s8":[-31.645,-32.633],"s16":[-29.161,-28.77]},{"w":"Vickers","c":36,"t":9,"L":7,"p8":[3,4],"p16":[2,2],"s8":[-16.048,-15.708],"s16":[-14.04,-16.989]},{"w":"Vistula","c":21,"t":0,"L":7,"p8":[3,4],"p16":[3,3],"s8":[-23.208,-21.927],"s16":[-22.51,-23.975]},{"w":"Volodislav","c":3,"t":0,"L":10,"p8":[4,5],"p16":[4,5],"s8":[-31.089,-31.588],"s16":[-32.607,-31.656]},{"w":"Voltaire","c":6,"t":0,"L":8,"p8":[3,3],"p16":[3,3],"s8":[-15.025,-18.188],"s16":[-16.772,-18.961]},{"w":"Wajda","c":1,"t":0,"L":5,"p8":[3,5],"p16":[3,5],"s8":[-24.291,-23.655],"s16":[-23.405,-22.417]},{"w":"Walbrook","c":2,"t":0,"L":8,"p8":[3,2],"p16":[2,2],"s8":[-21.687,-21.945],"s16":[-20.523,-21.886]},{"w":"Waples","c":1,"t":0,"L":6,"p8":[3,4],"p16":[3,2],"s8":[-22.316,-20.161],"s16":[-22.461,-19.309]},{"w":"Warangal","c":4,"t":0,"L":8,"p8":[3,3],"p16":[3,3],"s8":[-25.774,-28.208],"s16":[-26.982,-28.735]},{"w":"Wareheim","c":1,"t":0,"L":8,"p8":[3,3],"p16":[2,3],"s8":[-23.347,-26.914],"s16":[-21.788,-29.73]},{"w":"Weizman","c":2,"t":0,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-25.351,-26.068],"s16":[-25.793,-25.115]},{"w":"Westphalia","c":5,"t":0,"L":10,"p8":[3,3],"p16":[3,1],"s8":[-24.977,-21.572],"s16":[-25.393,-16.202]},{"w":"Woods","c":47,"t":1,"L":5,"p8":[2,2],"p16":[1,2],"s8":[-9.422,-9.318],"s16":[-9.813,-9.381]},{"w":"Wusul","c":2,"t":0,"L":5,"p8":[3,3],"p16":[3,3],"s8":[-24.555,-27.873],"s16":[-23.901,-21.485]},{"w":"XTRA","c":1,"t":0,"L":4,"p8":[3,4],"p16":[3,3],"s8":[-16.778,-16.904],"s16":[-18.6,-17.612]},{"w":"Xavier","c":12,"t":2,"L":6,"p8":[3,3],"p16":[2,2],"s8":[-13.518,-11.945],"s16":[-12.044,-9.854]},{"w":"Xystrolepis","c":1,"t":0,"L":11,"p8":[6,7],"p16":[5,7],"s8":[-45.699,-44.119],"s16":[-40.526,-41.262]},{"w":"Yoshitoshi","c":3,"t":0,"L":10,"p8":[6,4],"p16":[3,4],"s8":[-25.868,-21.748],"s16":[-22.11,-24.25]},{"w":"Zenith","c":3,"t":0,"L":6,"p8":[3,5],"p16":[3,4],"s8":[-18.838,-19.873],"s16":[-18.275,-19.18]},{"w":"Zenobia","c":1,"t":0,"L":7,"p8":[4,7],"p16":[4,6],"s8":[-22.6,-25.047],"s16":[-22.134,-23.606]},{"w":"Zigzagoon","c":1,"t":0,"L":9,"p8":[5,6],"p16":[5,6],"s8":[-27.866,-33.775],"s16":[-31.025,-42.483]},{"w":"Zoya","c":1,"t":0,"L":4,"p8":[3,3],"p16":[3,3],"s8":[-18.055,-15.9],"s16":[-17.999,-16.347]},{"w":"aback","c":6,"t":0,"L":5,"p8":[2,2],"p16":[2,2],"s8":[-20.651,-18.371],"s16":[-18.759,-17.658]},{"w":"adduce","c":1,"t":0,"L":6,"p8":[3,6],"p16":[3,6],"s8":[-20.85,-22.461],"s16":[-20.135,-23.316]},{"w":"aerobatics","c":1,"t":0,"L":10,"p8":[4,6],"p16":[4,6],"s8":[-25.892,-29.956],"s16":[-25.783,-30.973]},{"w":"affectionally","c":1,"t":0,"L":13,"p8":[3,2],"p16":[2,2],"s8":[-19.244,-18.625],"s16":[-18.775,-19.67]},{"w":"allotrope","c":5,"t":0,"L":9,"p8":[4,3],"p16":[3,3],"s8":[-27.117,-30.142],"s16":[-26.488,-31.397]},{"w":"anguish","c":11,"t":0,"L":7,"p8":[2,3],"p16":[2,1],"s8":[-18.461,-21.277],"s16":[-17.873,-17.163]},{"w":"anic","c":8,"t":0,"L":4,"p8":[2,2],"p16":[2,2],"s8":[-14.124,-14.286],"s16":[-15.69,-14.248]},{"w":"apprenticeship","c":16,"t":0,"L":14,"p8":[5,2],"p16":[3,2],"s8":[-31.035,-30.372],"s16":[-30.068,-31.169]},{"w":"approached","c":248,"t":11,"L":10,"p8":[1,2],"p16":[1,2],"s8":[-12.288,-11.34],"s16":[-12.224,-11.469]},{"w":"arachnids","c":3,"t":0,"L":9,"p8":[4,6],"p16":[4,6],"s8":[-34.71,-35.446],"s16":[-35.12,-34.203]},{"w":"articles","c":103,"t":0,"L":8,"p8":[1,2],"p16":[1,2],"s8":[-13.124,-12.709],"s16":[-12.902,-12.799]},{"w":"ascidians","c":6,"t":0,"L":9,"p8":[3,8],"p16":[3,8],"s8":[-23.239,-31.472],"s16":[-24.815,-32.308]},{"w":"avail","c":29,"t":1,"L":5,"p8":[1,1],"p16":[1,1],"s8":[-13.03,-12.478],"s16":[-13.204,-12.571]},{"w":"backseat","c":6,"t":1,"L":8,"p8":[2,2],"p16":[2,2],"s8":[-23.954,-22.886],"s16":[-22.823,-24.374]},{"w":"bacteriostatic","c":1,"t":0,"L":14,"p8":[4,7],"p16":[4,4],"s8":[-35.488,-44.421],"s16":[-36.835,-36.424]},{"w":"bailey","c":6,"t":0,"L":6,"p8":[3,4],"p16":[2,3],"s8":[-16.877,-17.125],"s16":[-16.747,-16.726]},{"w":"believe","c":328,"t":8,"L":7,"p8":[1,1],"p16":[1,1],"s8":[-11.227,-11.112],"s16":[-11.193,-11.106]},{"w":"belongings","c":15,"t":1,"L":10,"p8":[2,3],"p16":[2,2],"s8":[-19.852,-20.345],"s16":[-20.417,-21.643]},{"w":"betakes","c":1,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-19.209,-22.692],"s16":[-18.648,-22.41]},{"w":"big","c":336,"t":11,"L":3,"p8":[1,1],"p16":[1,1],"s8":[-9.407,-9.614],"s16":[-9.617,-9.761]},{"w":"birthdays","c":4,"t":0,"L":9,"p8":[2,3],"p16":[2,3],"s8":[-15.158,-19.864],"s16":[-18.634,-20.554]},{"w":"blackspot","c":2,"t":0,"L":9,"p8":[2,2],"p16":[2,2],"s8":[-23.832,-22.699],"s16":[-23.661,-23.915]},{"w":"blog","c":37,"t":1,"L":4,"p8":[2,2],"p16":[1,1],"s8":[-13.064,-12.061],"s16":[-11.402,-11.291]},{"w":"bluesy","c":6,"t":0,"L":6,"p8":[3,3],"p16":[2,2],"s8":[-19.527,-19.275],"s16":[-20.092,-20.295]},{"w":"bookings","c":4,"t":0,"L":8,"p8":[2,3],"p16":[2,3],"s8":[-19.327,-16.742],"s16":[-17.5,-17.344]},{"w":"borrowing","c":18,"t":0,"L":9,"p8":[3,2],"p16":[2,2],"s8":[-19.505,-14.916],"s16":[-18.397,-14.664]},{"w":"boycotted","c":4,"t":0,"L":9,"p8":[4,3],"p16":[3,2],"s8":[-21.58,-18.103],"s16":[-20.767,-16.802]},{"w":"braces","c":5,"t":0,"L":6,"p8":[2,3],"p16":[2,3],"s8":[-14.938,-13.94],"s16":[-13.547,-14.809]},{"w":"braying","c":1,"t":0,"L":7,"p8":[3,3],"p16":[2,3],"s8":[-18.5,-18.111],"s16":[-15.965,-20.017]},{"w":"brazen","c":6,"t":0,"L":6,"p8":[3,3],"p16":[3,2],"s8":[-20.043,-19.559],"s16":[-20.951,-17.944]},{"w":"caenagnathids","c":1,"t":0,"L":13,"p8":[5,11],"p16":[5,11],"s8":[-41.254,-45.178],"s16":[-40.115,-46.582]},{"w":"cant","c":1,"t":0,"L":4,"p8":[2,2],"p16":[1,2],"s8":[-11.805,-13.495],"s16":[-12.745,-13.779]},{"w":"canted","c":2,"t":0,"L":6,"p8":[3,3],"p16":[2,3],"s8":[-16.2,-17.189],"s16":[-19.69,-18.146]},{"w":"capitate","c":1,"t":0,"L":8,"p8":[3,3],"p16":[2,3],"s8":[-21.005,-20.481],"s16":[-18.724,-22.515]},{"w":"celibate","c":12,"t":0,"L":8,"p8":[3,4],"p16":[3,3],"s8":[-24.262,-29.317],"s16":[-23.778,-25.896]},{"w":"chaleur","c":1,"t":0,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-20.72,-24.954],"s16":[-20.517,-25.971]},{"w":"characterizing","c":4,"t":1,"L":14,"p8":[2,3],"p16":[2,3],"s8":[-19.767,-20.291],"s16":[-20.664,-20.652]},{"w":"chocolat","c":2,"t":0,"L":8,"p8":[4,3],"p16":[4,3],"s8":[-28.636,-22.961],"s16":[-26.593,-28.293]},{"w":"clash","c":28,"t":2,"L":5,"p8":[2,1],"p16":[2,1],"s8":[-13.664,-12.121],"s16":[-13.187,-12.169]},{"w":"clef","c":1,"t":0,"L":4,"p8":[2,3],"p16":[2,3],"s8":[-17.105,-18.519],"s16":[-16.753,-18.036]},{"w":"clinally","c":1,"t":0,"L":8,"p8":[3,4],"p16":[2,4],"s8":[-18.874,-21.32],"s16":[-19.24,-22.846]},{"w":"cloyed","c":1,"t":0,"L":6,"p8":[3,5],"p16":[3,5],"s8":[-22.007,-20.353],"s16":[-21.357,-22.379]},{"w":"collegiately","c":1,"t":0,"L":12,"p8":[4,6],"p16":[3,4],"s8":[-30.541,-32.193],"s16":[-27.284,-28.431]},{"w":"competency","c":3,"t":0,"L":10,"p8":[2,2],"p16":[2,2],"s8":[-20.918,-24.425],"s16":[-21.453,-18.791]},{"w":"complete","c":622,"t":32,"L":8,"p8":[1,1],"p16":[1,1],"s8":[-12.549,-12.579],"s16":[-12.605,-12.656]},{"w":"computerization","c":2,"t":0,"L":15,"p8":[2,2],"p16":[2,2],"s8":[-23.325,-23.234],"s16":[-23.597,-23.851]},{"w":"consensual","c":1,"t":0,"L":10,"p8":[3,2],"p16":[3,2],"s8":[-27.196,-20.923],"s16":[-29.824,-23.442]},{"w":"constrains","c":2,"t":1,"L":10,"p8":[3,4],"p16":[2,4],"s8":[-22.202,-25.83],"s16":[-21.07,-27.791]},{"w":"conversational","c":2,"t":0,"L":14,"p8":[3,2],"p16":[2,2],"s8":[-23.171,-22.993],"s16":[-23.118,-22.86]},{"w":"correlate","c":4,"t":0,"L":9,"p8":[3,3],"p16":[3,1],"s8":[-20.631,-23.65],"s16":[-21.086,-18.327]},{"w":"corset","c":26,"t":0,"L":6,"p8":[2,4],"p16":[2,4],"s8":[-20.932,-21.4],"s16":[-20.944,-23.753]},{"w":"coursework","c":1,"t":0,"L":10,"p8":[2,2],"p16":[2,2],"s8":[-28.457,-23.613],"s16":[-26.637,-23.092]},{"w":"courtesans","c":16,"t":0,"L":10,"p8":[3,5],"p16":[3,5],"s8":[-30.997,-29.945],"s16":[-29.081,-30.56]},{"w":"crooner","c":3,"t":0,"L":7,"p8":[4,5],"p16":[3,5],"s8":[-24.03,-22.987],"s16":[-23.827,-24.043]},{"w":"culverins","c":1,"t":0,"L":9,"p8":[2,3],"p16":[2,3],"s8":[-24.367,-23.685],"s16":[-23.661,-24.347]},{"w":"cuz","c":1,"t":0,"L":3,"p8":[2,2],"p16":[2,2],"s8":[-15.526,-15.793],"s16":[-15.66,-15.845]},{"w":"dadaism","c":1,"t":0,"L":7,"p8":[3,5],"p16":[3,5],"s8":[-29.981,-24.793],"s16":[-26.94,-23.894]},{"w":"decimating","c":4,"t":0,"L":10,"p8":[3,6],"p16":[3,5],"s8":[-20.634,-25.271],"s16":[-21.317,-28.008]},{"w":"defrayed","c":1,"t":0,"L":8,"p8":[3,5],"p16":[3,5],"s8":[-23.063,-21.185],"s16":[-25.036,-20.908]},{"w":"der","c":147,"t":5,"L":3,"p8":[1,2],"p16":[1,2],"s8":[-10.327,-11.482],"s16":[-10.401,-10.924]},{"w":"devotion","c":40,"t":2,"L":8,"p8":[3,1],"p16":[3,1],"s8":[-15.312,-13.513],"s16":[-15.215,-13.657]},{"w":"discussion","c":131,"t":7,"L":10,"p8":[1,1],"p16":[1,1],"s8":[-13.93,-13.265],"s16":[-13.435,-13.567]},{"w":"dislocations","c":3,"t":0,"L":12,"p8":[2,4],"p16":[2,4],"s8":[-25.384,-23.103],"s16":[-24.627,-22.535]},{"w":"disparaged","c":4,"t":0,"L":10,"p8":[3,5],"p16":[2,2],"s8":[-21.075,-28.021],"s16":[-21.203,-24.353]},{"w":"divers","c":54,"t":0,"L":6,"p8":[2,1],"p16":[1,1],"s8":[-14.039,-15.714],"s16":[-12.469,-14.151]},{"w":"diz","c":2,"t":1,"L":3,"p8":[2,2],"p16":[2,2],"s8":[-16.424,-17.239],"s16":[-15.264,-15.988]},{"w":"downtuned","c":1,"t":0,"L":9,"p8":[3,3],"p16":[3,3],"s8":[-21.974,-21.979],"s16":[-20.618,-23.34]},{"w":"drafters","c":1,"t":0,"L":8,"p8":[3,3],"p16":[3,3],"s8":[-26.952,-17.203],"s16":[-27.763,-17.738]},{"w":"dreadfully","c":2,"t":0,"L":10,"p8":[3,4],"p16":[2,2],"s8":[-22.415,-28.225],"s16":[-20.783,-18.677]},{"w":"dreamy","c":5,"t":0,"L":6,"p8":[2,2],"p16":[2,2],"s8":[-15.77,-15.009],"s16":[-15.41,-14.972]},{"w":"dryer","c":5,"t":0,"L":5,"p8":[2,2],"p16":[2,2],"s8":[-19.343,-16.978],"s16":[-18.984,-18.286]},{"w":"ductus","c":1,"t":0,"L":6,"p8":[3,2],"p16":[3,2],"s8":[-17.191,-20.689],"s16":[-17.176,-22.073]},{"w":"duller","c":1,"t":0,"L":6,"p8":[2,3],"p16":[2,3],"s8":[-17.457,-18.602],"s16":[-15.09,-18.523]},{"w":"ecklonii","c":1,"t":0,"L":8,"p8":[5,5],"p16":[4,5],"s8":[-30.73,-31.514],"s16":[-32.398,-32.625]},{"w":"edema","c":5,"t":1,"L":5,"p8":[3,4],"p16":[2,4],"s8":[-20.766,-24.361],"s16":[-21.226,-23.171]},{"w":"embezzlement","c":3,"t":2,"L":12,"p8":[4,7],"p16":[4,3],"s8":[-25.774,-31.606],"s16":[-23.715,-26.284]},{"w":"encase","c":1,"t":0,"L":6,"p8":[2,3],"p16":[2,3],"s8":[-17.427,-17.972],"s16":[-16.463,-18.716]},{"w":"enshrinees","c":1,"t":0,"L":10,"p8":[4,5],"p16":[4,5],"s8":[-29.054,-33.943],"s16":[-29.733,-30.468]},{"w":"excoriated","c":1,"t":0,"L":10,"p8":[3,4],"p16":[3,4],"s8":[-28.648,-27.619],"s16":[-27.987,-27.238]},{"w":"excreta","c":7,"t":0,"L":7,"p8":[3,4],"p16":[3,4],"s8":[-22.041,-21.879],"s16":[-21.511,-22.083]},{"w":"exonerated","c":4,"t":0,"L":10,"p8":[4,3],"p16":[4,3],"s8":[-27.214,-27.327],"s16":[-26.637,-27.824]},{"w":"expires","c":1,"t":0,"L":7,"p8":[2,3],"p16":[2,2],"s8":[-14.984,-17.213],"s16":[-15.776,-16.052]},{"w":"explosion","c":163,"t":10,"L":9,"p8":[2,1],"p16":[1,1],"s8":[-15.846,-13.057],"s16":[-14.709,-13.2]},{"w":"exterminators","c":1,"t":0,"L":13,"p8":[3,6],"p16":[3,6],"s8":[-23.91,-27.076],"s16":[-24.916,-30.038]},{"w":"fabrications","c":5,"t":0,"L":12,"p8":[4,3],"p16":[2,3],"s8":[-22.121,-17.467],"s16":[-17.301,-21.087]},{"w":"faceted","c":3,"t":0,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-20.446,-18.702],"s16":[-19.503,-19.623]},{"w":"factual","c":17,"t":0,"L":7,"p8":[2,2],"p16":[2,2],"s8":[-15.136,-17.126],"s16":[-15.923,-17.91]},{"w":"fastballs","c":1,"t":5,"L":9,"p8":[2,3],"p16":[2,3],"s8":[-19.435,-20.28],"s16":[-20.786,-20.005]},{"w":"feminists","c":14,"t":0,"L":9,"p8":[2,2],"p16":[1,2],"s8":[-15.965,-14.272],"s16":[-13.913,-14.073]},{"w":"fencing","c":28,"t":1,"L":7,"p8":[2,5],"p16":[2,5],"s8":[-14.446,-18.38],"s16":[-13.499,-19.657]},{"w":"fenestrae","c":9,"t":0,"L":9,"p8":[4,6],"p16":[4,2],"s8":[-31.105,-31.171],"s16":[-30.144,-31.657]},{"w":"fief","c":2,"t":0,"L":4,"p8":[2,4],"p16":[2,4],"s8":[-14.408,-16.987],"s16":[-14.49,-17.729]},{"w":"flaccid","c":5,"t":0,"L":7,"p8":[3,5],"p16":[3,5],"s8":[-28.003,-27.228],"s16":[-24.351,-27.145]},{"w":"flicked","c":2,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-16.559,-16.302],"s16":[-16.945,-16.511]},{"w":"flimsy","c":5,"t":0,"L":6,"p8":[3,6],"p16":[3,2],"s8":[-21.361,-23.914],"s16":[-20.356,-12.972]},{"w":"fomented","c":1,"t":0,"L":8,"p8":[3,4],"p16":[3,4],"s8":[-21.535,-21.517],"s16":[-22.106,-20.832]},{"w":"fratricide","c":1,"t":0,"L":10,"p8":[4,6],"p16":[4,5],"s8":[-25.532,-31.169],"s16":[-25.472,-36.608]},{"w":"fry","c":2,"t":0,"L":3,"p8":[2,2],"p16":[2,2],"s8":[-12.183,-15.48],"s16":[-11.587,-15.465]},{"w":"funerary","c":26,"t":0,"L":8,"p8":[3,3],"p16":[1,2],"s8":[-21.3,-21.399],"s16":[-14.597,-16.296]},{"w":"furrowed","c":4,"t":0,"L":8,"p8":[3,3],"p16":[3,3],"s8":[-20.6,-18.737],"s16":[-21.061,-21.732]},{"w":"gameworld","c":1,"t":0,"L":9,"p8":[4,2],"p16":[4,2],"s8":[-32.238,-21.154],"s16":[-29.999,-20.788]},{"w":"goings","c":5,"t":0,"L":6,"p8":[2,2],"p16":[2,2],"s8":[-16.671,-14.422],"s16":[-16.662,-14.49]},{"w":"grandstands","c":1,"t":0,"L":11,"p8":[2,2],"p16":[2,2],"s8":[-22.176,-24.599],"s16":[-22.269,-22.666]},{"w":"grip","c":34,"t":1,"L":4,"p8":[2,2],"p16":[2,1],"s8":[-12.748,-12.926],"s16":[-12.805,-11.581]},{"w":"guardant","c":1,"t":0,"L":8,"p8":[2,3],"p16":[2,3],"s8":[-16.236,-19.024],"s16":[-16.626,-19.573]},{"w":"guitar","c":404,"t":11,"L":6,"p8":[1,1],"p16":[1,1],"s8":[-9.71,-9.746],"s16":[-9.944,-10.059]},{"w":"guni","c":2,"t":0,"L":4,"p8":[2,2],"p16":[2,2],"s8":[-19.861,-16.882],"s16":[-19.631,-16.697]},{"w":"hacktivist","c":2,"t":0,"L":10,"p8":[5,6],"p16":[5,5],"s8":[-29.989,-28.14],"s16":[-32.681,-29.417]},{"w":"haemophilia","c":1,"t":0,"L":11,"p8":[5,7],"p16":[4,7],"s8":[-30.602,-35.881],"s16":[-29.802,-35.576]},{"w":"hawksbill","c":1,"t":0,"L":9,"p8":[4,3],"p16":[3,3],"s8":[-35.551,-29.385],"s16":[-28.607,-28.829]},{"w":"hinges","c":4,"t":0,"L":6,"p8":[3,4],"p16":[3,4],"s8":[-17.874,-19.924],"s16":[-18.446,-20.677]},{"w":"hooligan","c":1,"t":0,"L":8,"p8":[3,5],"p16":[3,4],"s8":[-23.383,-24.651],"s16":[-22.276,-24.336]},{"w":"immunity","c":65,"t":0,"L":8,"p8":[2,2],"p16":[2,2],"s8":[-12.815,-16.73],"s16":[-15.216,-11.449]},{"w":"imperiousness","c":1,"t":0,"L":13,"p8":[4,4],"p16":[4,4],"s8":[-23.969,-27.413],"s16":[-26.101,-28.364]},{"w":"informers","c":2,"t":1,"L":9,"p8":[3,3],"p16":[2,3],"s8":[-18.394,-19.041],"s16":[-17.265,-20.709]},{"w":"iniquitous","c":1,"t":0,"L":10,"p8":[4,4],"p16":[4,4],"s8":[-35.854,-38.878],"s16":[-35.882,-39.882]},{"w":"inlaid","c":4,"t":0,"L":6,"p8":[2,2],"p16":[2,2],"s8":[-16.917,-19.584],"s16":[-19.49,-19.444]},{"w":"instrumentalists","c":7,"t":0,"L":16,"p8":[3,4],"p16":[2,4],"s8":[-25.65,-25.636],"s16":[-24.844,-26.164]},{"w":"intake","c":19,"t":1,"L":6,"p8":[2,2],"p16":[2,2],"s8":[-19.25,-16.301],"s16":[-19.611,-16.275]},{"w":"ionised","c":5,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-15.807,-16.67],"s16":[-15.735,-17.079]},{"w":"kanaz","c":1,"t":0,"L":5,"p8":[2,4],"p16":[2,2],"s8":[-17.843,-21.006],"s16":[-20.932,-21.87]},{"w":"laissez","c":2,"t":0,"L":7,"p8":[4,5],"p16":[3,5],"s8":[-32.302,-28.607],"s16":[-28.197,-29.322]},{"w":"lineups","c":1,"t":0,"L":7,"p8":[3,3],"p16":[2,2],"s8":[-21.67,-18.487],"s16":[-23.397,-16.952]},{"w":"louder","c":10,"t":1,"L":6,"p8":[3,2],"p16":[3,2],"s8":[-18.501,-18.195],"s16":[-17.558,-17.774]},{"w":"ludes","c":3,"t":0,"L":5,"p8":[2,5],"p16":[2,5],"s8":[-13.506,-17.216],"s16":[-13.029,-16.159]},{"w":"mW","c":2,"t":0,"L":2,"p8":[2,2],"p16":[2,2],"s8":[-15.359,-15.365],"s16":[-15.382,-15.517]},{"w":"map","c":148,"t":10,"L":3,"p8":[1,1],"p16":[1,1],"s8":[-9.835,-10.193],"s16":[-10.337,-10.29]},{"w":"marshy","c":7,"t":0,"L":6,"p8":[3,2],"p16":[2,2],"s8":[-19.158,-19.405],"s16":[-20.699,-19.597]},{"w":"mediates","c":2,"t":1,"L":8,"p8":[2,4],"p16":[2,2],"s8":[-15.397,-18.622],"s16":[-17.687,-12.11]},{"w":"melted","c":15,"t":2,"L":6,"p8":[2,3],"p16":[2,2],"s8":[-12.525,-15.578],"s16":[-13.541,-12.242]},{"w":"messaged","c":1,"t":0,"L":8,"p8":[2,2],"p16":[2,2],"s8":[-17.417,-12.454],"s16":[-19.486,-12.648]},{"w":"mindedness","c":1,"t":0,"L":10,"p8":[3,3],"p16":[3,3],"s8":[-25.396,-24.042],"s16":[-24.769,-24.865]},{"w":"mine","c":113,"t":13,"L":4,"p8":[1,1],"p16":[1,1],"s8":[-12.472,-11.609],"s16":[-11.949,-11.723]},{"w":"misfiring","c":1,"t":0,"L":9,"p8":[2,3],"p16":[2,3],"s8":[-22.707,-23.65],"s16":[-20.611,-22.631]},{"w":"misfold","c":1,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-19.385,-19.404],"s16":[-18.382,-20.488]},{"w":"misquoted","c":3,"t":0,"L":9,"p8":[3,4],"p16":[2,4],"s8":[-20.944,-19.203],"s16":[-20.931,-19.045]},{"w":"mobiles","c":2,"t":0,"L":7,"p8":[2,2],"p16":[2,2],"s8":[-12.923,-13.178],"s16":[-18.728,-13.434]},{"w":"moonmen","c":1,"t":0,"L":7,"p8":[2,2],"p16":[2,2],"s8":[-19.158,-18.965],"s16":[-19.337,-18.842]},{"w":"mopping","c":8,"t":0,"L":7,"p8":[3,2],"p16":[3,2],"s8":[-17.495,-15.9],"s16":[-17.087,-15.537]},{"w":"mouthed","c":6,"t":0,"L":7,"p8":[4,2],"p16":[3,2],"s8":[-20.126,-16.944],"s16":[-20.346,-17.213]},{"w":"multinational","c":16,"t":0,"L":13,"p8":[3,2],"p16":[3,2],"s8":[-22.098,-18.811],"s16":[-21.768,-19.26]},{"w":"nastiest","c":1,"t":0,"L":8,"p8":[3,6],"p16":[3,6],"s8":[-20.897,-25.298],"s16":[-20.912,-27.427]},{"w":"necklace","c":10,"t":2,"L":8,"p8":[3,3],"p16":[3,1],"s8":[-20.515,-20.094],"s16":[-20.358,-15.189]},{"w":"neurologist","c":3,"t":0,"L":11,"p8":[4,4],"p16":[4,2],"s8":[-21.425,-26.447],"s16":[-26.08,-23.202]},{"w":"ngge","c":1,"t":0,"L":4,"p8":[2,3],"p16":[2,3],"s8":[-21.069,-15.845],"s16":[-20.612,-16.191]},{"w":"niacin","c":1,"t":0,"L":6,"p8":[3,5],"p16":[3,5],"s8":[-21.944,-22.745],"s16":[-22.41,-24.242]},{"w":"noninvasive","c":1,"t":0,"L":11,"p8":[4,7],"p16":[4,7],"s8":[-32.101,-35.076],"s16":[-28.261,-37.298]},{"w":"novice","c":7,"t":1,"L":6,"p8":[2,3],"p16":[2,3],"s8":[-18.817,-18.996],"s16":[-18.957,-17.383]},{"w":"nyasa","c":3,"t":0,"L":5,"p8":[3,5],"p16":[3,5],"s8":[-19.913,-18.77],"s16":[-19.597,-19.122]},{"w":"nzu","c":1,"t":0,"L":3,"p8":[3,3],"p16":[2,2],"s8":[-15.396,-14.791],"s16":[-14.849,-15.234]},{"w":"op","c":12,"t":0,"L":2,"p8":[1,2],"p16":[1,2],"s8":[-9.552,-12.173],"s16":[-9.625,-11.854]},{"w":"orchid","c":7,"t":0,"L":6,"p8":[3,3],"p16":[3,3],"s8":[-22.614,-20.469],"s16":[-20.395,-19.431]},{"w":"orcs","c":1,"t":0,"L":4,"p8":[3,3],"p16":[2,3],"s8":[-17.48,-15.587],"s16":[-18.091,-15.378]},{"w":"outcompeted","c":1,"t":0,"L":11,"p8":[2,3],"p16":[2,3],"s8":[-18.707,-23.043],"s16":[-20.346,-22.901]},{"w":"outlets","c":52,"t":1,"L":7,"p8":[2,2],"p16":[2,2],"s8":[-17.438,-14.189],"s16":[-16.604,-14.032]},{"w":"oviducts","c":1,"t":0,"L":8,"p8":[4,3],"p16":[4,3],"s8":[-25.851,-20.927],"s16":[-23.951,-20.669]},{"w":"pacification","c":3,"t":0,"L":12,"p8":[3,4],"p16":[2,2],"s8":[-19.495,-21.606],"s16":[-17.932,-21.714]},{"w":"paid","c":392,"t":14,"L":4,"p8":[1,2],"p16":[1,2],"s8":[-10.376,-10.538],"s16":[-10.56,-10.63]},{"w":"paled","c":2,"t":0,"L":5,"p8":[2,2],"p16":[2,2],"s8":[-14.377,-12.709],"s16":[-16.912,-14.77]},{"w":"pallid","c":69,"t":0,"L":6,"p8":[3,4],"p16":[3,2],"s8":[-21.46,-21.837],"s16":[-20.712,-23.156]},{"w":"patchy","c":9,"t":0,"L":6,"p8":[3,2],"p16":[2,2],"s8":[-18.001,-16.66],"s16":[-16.944,-16.723]},{"w":"peeks","c":1,"t":0,"L":5,"p8":[3,5],"p16":[3,5],"s8":[-14.753,-18.963],"s16":[-16.895,-20.522]},{"w":"pelycosaur","c":1,"t":0,"L":10,"p8":[4,4],"p16":[4,4],"s8":[-39.115,-29.67],"s16":[-36.534,-33.722]},{"w":"perinucleolar","c":2,"t":0,"L":13,"p8":[6,4],"p16":[5,3],"s8":[-41.277,-45.638],"s16":[-42.583,-44.141]},{"w":"peritoneal","c":3,"t":0,"L":10,"p8":[4,4],"p16":[4,4],"s8":[-35.18,-36.904],"s16":[-35.191,-40.98]},{"w":"permanganate","c":1,"t":0,"L":12,"p8":[3,4],"p16":[3,4],"s8":[-32.175,-33.83],"s16":[-31.446,-37.132]},{"w":"pero","c":1,"t":0,"L":4,"p8":[2,2],"p16":[2,2],"s8":[-15.728,-15.605],"s16":[-16.396,-16.644]},{"w":"personifications","c":2,"t":0,"L":16,"p8":[2,3],"p16":[2,3],"s8":[-22.034,-22.928],"s16":[-23.234,-23.79]},{"w":"phoque","c":1,"t":0,"L":6,"p8":[2,4],"p16":[2,4],"s8":[-22.457,-21.698],"s16":[-22.086,-20.995]},{"w":"physicts","c":1,"t":0,"L":8,"p8":[2,3],"p16":[2,3],"s8":[-19.758,-20.545],"s16":[-21.22,-20.351]},{"w":"pip","c":1,"t":0,"L":3,"p8":[2,3],"p16":[2,3],"s8":[-16.09,-16.748],"s16":[-15.354,-15.712]},{"w":"playwriting","c":1,"t":0,"L":11,"p8":[2,2],"p16":[2,2],"s8":[-21.039,-20.091],"s16":[-20.254,-18.99]},{"w":"plows","c":5,"t":0,"L":5,"p8":[2,3],"p16":[2,3],"s8":[-18.203,-18.132],"s16":[-16.678,-16.273]},{"w":"plurality","c":18,"t":0,"L":9,"p8":[3,2],"p16":[3,2],"s8":[-20.964,-15.47],"s16":[-20.271,-16.18]},{"w":"policing","c":4,"t":1,"L":8,"p8":[2,2],"p16":[1,2],"s8":[-14.82,-14.462],"s16":[-14.555,-14.277]},{"w":"postscript","c":2,"t":0,"L":10,"p8":[2,2],"p16":[2,2],"s8":[-24.838,-27.888],"s16":[-24.807,-27.049]},{"w":"postulates","c":1,"t":0,"L":10,"p8":[3,4],"p16":[2,2],"s8":[-23.32,-26.966],"s16":[-22.425,-22.31]},{"w":"prairie","c":9,"t":0,"L":7,"p8":[3,5],"p16":[3,3],"s8":[-23.981,-28.669],"s16":[-22.767,-27.139]},{"w":"precursor","c":42,"t":2,"L":9,"p8":[3,1],"p16":[2,1],"s8":[-18.731,-15.997],"s16":[-19.365,-17.1]},{"w":"prices","c":138,"t":2,"L":6,"p8":[2,2],"p16":[1,2],"s8":[-13.827,-11.744],"s16":[-12.301,-11.93]},{"w":"primal","c":2,"t":0,"L":6,"p8":[2,2],"p16":[2,2],"s8":[-15.541,-15.409],"s16":[-15.698,-15.961]},{"w":"produced","c":1347,"t":60,"L":8,"p8":[1,2],"p16":[1,2],"s8":[-10.39,-10.571],"s16":[-10.424,-10.33]},{"w":"prophesied","c":3,"t":0,"L":10,"p8":[4,5],"p16":[4,5],"s8":[-30.303,-27.167],"s16":[-32.771,-31.165]},{"w":"pursuits","c":11,"t":1,"L":8,"p8":[2,2],"p16":[2,2],"s8":[-14.823,-13.698],"s16":[-16.315,-14.007]},{"w":"rambunctious","c":4,"t":0,"L":12,"p8":[5,6],"p16":[5,6],"s8":[-35.463,-38.749],"s16":[-34.908,-41.293]},{"w":"realizes","c":62,"t":3,"L":8,"p8":[2,2],"p16":[1,2],"s8":[-15.559,-13.861],"s16":[-14.42,-14.772]},{"w":"recreates","c":2,"t":1,"L":9,"p8":[3,3],"p16":[2,2],"s8":[-20.736,-18.666],"s16":[-21.086,-19.048]},{"w":"redouble","c":1,"t":0,"L":8,"p8":[3,2],"p16":[3,2],"s8":[-22.212,-19.311],"s16":[-23.48,-19.824]},{"w":"redwood","c":7,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-20.727,-21.069],"s16":[-20.138,-20.91]},{"w":"reenact","c":1,"t":0,"L":7,"p8":[2,2],"p16":[2,2],"s8":[-20.082,-18.911],"s16":[-22.038,-18.509]},{"w":"regrown","c":2,"t":0,"L":7,"p8":[2,3],"p16":[2,3],"s8":[-17.788,-20.799],"s16":[-22.861,-19.896]},{"w":"reinvites","c":1,"t":0,"L":9,"p8":[3,3],"p16":[3,3],"s8":[-24.213,-20.208],"s16":[-21.832,-18.624]},{"w":"relabeled","c":1,"t":0,"L":9,"p8":[4,3],"p16":[3,3],"s8":[-24.586,-24.932],"s16":[-28.882,-27.884]},{"w":"relaunched","c":5,"t":0,"L":10,"p8":[4,3],"p16":[4,3],"s8":[-27.574,-22.696],"s16":[-27.705,-23.564]},{"w":"relearn","c":1,"t":0,"L":7,"p8":[3,2],"p16":[3,2],"s8":[-24.366,-22.893],"s16":[-30.983,-25.761]},{"w":"relinked","c":1,"t":0,"L":8,"p8":[3,3],"p16":[3,3],"s8":[-26.817,-20.885],"s16":[-26.016,-21.458]},{"w":"renovated","c":38,"t":2,"L":9,"p8":[3,2],"p16":[2,2],"s8":[-18.197,-14.305],"s16":[-15.732,-14.716]},{"w":"riddled","c":6,"t":1,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-17.013,-15.589],"s16":[-18.31,-14.909]},{"w":"rises","c":68,"t":0,"L":5,"p8":[2,2],"p16":[2,2],"s8":[-14.009,-12.387],"s16":[-13.751,-12.404]},{"w":"saddled","c":3,"t":0,"L":7,"p8":[3,2],"p16":[3,2],"s8":[-17.441,-13.429],"s16":[-20.286,-13.618]},{"w":"sanctioned","c":20,"t":1,"L":10,"p8":[3,4],"p16":[3,2],"s8":[-20.531,-23.409],"s16":[-22.468,-17.513]},{"w":"sandwiches","c":5,"t":2,"L":10,"p8":[3,5],"p16":[3,5],"s8":[-24.921,-26.486],"s16":[-24.57,-27.275]},{"w":"schizophrenia","c":127,"t":0,"L":13,"p8":[5,9],"p16":[5,2],"s8":[-42.659,-47.589],"s16":[-40.498,-26.671]},{"w":"scoffed","c":3,"t":0,"L":7,"p8":[3,4],"p16":[3,4],"s8":[-19.648,-22.818],"s16":[-19.601,-22.205]},{"w":"seeme","c":1,"t":0,"L":5,"p8":[2,2],"p16":[2,2],"s8":[-23.827,-11.977],"s16":[-23.221,-12.176]},{"w":"sell","c":194,"t":2,"L":4,"p8":[1,1],"p16":[1,1],"s8":[-11.598,-11.806],"s16":[-11.65,-11.888]},{"w":"sequence","c":339,"t":16,"L":8,"p8":[1,1],"p16":[1,1],"s8":[-11.631,-11.542],"s16":[-11.644,-11.613]},{"w":"shanties","c":6,"t":0,"L":8,"p8":[3,4],"p16":[3,4],"s8":[-21.231,-23.347],"s16":[-21.936,-24.407]},{"w":"shareholdings","c":2,"t":0,"L":13,"p8":[3,3],"p16":[3,3],"s8":[-24.557,-22.612],"s16":[-24.064,-26.54]},{"w":"sheen","c":5,"t":0,"L":5,"p8":[2,3],"p16":[2,3],"s8":[-16.154,-17.389],"s16":[-17.097,-16.972]},{"w":"shorts","c":56,"t":0,"L":6,"p8":[2,2],"p16":[2,2],"s8":[-14.439,-12.269],"s16":[-14.503,-12.537]},{"w":"sizable","c":27,"t":3,"L":7,"p8":[3,3],"p16":[2,3],"s8":[-15.693,-17.91],"s16":[-18.157,-17.607]},{"w":"sjorde","c":2,"t":0,"L":6,"p8":[3,5],"p16":[3,5],"s8":[-25.658,-23.112],"s16":[-25.709,-24.162]},{"w":"skinny","c":3,"t":0,"L":6,"p8":[2,3],"p16":[2,3],"s8":[-18.681,-15.948],"s16":[-17.58,-16.051]},{"w":"slice","c":14,"t":2,"L":5,"p8":[2,3],"p16":[2,3],"s8":[-15.408,-16.576],"s16":[-15.238,-16.584]},{"w":"slideshow","c":3,"t":0,"L":9,"p8":[3,2],"p16":[3,2],"s8":[-26.286,-26.994],"s16":[-27.335,-25.948]},{"w":"slip","c":39,"t":1,"L":4,"p8":[2,2],"p16":[1,1],"s8":[-11.898,-13.213],"s16":[-11.828,-11.197]},{"w":"softcore","c":2,"t":0,"L":8,"p8":[2,4],"p16":[2,4],"s8":[-26.101,-30.637],"s16":[-25.999,-29.767]},{"w":"songform","c":1,"t":0,"L":8,"p8":[2,2],"p16":[2,2],"s8":[-21.025,-20.161],"s16":[-21.746,-20.66]},{"w":"specialization","c":3,"t":0,"L":14,"p8":[2,2],"p16":[2,2],"s8":[-16.454,-16.959],"s16":[-17.298,-17.738]},{"w":"spicy","c":10,"t":0,"L":5,"p8":[2,4],"p16":[2,4],"s8":[-18.985,-18.615],"s16":[-18.048,-20.191]},{"w":"spike","c":14,"t":0,"L":5,"p8":[2,1],"p16":[2,1],"s8":[-12.594,-11.483],"s16":[-13.498,-11.698]},{"w":"spits","c":1,"t":0,"L":5,"p8":[2,3],"p16":[2,2],"s8":[-14.433,-15.316],"s16":[-14.752,-15.503]},{"w":"sporocarps","c":1,"t":0,"L":10,"p8":[5,6],"p16":[5,6],"s8":[-31.326,-32.352],"s16":[-35.097,-36.329]},{"w":"spout","c":1,"t":0,"L":5,"p8":[2,3],"p16":[2,3],"s8":[-16.825,-17.107],"s16":[-16.703,-17.079]},{"w":"spouts","c":2,"t":0,"L":6,"p8":[2,4],"p16":[2,4],"s8":[-19.966,-21.362],"s16":[-19.499,-21.297]},{"w":"stability","c":69,"t":5,"L":9,"p8":[2,2],"p16":[1,2],"s8":[-14.986,-15.646],"s16":[-15.837,-15.588]},{"w":"statesmanlike","c":1,"t":0,"L":13,"p8":[3,3],"p16":[3,3],"s8":[-27.719,-30.311],"s16":[-29.078,-28.418]},{"w":"stefanhuebner","c":1,"t":0,"L":13,"p8":[7,11],"p16":[7,11],"s8":[-54.383,-54.751],"s16":[-60.189,-54.292]},{"w":"sterns","c":2,"t":1,"L":6,"p8":[3,2],"p16":[2,2],"s8":[-17.682,-16.164],"s16":[-18.7,-16.303]},{"w":"stifled","c":4,"t":0,"L":7,"p8":[3,4],"p16":[3,4],"s8":[-21.577,-25.822],"s16":[-20.901,-26.036]},{"w":"stink","c":1,"t":0,"L":5,"p8":[2,4],"p16":[2,4],"s8":[-17.686,-20.009],"s16":[-17.331,-20.868]},{"w":"surfy","c":1,"t":0,"L":5,"p8":[3,4],"p16":[3,4],"s8":[-20.483,-21.799],"s16":[-21.013,-21.862]},{"w":"swab","c":3,"t":0,"L":4,"p8":[2,4],"p16":[2,4],"s8":[-17.841,-18.805],"s16":[-17.349,-18.461]},{"w":"tablita","c":1,"t":0,"L":7,"p8":[4,5],"p16":[4,5],"s8":[-29.137,-25.305],"s16":[-27.177,-27.465]},{"w":"tailed","c":36,"t":1,"L":6,"p8":[1,2],"p16":[1,2],"s8":[-10.642,-11.699],"s16":[-10.751,-11.802]},{"w":"tarpon","c":1,"t":0,"L":6,"p8":[2,4],"p16":[2,4],"s8":[-24.706,-23.506],"s16":[-22.713,-24.616]},{"w":"tint","c":12,"t":0,"L":4,"p8":[2,3],"p16":[2,3],"s8":[-16.586,-17.568],"s16":[-16.755,-17.792]},{"w":"tithonus","c":1,"t":0,"L":8,"p8":[4,5],"p16":[4,5],"s8":[-30.953,-27.558],"s16":[-30.078,-25.825]},{"w":"townsfolk","c":2,"t":0,"L":9,"p8":[2,3],"p16":[2,3],"s8":[-23.43,-23.594],"s16":[-23.318,-22.993]},{"w":"trace","c":44,"t":3,"L":5,"p8":[2,2],"p16":[1,1],"s8":[-13.986,-12.203],"s16":[-14.157,-13.259]},{"w":"tribromide","c":1,"t":0,"L":10,"p8":[3,4],"p16":[3,4],"s8":[-35.664,-44.423],"s16":[-35.569,-39.249]},{"w":"undernourished","c":1,"t":0,"L":14,"p8":[4,5],"p16":[4,3],"s8":[-28.52,-34.369],"s16":[-30.704,-38.334]},{"w":"underrated","c":5,"t":0,"L":10,"p8":[2,2],"p16":[2,2],"s8":[-20.998,-21.799],"s16":[-21.156,-23.04]},{"w":"unguardable","c":1,"t":0,"L":11,"p8":[3,3],"p16":[3,3],"s8":[-29.834,-28.592],"s16":[-26.258,-27.888]},{"w":"unitarian","c":3,"t":0,"L":9,"p8":[3,3],"p16":[2,2],"s8":[-23.125,-19.364],"s16":[-21.269,-26.363]},{"w":"unreimbursed","c":1,"t":0,"L":12,"p8":[5,7],"p16":[5,7],"s8":[-35.007,-38.106],"s16":[-33.315,-41.761]},{"w":"untied","c":3,"t":0,"L":6,"p8":[2,4],"p16":[2,4],"s8":[-20.801,-19.542],"s16":[-20.461,-19.52]},{"w":"untouch","c":1,"t":0,"L":7,"p8":[2,2],"p16":[2,2],"s8":[-21.224,-21.269],"s16":[-20.515,-20.39]},{"w":"uprija","c":1,"t":0,"L":6,"p8":[3,4],"p16":[3,4],"s8":[-19.969,-18.561],"s16":[-19.367,-18.777]},{"w":"uptick","c":1,"t":0,"L":6,"p8":[3,3],"p16":[3,3],"s8":[-18.03,-20.738],"s16":[-19.749,-21.67]},{"w":"veer","c":3,"t":0,"L":4,"p8":[2,2],"p16":[2,2],"s8":[-12.649,-12.051],"s16":[-12.594,-11.558]},{"w":"visibility","c":40,"t":0,"L":10,"p8":[2,3],"p16":[1,3],"s8":[-14.619,-12.011],"s16":[-13.294,-11.323]},{"w":"waist","c":22,"t":0,"L":5,"p8":[2,4],"p16":[2,1],"s8":[-14.717,-14.829],"s16":[-13.724,-11.581]},{"w":"weakest","c":18,"t":0,"L":7,"p8":[2,2],"p16":[2,2],"s8":[-17.947,-16.305],"s16":[-16.415,-16.008]},{"w":"wealthier","c":6,"t":0,"L":9,"p8":[2,3],"p16":[2,3],"s8":[-19.459,-21.295],"s16":[-19.703,-20.638]},{"w":"while","c":4910,"t":188,"L":5,"p8":[1,2],"p16":[1,2],"s8":[-8.779,-9.089],"s16":[-8.755,-9.074]},{"w":"whisky","c":18,"t":0,"L":6,"p8":[3,4],"p16":[2,2],"s8":[-16.135,-15.415],"s16":[-15.898,-14.45]},{"w":"wigeon","c":2,"t":0,"L":6,"p8":[4,3],"p16":[3,3],"s8":[-21.025,-17.012],"s16":[-17.018,-16.91]},{"w":"wingbars","c":2,"t":0,"L":8,"p8":[3,4],"p16":[2,4],"s8":[-27.583,-27.825],"s16":[-31.108,-27.659]},{"w":"witching","c":1,"t":0,"L":8,"p8":[3,2],"p16":[2,2],"s8":[-14.621,-16.002],"s16":[-17.52,-16.033]},{"w":"woalhen","c":2,"t":0,"L":7,"p8":[5,5],"p16":[4,5],"s8":[-29.804,-31.238],"s16":[-35.54,-32.397]},{"w":"zestful","c":1,"t":0,"L":7,"p8":[3,3],"p16":[3,3],"s8":[-23.609,-22.013],"s16":[-22.364,-21.699]},{"w":"zoo","c":98,"t":1,"L":3,"p8":[2,3],"p16":[2,1],"s8":[-9.297,-10.267],"s16":[-9.078,-8.864]}]}</script>
+<script type="application/json" id="data-example" data-source="gen_art_experiment_1/results/per_type_scores.csv (one row)">{"word":"1920s","count":175,"test_count":4,"length":5,"bpe8_pieces":1,"uni8_pieces":2,"bpe8_o5":-11.841,"uni8_o5":-10.594,"bpe16_pieces":1,"uni16_pieces":2,"bpe16_o5":-11.837,"uni16_o5":-11.254,"nosub_o5":-11.775}</script>
+<script type="application/json" id="data-failure" data-source="gen_art_experiment_1/results/per_type_scores.csv (computed for this page)">{"rule":"Computed for this page from all 129,438 word types in per_type_scores.csv: which tokenizer has the higher order-5 total log-probability for each word.","8000":{"n_bpe_higher":64376,"n_uni_higher":65062,"bpe_higher_median_count":2.0,"uni_higher_median_count":2.0,"bpe_higher_share_seen_once":0.4032,"uni_higher_share_seen_once":0.3869},"16000":{"n_bpe_higher":66818,"n_uni_higher":62620,"bpe_higher_median_count":2.0,"uni_higher_median_count":3.0,"bpe_higher_share_seen_once":0.4271,"uni_higher_share_seen_once":0.3607}}</script>
+
+
+<script>
+(function(){
+"use strict";
+var J=function(id){return JSON.parse(document.getElementById(id).textContent);};
+var T=J('data-text'), S=J('data-single'), C=J('data-controls'), RP=J('data-replicates'), MECH=J('data-mechanism'), SW=J('data-sweep').rows, IT=J('data-items').rows, EX=J('data-example'), FG=J('data-failure');
+var NOSCRIPT_OK=true;
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function h(tag,attrs){var e=document.createElement(tag);attrs=attrs||{};Object.keys(attrs).forEach(function(k){var v=attrs[k];if(v===null||v===undefined||v===false)return;if(k==='text')e.textContent=v;else if(k==='cls')e.className=v;else e.setAttribute(k,v===true?'':String(v));});for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c===null||c===undefined)continue;if(Array.isArray(c)){c.forEach(function(x){if(x!=null)e.append(x instanceof Node?x:document.createTextNode(String(x)));});}else e.append(c instanceof Node?c:document.createTextNode(String(c)));}return e;}
+function sgn(x,dp){dp=dp===undefined?4:dp;return (x>0?'+':'')+x.toFixed(dp);}
+function ciTxt(a){return a?('['+sgn(a[0])+', '+sgn(a[1])+']'):null;}
+function fill(s,vars){return s.replace(/\{([A-Za-z0-9_]+)\}/g,function(m,k){return (k in vars)?String(vars[k]):m;});}
+function NF(n){return Number(n).toLocaleString('en-US');}
+function pct(x){return (100*x).toFixed(1)+'%';}
+function tget(path){var p=path.split('.'),o=T;for(var i=0;i<p.length;i++){if(o==null)return '';o=o[p[i]];}return o==null?'':o;}
+var ctx=document.createElement('canvas').getContext('2d');
+function tw(s,px){ctx.font=(px||14)+'px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';return ctx.measureText(s).width;}
+function wrap(s,maxW,px){var words=String(s).split(' '),lines=[],cur='';words.forEach(function(w){var t=cur?cur+' '+w:w;if(tw(t,px)<=maxW||!cur){cur=t;}else{lines.push(cur);cur=w;}});if(cur)lines.push(cur);return lines;}
+function svgEl(tag,attrs){var e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.keys(attrs||{}).forEach(function(k){e.setAttribute(k,attrs[k]);});return e;}
+function stext(x,y,s,attrs){var t=svgEl('text',Object.assign({x:x,y:y,'font-size':14,fill:'#1b1f24'},attrs||{}));t.textContent=s;return t;}
+function markEl(g,rec,readout){g.setAttribute('tabindex','0');g.setAttribute('role','img');g.setAttribute('aria-label',rec);
+  var show=function(){readout.textContent=rec;};
+  g.addEventListener('mouseenter',show);g.addEventListener('focus',show);g.addEventListener('click',show);
+  return g;}
+
+/* ---------- numbers pulled from the artifact outputs ---------- */
+var OR=S.orders, CFG=C.configs, K8='lm_A|tail_A|v8000|o5', K16='lm_A|tail_A|v16000|o5';
+var N={d16:sgn(OR['16000']['5'].all.d), ci16:ciTxt(OR['16000']['5'].all.ci), d8:sgn(OR['8000']['5'].all.d), ci8:ciTxt(OR['8000']['5'].all.ci)};
+var nTypes=OR['8000']['5'].all.n;
+var ORDLAB=['1','3','5'];
+var SUBKEYS=['all','ge2','low','high'];
+var SUBTXT=T.orders_controls.word_types.options;
+var VOCABS=[['8000','8,000'],['16000','16,000']];
+var VNAME={'8000':'8,000','16000':'16,000'};
+
+/* ---------- tooltips ---------- */
+var GL=T.gloss;
+var TERMS=['Byte pair encoding (BPE)','Unigram tokenizer','Spearman rank correlation','d','Pre-registered threshold','Partial control','Per-symbol score','R-squared','Bootstrap interval','Boundary marker','Piece','Word type'];
+var termId=0;
+function termButton(key){termId++;var id='tip'+termId;var tipEl=h('span',{cls:'tip',role:'tooltip',id:id,hidden:true,text:GL[key]});var btn=h('button',{type:'button',cls:'term','aria-describedby':id,text:key});var wrap=h('span',{cls:'termwrap'},btn,tipEl);
+  var set=function(on){tipEl.hidden=!on;};
+  btn.addEventListener('mouseenter',function(){set(true);});
+  btn.addEventListener('focus',function(){set(true);});
+  btn.addEventListener('click',function(){set(true);});
+  btn.addEventListener('mouseleave',function(){set(false);});
+  btn.addEventListener('blur',function(){set(false);});
+  wrap.set=set;wrap.tipEl=tipEl;return wrap;}
+var TERMWRAPS=[];
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){TERMWRAPS.forEach(function(w){w.set(false);});}});
+document.addEventListener('pointerdown',function(e){TERMWRAPS.forEach(function(w){if(!w.contains(e.target))w.set(false);});});
+TERMS.forEach(function(k){var w=termButton(k);TERMWRAPS.push(w);$('#terms-row').append(w);});
+
+/* ---------- radio groups ---------- */
+var radioId=0;
+function radios(container,name,opts,value,onchange){container.innerHTML='';opts.forEach(function(o){radioId++;var id='r'+radioId;var inp=h('input',{type:'radio',name:name,id:id,value:o[0]});if(String(o[0])===String(value))inp.checked=true;inp.addEventListener('change',function(){onchange(o[0]);});container.append(h('label',{'for':id},inp,h('span',{text:o[1]})));});}
+
+/* ---------- generic bar chart ---------- */
+function barChart(box,cfg){
+  box.innerHTML='';
+  var W=Math.max(300,box.clientWidth||320);
+  var axPx=13, tickPx=13;
+  var ticks=cfg.ticks, lo=cfg.lo, hi=cfg.hi;
+  var tickW=Math.max.apply(null,ticks.map(function(t){return tw(cfg.fmtTick(t),tickPx);}));
+  var left=tickW+18, right=10;
+  var titleLines=wrap(cfg.yTitle,W-left-right,axPx);
+  var top=12+titleLines.length*18+18;
+  var H=cfg.height||240;
+  var plotW=W-left-right, plotH=H;
+  var y=function(v){return top+(hi-v)/(hi-lo)*plotH;};
+  var n=cfg.groups.length;
+  var gw=plotW/n;
+  var svg=svgEl('svg',{viewBox:'0 0 '+W+' 1', role:'img','aria-label':cfg.alt||''});
+  var g=svgEl('g',{});svg.append(g);
+  var readout=cfg.readout;
+  titleLines.forEach(function(l,i){g.append(stext(left,12+(i+1)*18-4,l,{'font-size':axPx,fill:'#56606b'}));});
+  ticks.forEach(function(t){var yy=y(t);g.append(svgEl('line',{x1:left,x2:W-right,y1:yy,y2:yy,stroke:t===0?'#1b1f24':'#e3e7ec','stroke-width':t===0?1.5:1}));g.append(stext(left-8,yy+4,cfg.fmtTick(t),{'text-anchor':'end','font-size':tickPx,fill:'#56606b'}));});
+  var labelTop=top+plotH+8;
+  var maxLines=0;
+  var labelLines=cfg.groups.map(function(gr){var ls=wrap(gr.label,gw-8,14);maxLines=Math.max(maxLines,ls.length);return ls;});
+  cfg.groups.forEach(function(gr,gi){
+    var cx=left+gi*gw+gw/2;
+    var nS=gr.bars.length, bw=Math.min(60,(gw*0.78)/nS);
+    gr.bars.forEach(function(b,bi){
+      var x=cx+(bi-(nS-1)/2)*bw-bw/2+4;
+      var y0=y(0), y1=y(b.value);
+      var rx=svgEl('rect',{x:x,y:Math.min(y0,y1),width:Math.max(2,bw-8),height:Math.max(1,Math.abs(y1-y0)),fill:b.color,'fill-opacity':b.muted?0.55:1,stroke:b.selected?'#1b1f24':'none','stroke-width':b.selected?2:0});
+      markEl(rx,b.rec,readout);
+      g.append(rx);
+      var lx=x+(bw-8)/2, ly=b.value>=0?y1-6:y1+15;
+      g.append(stext(lx,ly,b.label,{'text-anchor':'middle','font-size':bw<40?11:13,fill:'#1b1f24'}));
+    });
+    labelLines[gi].forEach(function(l,li){g.append(stext(cx,labelTop+16+li*17,l,{'text-anchor':'middle','font-size':14,fill:gr.selected?'#1b1f24':'#56606b','font-weight':gr.selected?700:400}));});
+  });
+  g.append(svgEl('line',{x1:left,x2:left,y1:top,y2:top+plotH,stroke:'#9aa4ae'}));
+  var totalH=labelTop+16+maxLines*17+6;
+  svg.setAttribute('viewBox','0 0 '+W+' '+Math.ceil(totalH));
+  svg.setAttribute('height',Math.ceil(totalH));
+  box.append(svg);
+}
+
+/* ---------- headline: dot-and-interval plot ---------- */
+var st={hv:'16000',hs:'total',ov:'5',ovv:'16000',osub:'all',iv:'16000',isort:'count',ifilter:false,mv:'16000',ms:'spearman',mp:'validation',kv:'16000',k:0,fv:'16000',fg:'bpe',thr:0.02};
+var SCORE_NAME={total:T.headline_controls_legend.total,partial:T.headline_controls_legend.partial,persym:T.headline_controls_legend.persym};
+function headlineRows(){
+  var v=st.hv, sc=st.hs, cfg=CFG[v==='8000'?K8:K16];
+  var rows=[];
+  rows.push({lab:T.row_labels.single,d:OR[v]['5'].all.d,ci:OR[v]['5'].all.ci,short:T.row_labels.single.toLowerCase(),kind:'single'});
+  rows.push({lab:T.row_labels.controlled+', '+SCORE_NAME[sc].toLowerCase(),d:cfg[sc].d,ci:cfg[sc].ci,short:'controlled run',kind:'controlled'});
+  RP[v].per_draw.forEach(function(x,i){rows.push({lab:T.row_labels.replicate+' '+i+' (seed '+i+')',d:x,ci:null,short:'replicate draw '+i,kind:'replicate'});});
+  return rows;
+}
+function renderHeadline(){
+  var box=$('#headline-chart'), rows=headlineRows(), W=Math.max(300,box.clientWidth||320);
+  box.innerHTML='';
+  var lo=-0.04, hi=0.03, narrow=W<520;
+  var labW=Math.max(130,Math.min(W*0.42,Math.max.apply(null,rows.map(function(r){return tw(r.lab,14);}))));
+  var left=narrow?14:labW+16, right=narrow?14:44;
+  var plotW=W-left-right;
+  var x=function(v){return left+(v-lo)/(hi-lo)*plotW;};
+  var labLines=rows.map(function(r){return wrap(r.lab,narrow?W-28:labW,14);});
+  var rowTops=[], rowYs=[], y=narrow?20:44;
+  rows.forEach(function(r,i){
+    var lh=labLines[i].length*18;
+    if(narrow){rowTops.push(y);rowYs.push(y+lh+18);y+=lh+18+34;}
+    else{rowTops.push(y);rowYs.push(y+ (y===44?0:0)+ (38+ (i*0)));y+=64;}
+  });
+  if(!narrow){rowYs=rows.map(function(r,i){return 44+i*64+32;});}
+  var axisY=(narrow?y:44+rows.length*64)+4;
+  var svg=svgEl('svg',{role:'img','aria-label':T.chart_alt_headline});
+  var g=svgEl('g',{});svg.append(g);
+  var top=narrow?20:44;
+  [-0.02,0.02].forEach(function(t){g.append(svgEl('line',{x1:x(t),x2:x(t),y1:(narrow?y-0:top-10),y2:axisY,stroke:'#7b8590','stroke-dasharray':'5 4'}));});
+  g.append(svgEl('line',{x1:x(0),x2:x(0),y1:(narrow?top:top-10),y2:axisY,stroke:'#1b1f24','stroke-width':1.5}));
+  g.append(stext(x(0.02)+4,top-14,'+0.02',{'font-size':12,fill:'#56606b'}));
+  g.append(stext(x(-0.02)-4,top-14,'-0.02',{'font-size':12,fill:'#56606b','text-anchor':'end'}));
+  g.append(stext(x(0)+4,top-14,'0',{'font-size':12,fill:'#1b1f24'}));
+  var readout=$('#headline-readout');
+  rows.forEach(function(r,i){
+    var yc=rowYs[i];
+    if(narrow){labLines[i].forEach(function(l,li){g.append(stext(left,rowTops[i]+14+li*18,l,{'font-size':14,fill:'#1b1f24'}));});}
+    else{labLines[i].forEach(function(l,li){g.append(stext(8,yc-((labLines[i].length-1)*9)+li*18+5,l,{'font-size':14,fill:'#1b1f24'}));});}
+    if(r.ci){g.append(svgEl('line',{x1:x(r.ci[0]),x2:x(r.ci[1]),y1:yc,y2:yc,stroke:'#1f4e79','stroke-width':2}));}
+    var rec=r.lab+': d = '+sgn(r.d)+(r.ci?', 95% interval '+ciTxt(r.ci):', '+T.no_interval.toLowerCase());
+    var c=svgEl('circle',{cx:x(r.d),cy:yc,r:7,fill:r.kind==='replicate'?'#ffffff':'#1f4e79',stroke:'#1f4e79','stroke-width':2});
+    markEl(c,rec,readout); g.append(c);
+    if(narrow){var right_=x(r.d)>W*0.7;g.append(stext(right_?x(r.d)-12:x(r.d)+12,yc+5,sgn(r.d),{'font-size':13,'text-anchor':right_?'end':'start'}));}
+    else{g.append(stext(x(r.d),yc-12,sgn(r.d),{'text-anchor':'middle','font-size':13}));}
+  });
+  var ticks=plotW<420?[-0.04,-0.02,0,0.02]:[-0.04,-0.03,-0.02,-0.01,0,0.01,0.02,0.03];
+  ticks.forEach(function(t){g.append(stext(x(t),axisY+18,(t>0?'+':'')+t.toFixed(2),{'text-anchor':'middle','font-size':12,fill:'#56606b'}));});
+  var yy=axisY+40;
+  var at=wrap(T.axis_d,plotW,13);
+  at.forEach(function(l,li){g.append(stext(left,yy+li*17,l,{'font-size':13,fill:'#56606b'}));});
+  var totalH=yy+at.length*17+8;
+  svg.setAttribute('viewBox','0 0 '+W+' '+Math.ceil(totalH));svg.setAttribute('height',Math.ceil(totalH));
+  box.append(svg);
+  var dl=rows.map(function(r){return sgn(r.d)+' ('+r.short+')';}).join('; ');
+  $('#headline-takeaway').textContent=fill(T.headline_takeaway_template,{vocab:VNAME[st.hv],stat_label:SCORE_NAME[st.hs].toLowerCase(),d_list:dl});
+}
+
+/* ---------- view A: gap across orders and subsets ---------- */
+function renderOrders(){
+  var v=st.ovv, o=st.ov, box=$('#orders-chart');
+  var maxV=0;
+  var groups=SUBKEYS.map(function(sk,i){
+    var r=OR[v][o][sk];
+    maxV=Math.max(maxV,r.rho_bpe,r.rho_uni);
+    var ci=ciTxt(r.ci);
+    var recB=SUBTXT[i]+': '+T.bpe_name+' '+T.stat_spearman+' '+r.rho_bpe.toFixed(3)+', word types '+NF(r.n);
+    var recU=SUBTXT[i]+': '+T.unigram_name+' '+T.stat_spearman+' '+r.rho_uni.toFixed(3)+', word types '+NF(r.n);
+    return {label:SUBTXT[i],selected:sk===st.osub,bars:[
+      {value:r.rho_bpe,color:'#2b6cb0',label:r.rho_bpe.toFixed(3),rec:recB,selected:sk===st.osub,muted:sk!==st.osub},
+      {value:r.rho_uni,color:'#c27c0e',label:r.rho_uni.toFixed(3),rec:recU,selected:sk===st.osub,muted:sk!==st.osub}]};
+  });
+  var hi=Math.max(0.1,Math.ceil((maxV+0.08)*10)/10);
+  var ticks=[];for(var t=0;t<=hi+1e-9;t+=0.1){ticks.push(Math.round(t*10)/10);}
+  barChart(box,{groups:groups,lo:0,hi:hi,ticks:ticks,fmtTick:function(t){return t.toFixed(1);},yTitle:T.axis_rho,alt:T.chart_alt_orders,readout:$('#orders-readout'),height:230});
+  $('#orders-legend').innerHTML='';
+  $('#orders-legend').append(h('span',{},h('span',{cls:'sw',style:'background:#2b6cb0'}),T.bpe_name),h('span',{},h('span',{cls:'sw',style:'background:#c27c0e'}),T.unigram_name));
+  var tb=$('#orders-table');tb.innerHTML='';
+  var hd=T.subset_table_headers;
+  tb.append(h('thead',{},h('tr',{},h('th',{text:hd.subset}),h('th',{cls:'num',text:hd.n}),h('th',{cls:'num',text:hd.d}),h('th',{text:hd.interval}))));
+  var body=h('tbody',{});
+  SUBKEYS.forEach(function(sk,i){var r=OR[v][o][sk];
+    body.append(h('tr',{},h('td',{text:SUBTXT[i]}),h('td',{cls:'num',text:NF(r.n)}),h('td',{cls:'num',text:sgn(r.d)}),h('td',{text:ciTxt(r.ci)||T.no_interval})));});
+  tb.append(body);
+  var r=OR[v][o][st.osub];
+  var idx=SUBKEYS.indexOf(st.osub);
+  var tpl=T.orders_takeaway_template;
+  if(!r.ci) tpl=tpl.replace(' with interval {ci}','');
+  var sub=SUBTXT[idx];
+  $('#orders-takeaway').textContent=fill(tpl,{vocab:VNAME[v],order:o,subset:sub.charAt(0).toLowerCase()+sub.slice(1),rho_bpe:r.rho_bpe.toFixed(3),rho_uni:r.rho_uni.toFixed(3),d:sgn(r.d),ci:ciTxt(r.ci)||''});
+}
+
+/* ---------- view B: item browser ---------- */
+var SORTKEYS=['count','word','length','diff'];
+function vIdx(){return st.iv==='8000'?0:1;}
+function itemPieces(it){return st.iv==='8000'?it.p8:it.p16;}
+function itemScores(it){return st.iv==='8000'?it.s8:it.s16;}
+function renderItems(){
+  var q=($('#isearch').value||'').trim().toLowerCase();
+  var list=IT.filter(function(it){
+    if(q && it.w.toLowerCase().indexOf(q)<0) return false;
+    if(st.ifilter){var s=itemScores(it);if(!(s[0]>s[1])) return false;}
+    return true;
+  });
+  var key=st.isort;
+  list=list.slice().sort(function(a,b){
+    if(key==='count') return b.c-a.c || (a.w<b.w?-1:1);
+    if(key==='word') return a.w<b.w?-1:(a.w>b.w?1:0);
+    if(key==='length') return a.L-b.L || (a.w<b.w?-1:1);
+    return (b.s8[0]-b.s8[1])-(a.s8[0]-a.s8[1]);
+  });
+  if(!st.isel || list.indexOf(st.isel)<0) st.isel = list[0] || null;
+  $('#ishown').textContent=NF(list.length);
+  var ul=$('#ilist');ul.innerHTML='';
+  list.forEach(function(it){
+    var p=itemPieces(it), s=itemScores(it);
+    var btn=h('button',{type:'button','aria-pressed':it===st.isel?'true':'false'},
+      h('span',{text:it.w}),
+      h('span',{cls:'meta',text:'n = '+NF(it.c)+' · pieces '+p[0]+' / '+p[1]}));
+    btn.addEventListener('click',function(){st.isel=it;renderItems();});
+    ul.append(h('li',{},btn));
+  });
+  var d=$('#idetail');d.innerHTML='';
+  var L=T.items_detail_labels;
+  if(!st.isel){d.append(h('p',{text:L.no_selection}));}
+  else{
+    var it=st.isel, p=itemPieces(it), s=itemScores(it);
+    d.append(h('h5',{text:it.w}));
+    d.append(h('p',{class:'note',text:L.held_out_count+': '+NF(it.c)+' · '+L.length+': '+it.L}));
+    var bpeBox=h('div',{},h('h5',{text:L.tokenizer_bpe}),h('p',{text:L.pieces+': '+p[0]}),h('p',{text:L.score+': '+s[0].toFixed(3)}));
+    var uniBox=h('div',{},h('h5',{text:L.tokenizer_unigram}),h('p',{text:L.pieces+': '+p[1]}),h('p',{text:L.score+': '+s[1].toFixed(3)}));
+    d.append(h('p',{class:'note',text:L.before_after}));
+    d.append(h('div',{cls:'ba'},h('div',{},h('h5',{text:L.word}),h('p',{cls:'pieces',text:it.w})),bpeBox,uniBox));
+    var verdict=s[0]>s[1]?fill(L.verdict_higher,{tokenizer:T.group_bpe,count:NF(it.c)}):(s[1]>s[0]?fill(L.verdict_higher,{tokenizer:T.group_unigram,count:NF(it.c)}):L.verdict_equal);
+    d.append(h('p',{text:verdict}));
+  }
+  var bpeN=list.filter(function(it){var s=itemScores(it);return s[0]>s[1];}).length;
+  var uniN=list.filter(function(it){var s=itemScores(it);return s[1]>s[0];}).length;
+  $('#items-takeaway').textContent=fill(T.items_takeaway_template,{shown:NF(list.length),vocab:VNAME[st.iv],bpe_n:NF(bpeN),uni_n:NF(uniN)});
+}
+
+/* ---------- view C: piece count mechanism ---------- */
+function renderMech(){
+  var v=st.mv, box=$('#mech-chart'), pop=st.mp, isR2=st.ms==='r2';
+  var vk=v==='8000'?'8k':'16k';
+  var bpe,uni,len=null,lo,hi,ticks,fmt;
+  var r2in=$('#ms input[value="r2"]'); if(r2in){r2in.disabled=(st.mp==='heldout');}
+  if(st.mp==='heldout'&&st.ms==='r2'){st.ms='spearman';var spi=$('#ms input[value="spearman"]');if(spi)spi.checked=true;}
+  isR2=st.ms==='r2';
+  if(pop==='validation'){
+    var M=MECH;
+    bpe=isR2?M['bpe_'+vk].r2:M['bpe_'+vk].rho; uni=isR2?M['uni_'+vk].r2:M['uni_'+vk].rho; len=isR2?M.length_only.r2:M.length_only.rho;
+  } else {
+    bpe=S.piece_count_mech[v].bpe; uni=S.piece_count_mech[v].uni;
+  }
+  var statName=isR2?T.stat_r2:T.stat_spearman;
+  var popName=pop==='validation'?T.population_validation:T.population_heldout;
+  var groups=[{label:T.bpe_name,selected:true,bars:[{value:bpe,color:'#2b6cb0',label:bpe.toFixed(3),rec:T.bpe_name+', '+VNAME[v]+' pieces, '+popName+': '+statName+' '+bpe.toFixed(3),selected:true}]},
+              {label:T.unigram_name,selected:true,bars:[{value:uni,color:'#c27c0e',label:uni.toFixed(3),rec:T.unigram_name+', '+VNAME[v]+' pieces, '+popName+': '+statName+' '+uni.toFixed(3),selected:true}]}];
+  if(len!==null) groups.push({label:'word length only',selected:false,bars:[{value:len,color:'#7b8590',label:len.toFixed(3),rec:'word length only, '+popName+': '+statName+' '+len.toFixed(3),muted:true}]});
+  if(isR2){lo=0;hi=0.3;ticks=[0,0.1,0.2,0.3];}
+  else{lo=-0.7;hi=0.1;ticks=[-0.6,-0.5,-0.4,-0.3,-0.2,-0.1,0];}
+  barChart(box,{groups:groups,lo:lo,hi:hi,ticks:ticks,fmtTick:function(t){return t.toFixed(1);},yTitle:isR2?T.axis_r2:T.axis_rho,alt:T.chart_alt_mech,readout:$('#mech-readout'),height:230});
+  $('#mech-legend').innerHTML='';
+  $('#mech-legend').append(h('span',{},h('span',{cls:'sw',style:'background:#2b6cb0'}),T.bpe_name),h('span',{},h('span',{cls:'sw',style:'background:#c27c0e'}),T.unigram_name),len!==null?h('span',{},h('span',{cls:'sw',style:'background:#7b8590'}),'word length only'):'');
+  $('#mech-takeaway').textContent=fill(T.mech_takeaway_template,{population:popName,vocab:VNAME[v],stat:statName,bpe_v:bpe.toFixed(3),uni_v:uni.toFixed(3)});
+}
+
+/* ---------- what-if A: frequency range sweep ---------- */
+function renderK(){
+  var box=$('#k-chart'), W=Math.max(300,box.clientWidth||320), v=st.kv;
+  box.innerHTML='';
+  var lo=-0.05, hi=0.10, left=46, right=14, top=14, H=220, bottom=52;
+  var plotW=W-left-right;
+  var n=SW.length;
+  var xo=function(i){return left+(n===1?plotW/2:i*(plotW/(n-1)));};
+  var yo=function(d){return top+(hi-d)/(hi-lo)*H;};
+  var svg=svgEl('svg',{role:'img','aria-label':T.chart_alt_k});
+  var g=svgEl('g',{});svg.append(g);
+  [-0.05,0,0.05,0.10].forEach(function(t){var yy=yo(t);g.append(svgEl('line',{x1:left,x2:W-right,y1:yy,y2:yy,stroke:t===0?'#1b1f24':'#e3e7ec','stroke-width':t===0?1.5:1}));g.append(stext(left-8,yy+4,t.toFixed(2),{'text-anchor':'end','font-size':13,fill:'#56606b'}));});
+  g.append(svgEl('line',{x1:left,x2:left,y1:top,y2:top+H,stroke:'#9aa4ae'}));
+  var pts=SW.map(function(r,i){return {x:xo(i),y:yo(v==='8000'?r.d8:r.d16),r:r,i:i};});
+  var path='M'+pts.map(function(p){return p.x.toFixed(1)+','+p.y.toFixed(1);}).join(' L');
+  g.append(svgEl('path',{d:path,fill:'none',stroke:'#1f4e79','stroke-width':2}));
+  var readout=$('#k-readout');
+  pts.forEach(function(p){
+    var sel=p.i===st.k;
+    var d=v==='8000'?p.r.d8:p.r.d16, rb=v==='8000'?p.r.rho_bpe8:p.r.rho_bpe16, ru=v==='8000'?p.r.rho_uni8:p.r.rho_uni16;
+    var rec='k = '+p.r.k+', '+NF(p.r.n)+' word types: d = '+sgn(d)+', '+T.bpe_name+' '+rb.toFixed(3)+', '+T.unigram_name+' '+ru.toFixed(3);
+    var c=svgEl('circle',{cx:p.x,cy:p.y,r:sel?9:6,fill:sel?'#1b1f24':'#ffffff',stroke:'#1f4e79','stroke-width':2});
+    markEl(c,rec,readout);g.append(c);
+    g.append(stext(p.x,top+H+18,String(p.r.k),{'text-anchor':'middle','font-size':13,fill:'#56606b'}));
+  });
+  g.append(stext(left+plotW/2,top+H+40,T.axis_k,{'text-anchor':'middle','font-size':13,fill:'#56606b'}));
+  var ax=svgEl('text',{});
+  svg.setAttribute('viewBox','0 0 '+W+' '+(top+H+bottom+10));svg.setAttribute('height',top+H+bottom+10);
+  box.append(svg);
+  var r=SW[st.k];
+  var d=v==='8000'?r.d8:r.d16, rb=v==='8000'?r.rho_bpe8:r.rho_bpe16, ru=v==='8000'?r.rho_uni8:r.rho_uni16;
+  $('#k-takeaway').textContent=fill(T.k_takeaway_template,{k:r.k,n:NF(r.n),vocab:VNAME[v],d:sgn(d),rho_bpe:rb.toFixed(3),rho_uni:ru.toFixed(3)});
+  $('#kout').textContent=String(r.k);
+}
+
+/* ---------- what-if B: threshold table ---------- */
+function renderThr(){
+  var thr=st.thr;
+  $('#tout').textContent=thr.toFixed(3);
+  var rows=[];
+  [['8000',VNAME['8000']],['16000',VNAME['16000']]].forEach(function(pair){
+    var v=pair[0], cfg=CFG[v==='8000'?K8:K16];
+    rows.push({lab:pair[1]+' pieces, '+T.row_labels.single.toLowerCase(),d:OR[v]['5'].all.d,ci:OR[v]['5'].all.ci});
+    ['total','partial','persym'].forEach(function(sc){rows.push({lab:pair[1]+' pieces, '+T.row_labels.controlled.toLowerCase()+', '+SCORE_NAME[sc].toLowerCase(),d:cfg[sc].d,ci:cfg[sc].ci});});
+    RP[v].per_draw.forEach(function(x,i){rows.push({lab:pair[1]+' pieces, '+T.row_labels.replicate.toLowerCase()+' '+i,d:x,ci:null});});
+  });
+  var hd=T.table_headers;
+  var tb=$('#thr-table');tb.innerHTML='';
+  tb.append(h('thead',{},h('tr',{},h('th',{text:hd.estimate}),h('th',{cls:'num',text:hd.d}),h('th',{text:hd.interval}),h('th',{text:hd.clears}),h('th',{text:hd.excludes}))));
+  var body=h('tbody',{});var count=0;
+  rows.forEach(function(r){
+    var clears=Math.abs(r.d)>=thr-1e-12;
+    var excl=r.ci?(r.ci[0]>0||r.ci[1]<0):null;
+    if(r.ci&&clears&&excl) count++;
+    body.append(h('tr',{},h('td',{text:r.lab}),h('td',{cls:'num',text:sgn(r.d)}),h('td',{text:ciTxt(r.ci)||T.no_interval}),h('td',{text:clears?'Yes':'No'}),h('td',{text:excl===null?'n/a':(excl?'Yes':'No')})));
+  });
+  tb.append(body);
+  $('#thr-takeaway').textContent=fill(T.thr_takeaway_template,{count:String(count),total:String(rows.length),thr:thr.toFixed(3)});
+}
+
+/* ---------- where it fails ---------- */
+function renderFail(){
+  var v=st.fv, F=FG[v], box=$('#fail-chart');
+  var isB=st.fg==='bpe';
+  var nB=F.n_bpe_higher, nU=F.n_uni_higher;
+  var groups=[
+    {label:T.group_bpe+' higher',selected:isB,bars:[{value:nB,color:'#2b6cb0',label:NF(nB),rec:T.group_bpe+' score higher for '+NF(nB)+' word types',selected:isB,muted:!isB}]},
+    {label:T.group_unigram+' higher',selected:!isB,bars:[{value:nU,color:'#c27c0e',label:NF(nU),rec:T.group_unigram+' score higher for '+NF(nU)+' word types',selected:!isB,muted:isB}]}];
+  var hi=80000;
+  barChart(box,{groups:groups,lo:0,hi:hi,ticks:[0,20000,40000,60000,80000],fmtTick:function(t){return NF(t);},yTitle:T.axis_count,alt:T.chart_alt_fail,readout:$('#fail-readout'),height:220});
+  var tb=$('#fail-table');tb.innerHTML='';
+  tb.append(h('thead',{},h('tr',{},h('th',{text:T.subset_table_headers.subset}),h('th',{cls:'num',text:T.subset_table_headers.n}),h('th',{cls:'num',text:'median'}),h('th',{cls:'num',text:'seen once'}))));
+  tb.append(h('tbody',{},
+    h('tr',{},h('td',{text:T.group_bpe+' higher'}),h('td',{cls:'num',text:NF(nB)}),h('td',{cls:'num',text:String(Math.round(F.bpe_higher_median_count))}),h('td',{cls:'num',text:pct(F.bpe_higher_share_seen_once)})),
+    h('tr',{},h('td',{text:T.group_unigram+' higher'}),h('td',{cls:'num',text:NF(nU)}),h('td',{cls:'num',text:String(Math.round(F.uni_higher_median_count))}),h('td',{cls:'num',text:pct(F.uni_higher_share_seen_once)}))));
+  var cg=isB?nB:nU, med=isB?F.bpe_higher_median_count:F.uni_higher_median_count, sh=isB?F.bpe_higher_share_seen_once:F.uni_higher_share_seen_once;
+  $('#fail-takeaway').textContent=fill(T.fail_takeaway_template,{vocab:VNAME[v],count_group:NF(cg),group:isB?T.group_bpe:T.group_unigram,median_count:String(Math.round(med)),share_once:pct(sh)});
+}
+
+/* ---------- stepper: one real word ---------- */
+var STAGES=[1,2,3,4,5].map(function(i){return T['stage_'+i];});
+var stepVars={count:NF(EX.count),bpe8_pieces:EX.bpe8_pieces,uni8_pieces:EX.uni8_pieces,bpe16_pieces:EX.bpe16_pieces,uni16_pieces:EX.uni16_pieces,
+  bpe8_o5:EX.bpe8_o5.toFixed(3),uni8_o5:EX.uni8_o5.toFixed(3),bpe16_o5:EX.bpe16_o5.toFixed(3),uni16_o5:EX.uni16_o5.toFixed(3),nosub_o5:EX.nosub_o5.toFixed(3),
+  n:NF(nTypes),rho_bpe8_all:OR['8000']['5'].all.rho_bpe.toFixed(3),rho_uni8_all:OR['8000']['5'].all.rho_uni.toFixed(3),d8:N.d8,ci8:N.ci8};
+var sp=0;
+function renderStep(){
+  var S0=STAGES[sp], vars=stepVars;
+  $('#stage-title').textContent=(sp+1)+'. '+S0.title;
+  $('#st-in').textContent=fill(S0['in'],vars);
+  $('#st-do').textContent=fill(S0['do'],vars);
+  $('#st-out').textContent=fill(S0.out,vars);
+  $('#st-why').textContent=fill(S0.why,vars);
+  $('#livestage').textContent=T.stepper_live_prefix+' '+(sp+1)+' of 5: '+S0.title;
+  $$('#markers button').forEach(function(b,i){if(i===sp)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  $$('#pipeline rect').forEach(function(r,i){r.setAttribute('fill',i===sp?'#1f4e79':'#ffffff');r.setAttribute('stroke','#1f4e79');});
+  $$('#pipeline text').forEach(function(t,i){t.setAttribute('fill',i===sp?'#ffffff':'#1f4e79');});
+  $('#prev').disabled=sp===0; $('#next').disabled=sp===4;
+}
+function buildStep(){
+  var pipe=$('#pipeline'), W=600;
+  pipe.setAttribute('aria-label',T.stepper_aria);
+  for(var i=0;i<5;i++){var x=10+i*118;
+    pipe.append(svgEl('rect',{x:x,y:14,width:96,height:44,rx:6,fill:'#ffffff',stroke:'#1f4e79','stroke-width':2}));
+    var t=stext(x+48,42,String(i+1),{'text-anchor':'middle','font-size':18,'font-weight':700,fill:'#1f4e79'});pipe.append(t);
+    if(i<4) pipe.append(svgEl('line',{x1:x+96,x2:x+118,y1:36,y2:36,stroke:'#56606b','stroke-width':2}));
+  }
+  var m=$('#markers');
+  STAGES.forEach(function(s,i){var b=h('button',{type:'button','aria-label':(i+1)+'. '+s.title,text:String(i+1)});b.addEventListener('click',function(){sp=i;renderStep();});m.append(b);});
+  $('#prev').textContent=T.stepper_buttons[0];$('#next').textContent=T.stepper_buttons[1];
+  $('#prev').addEventListener('click',function(){if(sp>0){sp--;renderStep();}});
+  $('#next').addEventListener('click',function(){if(sp<4){sp++;renderStep();}});
+  $('#stepper').addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'&&sp<4){sp++;renderStep();e.preventDefault();}
+    else if(e.key==='ArrowLeft'&&sp>0){sp--;renderStep();e.preventDefault();}
+  });
+  renderStep();
+}
+
+/* ---------- controls wiring ---------- */
+function wire(){
+  radios($('#hv'),'hv',VOCABS,st.hv,function(v){st.hv=v;renderHeadline();});
+  radios($('#hs'),'hs',[['total',T.headline_controls_legend.total],['partial',T.headline_controls_legend.partial],['persym',T.headline_controls_legend.persym]],st.hs,function(v){st.hs=v;renderHeadline();});
+  radios($('#ov'),'ov',ORDLAB.map(function(o,i){return [o,T.orders_controls.model_order.options[i]];}),st.ov,function(v){st.ov=v;renderOrders();});
+  radios($('#ovv'),'ovv',VOCABS,st.ovv,function(v){st.ovv=v;renderOrders();});
+  var sel=$('#osub');SUBKEYS.forEach(function(sk,i){sel.append(h('option',{value:sk,text:SUBTXT[i]}));});sel.value=st.osub;
+  sel.addEventListener('change',function(){st.osub=sel.value;renderOrders();});
+  radios($('#iv'),'iv',VOCABS,st.iv,function(v){st.iv=v;renderItems();});
+  $('#isearch').addEventListener('input',renderItems);
+  var so=$('#isort');T.items_controls.sort_by.options.forEach(function(t,i){so.append(h('option',{value:SORTKEYS[i],text:t}));});
+  so.addEventListener('change',function(){st.isort=so.value;renderItems();});
+  $('#ifilter').addEventListener('change',function(e){st.ifilter=e.target.checked;renderItems();});
+  radios($('#mv'),'mv',VOCABS,st.mv,function(v){st.mv=v;renderMech();});
+  radios($('#ms'),'ms',[['spearman',T.stat_spearman],['r2',T.stat_r2]],st.ms,function(v){st.ms=v;renderMech();});
+  radios($('#mp'),'mp',[['validation',T.population_validation],['heldout',T.population_heldout]],st.mp,function(v){st.mp=v;
+    if(v==='heldout'&&st.ms==='r2'){st.ms='spearman';$('#ms input[value="spearman"]').checked=true;}
+    renderMech();});
+  $('#isearch').placeholder=T.search_placeholder;
+  radios($('#kv'),'kv',VOCABS,st.kv,function(v){st.kv=v;renderK();});
+  var kr=$('#krange');kr.value=String(st.k);kr.addEventListener('input',function(){st.k=Number(kr.value);renderK();});
+  radios($('#fv'),'fv',VOCABS,st.fv,function(v){st.fv=v;renderFail();});
+  radios($('#fg'),'fg',[['bpe',T.group_bpe+' higher'],['uni',T.group_unigram+' higher']],st.fg,function(v){st.fg=v;renderFail();});
+  var tr=$('#trange');tr.value=String(st.thr);tr.addEventListener('input',function(){st.thr=Number(tr.value);renderThr();});
+}
+
+/* ---------- static text, provenance, glossary, nav ---------- */
+function fillStatic(){
+  var N2={d16:N.d16,ci16:N.ci16,d8:N.d8,ci8:N.ci8};
+  $$('[data-tpl]').forEach(function(el){var key=el.getAttribute('data-tpl');var s=tget(key);if(typeof s==='string'&&s.length){el.textContent=fill(s,N2);}});
+  $('#bigd').textContent='d = '+N.d16;
+  var nl=$('#notshown');T.fail_not_shown.forEach(function(s){nl.append(h('li',{text:s}));});
+  var gl=$('#gloss');Object.keys(GL).forEach(function(k){gl.append(h('dt',{text:k}),h('dd',{text:GL[k]}));});
+  var P=[[T.headline_title,'gen_art_experiment_1/results/method_out.json; gen_art_experiment_3/results/method_out.json; gen_art_experiment_5/results/aggregate.json'],
+    [T.orders_title,'gen_art_experiment_1/results/method_out.json'],
+    [T.items_title,'gen_art_experiment_1/results/per_type_scores.csv (seeded sample of 600 word types)'],
+    [T.mech_title,'gen_art_experiment_2/results/method_out.json; gen_art_experiment_1/results/method_out.json'],
+    [T.k_title,'gen_art_experiment_1/results/per_type_scores.csv (computed for this page from all word types)'],
+    [T.thr_title,'gen_art_experiment_1/results/method_out.json; gen_art_experiment_3/results/method_out.json; gen_art_experiment_5/results/aggregate.json'],
+    [T.fail_title,'gen_art_experiment_1/results/per_type_scores.csv (computed for this page from all word types)'],
+    [T.stepper_title,'gen_art_experiment_1/results/per_type_scores.csv (one word row)']];
+  var pl=$('#prov');P.forEach(function(p){pl.append(h('li',{},h('strong',{text:p[0]}),document.createTextNode('. '+T.prov_label+': '+p[1])));});
+  var nav=$('#sectionnav');
+  [['finding','section_finding'],['how','section_how'],['evidence','section_evidence'],['try','section_try'],['fail','section_fail'],['footer','section_footer']].forEach(function(p){nav.append(h('a',{href:'#'+p[0],text:tget(p[1])}));});
+  if('IntersectionObserver' in window){
+    var links=$$('#sectionnav a');
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.setAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id?'true':'false');});}});},{rootMargin:'-40% 0px -55% 0px'});
+    ['finding','how','evidence','try','fail','footer'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el);});
+  }
+}
+
+function renderAll(){renderHeadline();renderOrders();renderItems();renderMech();renderK();renderThr();renderFail();}
+var rt=null;
+window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(renderAll,150);});
+fillStatic();
+wire();
+buildStep();
+renderAll();
+})();
+</script>
+</body></html>
